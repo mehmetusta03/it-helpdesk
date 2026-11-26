@@ -1,0 +1,31 @@
+# --- Maven ---
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# --- IDE ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- Spring Boot ---
+*.log
+logs/
+
+# --- H2 Database ---
+*.mv.db
+*.trace.db
+
+# --- Environment ---
+.env
+*.env.local
