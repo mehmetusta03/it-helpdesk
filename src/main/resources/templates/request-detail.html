@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${'Talep #' + request.id + ' - IT Help Desk'}">Talep Detay</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🎫 IT Help Desk</h1>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/kanban}">Kanban Board</a>
+        <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <a th:href="@{/logout}">Çıkış</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="detail-grid">
+        <!-- Left: Details -->
+        <div>
+            <div class="card">
+                <h2 th:text="${'Talep #' + request.id}" style="margin-bottom:1rem;"></h2>
+
+                <div class="detail-row">
+                    <span class="detail-label">Açıklama</span>
+                    <span th:text="${request.description}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Kategori</span>
+                    <span th:text="${request.category}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Öncelik</span>
+                    <span class="badge" th:classappend="${'badge-' + request.priority.name().toLowerCase()}"
+                          th:text="${request.priority}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Durum</span>
+                    <span th:text="${request.status}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">SLA Durumu</span>
+                    <span class="badge" th:classappend="${'badge-' + request.slaStatus.name().toLowerCase().replace('_','-')}"
+                          th:text="${request.slaStatus}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">SLA Deadline</span>
+                    <span th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Talep Eden</span>
+                    <span th:text="${request.requester.fullName}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Atanan Teknisyen</span>
+                    <span th:text="${request.assignedTechnician != null ? request.assignedTechnician.fullName : 'Atanmadı'}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Oluşturulma</span>
+                    <span th:text="${#temporals.format(request.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                </div>
+                <div th:if="${request.resolvedAt != null}" class="detail-row">
+                    <span class="detail-label">Çözüm Tarihi</span>
+                    <span th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                </div>
+                <div th:if="${request.resolutionNotes != null}" class="detail-row">
+                    <span class="detail-label">Çözüm Notu</span>
+                    <span th:text="${request.resolutionNotes}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Actions -->
+        <div>
+            <!-- Status Change -->
+            <div class="card" th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
+                <h3 style="margin-bottom:1rem;">Durum Değiştir</h3>
+                <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
+                    <div class="form-group">
+                        <select name="status" required>
+                            <option value="">Yeni durum seçin...</option>
+                            <option th:each="s : ${statuses}"
+                                    th:if="${request.status.canTransitionTo(s)}"
+                                    th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
+                </form>
+            </div>
+
+            <!-- Assign Technician (Manager only) -->
+            <div class="card" th:if="${user.role.name() == 'MANAGER'}">
+                <h3 style="margin-bottom:1rem;">Teknisyen Ata</h3>
+                <form th:action="@{/requests/{id}/assign(id=${request.id})}" method="post">
+                    <div class="form-group">
+                        <select name="technicianId" required>
+                            <option value="">Teknisyen seçin...</option>
+                            <option th:each="t : ${technicians}" th:value="${t.id}" th:text="${t.fullName}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm">Ata</button>
+                </form>
+            </div>
+
+            <!-- Resolution Notes (Technician / Manager) -->
+            <div class="card" th:if="${user.role.name() != 'EMPLOYEE'}">
+                <h3 style="margin-bottom:1rem;">Çözüm Notu Ekle</h3>
+                <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
+                    <div class="form-group">
+                        <textarea name="resolutionNotes" rows="3"
+                                  placeholder="Çözüm notunu yazınız..."
+                                  th:text="${request.resolutionNotes}"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm">Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

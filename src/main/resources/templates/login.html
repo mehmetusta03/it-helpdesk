@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş - IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="auth-wrapper">
+    <div class="card">
+        <h2>🎫 IT Help Desk</h2>
+
+        <div th:if="${param.error}" class="alert alert-error">
+            Kullanıcı adı veya şifre hatalı.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success">
+            Başarıyla çıkış yaptınız.
+        </div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı</label>
+                <input type="text" id="username" name="username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Şifre</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Giriş Yap</button>
+        </form>
+
+        <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">
+            Hesabınız yok mu? <a th:href="@{/register}">Kayıt Ol</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>
