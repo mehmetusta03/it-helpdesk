@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Talep - IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🎫 IT Help Desk</h1>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/kanban}">Kanban Board</a>
+        <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <a th:href="@{/logout}">Çıkış</a>
+    </div>
+</nav>
+
+<div class="container" style="max-width:600px;">
+    <div class="card">
+        <h2 style="margin-bottom:1.5rem;">Yeni Servis Talebi</h2>
+
+        <form th:action="@{/requests/new}" method="post">
+            <div class="form-group">
+                <label for="category">Kategori</label>
+                <select id="category" name="category" required>
+                    <option value="">Seçiniz...</option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="priority">Öncelik</label>
+                <select id="priority" name="priority" required>
+                    <option value="">Seçiniz...</option>
+                    <option th:each="p : ${priorities}" th:value="${p}"
+                            th:text="${p.name() + ' (SLA: ' + p.slaDuration.toHours() + ' saat)'}"></option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Açıklama</label>
+                <textarea id="description" name="description" required
+                          placeholder="Sorununuzu detaylı açıklayınız..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Talep Oluştur</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kanban Board - IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🎫 IT Help Desk</h1>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/kanban}">Kanban Board</a>
+        <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <span style="color:rgba(255,255,255,0.7); font-size:0.85rem;"
+              th:text="${user.fullName + ' (' + user.role + ')'}"></span>
+        <a th:href="@{/logout}">Çıkış</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 style="margin-bottom:1rem;">Kanban Board</h2>
+
+    <div class="kanban-board">
+        <!-- OPEN -->
+        <div class="kanban-column">
+            <h3>Açık <span class="count" th:text="${board.open().size()}"></span></h3>
+            <a th:each="req : ${board.open()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
+                <div class="card-title" th:text="${'#' + req.id + ' - ' + #strings.abbreviate(req.description, 40)}"></div>
+                <div class="card-meta" style="margin-top:0.3rem;">
+                    <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}" th:text="${req.priority}"></span>
+                    <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}" th:text="${req.slaStatus}"></span>
+                </div>
+                <div class="card-meta" style="margin-top:0.25rem;">
+                    <span th:text="${req.category}"></span>
+                    · <span th:text="${req.requester.fullName}"></span>
+                </div>
+            </a>
+        </div>
+
+        <!-- IN_PROGRESS -->
+        <div class="kanban-column">
+            <h3>Devam Eden <span class="count" th:text="${board.inProgress().size()}"></span></h3>
+            <a th:each="req : ${board.inProgress()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
+                <div class="card-title" th:text="${'#' + req.id + ' - ' + #strings.abbreviate(req.description, 40)}"></div>
+                <div class="card-meta" style="margin-top:0.3rem;">
+                    <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}" th:text="${req.priority}"></span>
+                    <span th:if="${req.assignedTechnician != null}" th:text="${'→ ' + req.assignedTechnician.fullName}"></span>
+                </div>
+            </a>
+        </div>
+
+        <!-- RESOLVED -->
+        <div class="kanban-column">
+            <h3>Çözüldü <span class="count" th:text="${board.resolved().size()}"></span></h3>
+            <a th:each="req : ${board.resolved()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
+                <div class="card-title" th:text="${'#' + req.id + ' - ' + #strings.abbreviate(req.description, 40)}"></div>
+                <div class="card-meta" style="margin-top:0.3rem;">
+                    <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}" th:text="${req.slaStatus}"></span>
+                </div>
+            </a>
+        </div>
+
+        <!-- CLOSED -->
+        <div class="kanban-column">
+            <h3>Kapatıldı <span class="count" th:text="${board.closed().size()}"></span></h3>
+            <a th:each="req : ${board.closed()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
+                <div class="card-title" th:text="${'#' + req.id + ' - ' + #strings.abbreviate(req.description, 40)}"></div>
+                <div class="card-meta" style="margin-top:0.3rem;">
+                    <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}" th:text="${req.slaStatus}"></span>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

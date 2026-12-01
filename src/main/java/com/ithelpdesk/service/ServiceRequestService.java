@@ -1,0 +1,165 @@
+package com.ithelpdesk.service;
+
+import com.ithelpdesk.exception.InvalidTransitionException;
+import com.ithelpdesk.exception.UnauthorizedActionException;
+import com.ithelpdesk.model.*;
+import com.ithelpdesk.repository.ServiceRequestRepository;
+import com.ithelpdesk.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class ServiceRequestService {
+
+    private final ServiceRequestRepository requestRepository;
+    private final UserRepository userRepository;
+    private final SlaService slaService;
+    private final StatusTransitionService transitionService;
+
+    public ServiceRequestService(ServiceRequestRepository requestRepository,
+                                  UserRepository userRepository,
+                                  SlaService slaService,
+                                  StatusTransitionService transitionService) {
+        this.requestRepository = requestRepository;
+        this.userRepository = userRepository;
+        this.slaService = slaService;
+        this.transitionService = transitionService;
+    }
+
+    // --- Create ---
+
+    public ServiceRequest createRequest(String description, RequestCategory category,
+                                         Priority priority, User requester) {
+        ServiceRequest request = new ServiceRequest();
+        request.setDescription(description);
+        request.setCategory(category);
+        request.setPriority(priority);
+        request.setRequester(requester);
+        request.setStatus(RequestStatus.OPEN);
+        request.setSlaStatus(SlaStatus.ON_TRACK);
+
+        LocalDateTime now = LocalDateTime.now();
+        request.setSlaDeadline(slaService.calculateDeadline(now, priority));
+
+        return requestRepository.save(request);
+    }
+
+    // --- Read ---
+
+    public ServiceRequest getById(Long id) {
+        return requestRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Service request not found: " + id));
+    }
+
+    public List<ServiceRequest> getAll() {
+        return requestRepository.findAll();
+    }
+
+    public List<ServiceRequest> getByStatus(RequestStatus status) {
+        return requestRepository.findByStatus(status);
+    }
+
+    public List<ServiceRequest> getByRequester(User requester) {
+        return requestRepository.findByRequester(requester);
+    }
+
+    public List<ServiceRequest> getByAssignedTechnician(User technician) {
+        return requestRepository.findByAssignedTechnician(technician);
+    }
+
+    public List<ServiceRequest> getByPriority(Priority priority) {
+        return requestRepository.findByPriority(priority);
+    }
+
+    // --- Status Transition ---
+
+    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole) {
+        ServiceRequest request = getById(requestId);
+        transitionService.validateTransition(request.getStatus(), newStatus, userRole);
+
+        request.setStatus(newStatus);
+
+        if (newStatus == RequestStatus.RESOLVED) {
+            request.setResolvedAt(LocalDateTime.now());
+            request.setSlaStatus(slaService.evaluateSlaStatus(request, LocalDateTime.now()));
+        }
+
+        if (newStatus == RequestStatus.CLOSED) {
+            request.setClosedAt(LocalDateTime.now());
+        }
+
+        if (newStatus == RequestStatus.REOPENED) {
+            request.setResolvedAt(null);
+            request.setClosedAt(null);
+            request.setSlaStatus(SlaStatus.ON_TRACK);
+        }
+
+        return requestRepository.save(request);
+    }
+
+    // --- Assignment ---
+
+    public ServiceRequest assignTechnician(Long requestId, Long technicianId, Role managerRole) {
+        transitionService.validateAssignment(managerRole);
+
+        ServiceRequest request = getById(requestId);
+        User technician = userRepository.findById(technicianId)
+                .orElseThrow(() -> new IllegalArgumentException("Technician not found: " + technicianId));
+
+        if (technician.getRole() != Role.TECHNICIAN) {
+            throw new UnauthorizedActionException("User " + technician.getUsername() + " is not a technician");
+        }
+
+        request.setAssignedTechnician(technician);
+        return requestRepository.save(request);
+    }
+
+    // --- Update Resolution Notes ---
+
+    public ServiceRequest addResolutionNotes(Long requestId, String notes) {
+        ServiceRequest request = getById(requestId);
+        request.setResolutionNotes(notes);
+        return requestRepository.save(request);
+    }
+
+    // --- SLA Refresh ---
+
+    public void refreshSlaStatuses() {
+        LocalDateTime now = LocalDateTime.now();
+        List<ServiceRequest> activeRequests = requestRepository.findByStatus(RequestStatus.OPEN);
+        activeRequests.addAll(requestRepository.findByStatus(RequestStatus.IN_PROGRESS));
+        activeRequests.addAll(requestRepository.findByStatus(RequestStatus.REOPENED));
+
+        for (ServiceRequest request : activeRequests) {
+            SlaStatus currentSla = slaService.evaluateSlaStatus(request, now);
+            if (currentSla != request.getSlaStatus()) {
+                request.setSlaStatus(currentSla);
+                requestRepository.save(request);
+            }
+        }
+    }
+
+    // --- Kanban Board Data ---
+
+    public KanbanBoard getKanbanBoard() {
+        return new KanbanBoard(
+                requestRepository.findByStatus(RequestStatus.OPEN),
+                requestRepository.findByStatus(RequestStatus.IN_PROGRESS),
+                requestRepository.findByStatus(RequestStatus.RESOLVED),
+                requestRepository.findByStatus(RequestStatus.CLOSED)
+        );
+    }
+
+    // --- Inner class for Kanban view ---
+
+    public record KanbanBoard(
+            List<ServiceRequest> open,
+            List<ServiceRequest> inProgress,
+            List<ServiceRequest> resolved,
+            List<ServiceRequest> closed
+    ) {}
+}
