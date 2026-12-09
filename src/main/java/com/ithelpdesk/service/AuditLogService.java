@@ -1,0 +1,60 @@
+package com.ithelpdesk.service;
+
+import com.ithelpdesk.model.AuditAction;
+import com.ithelpdesk.model.AuditLog;
+import com.ithelpdesk.model.User;
+import com.ithelpdesk.repository.AuditLogRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+
+    public AuditLogService(AuditLogRepository auditLogRepository) {
+        this.auditLogRepository = auditLogRepository;
+    }
+
+    public AuditLog log(AuditAction action, String entityType, Long entityId,
+                        String oldValue, String newValue, String details, User performedBy) {
+        AuditLog entry = new AuditLog();
+        entry.setAction(action);
+        entry.setEntityType(entityType);
+        entry.setEntityId(entityId);
+        entry.setOldValue(oldValue);
+        entry.setNewValue(newValue);
+        entry.setDetails(details);
+        entry.setPerformedBy(performedBy);
+        entry.setPerformedAt(LocalDateTime.now());
+        return auditLogRepository.save(entry);
+    }
+
+    public List<AuditLog> getLogsForEntity(String entityType, Long entityId) {
+        return auditLogRepository.findByEntityTypeAndEntityIdOrderByPerformedAtDesc(entityType, entityId);
+    }
+
+    public List<AuditLog> getLogsByUser(User user) {
+        return auditLogRepository.findByPerformedByOrderByPerformedAtDesc(user);
+    }
+
+    public List<AuditLog> getLogsByAction(AuditAction action) {
+        return auditLogRepository.findByActionOrderByPerformedAtDesc(action);
+    }
+
+    public List<AuditLog> getLogsBetween(LocalDateTime start, LocalDateTime end) {
+        return auditLogRepository.findByPerformedAtBetweenOrderByPerformedAtDesc(start, end);
+    }
+
+    public List<AuditLog> getAll() {
+        return auditLogRepository.findAll();
+    }
+
+    public long countByAction(AuditAction action) {
+        return auditLogRepository.countByAction(action);
+    }
+}

@@ -179,7 +179,70 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
 th { background: var(--gray-50); font-weight: 600; color: var(--gray-700); font-size: 0.8rem; text-transform: uppercase; }
 
+/* --- KPI Grid --- */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.kpi-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.25rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border-top: 3px solid var(--primary);
+}
+.kpi-card.kpi-success { border-top-color: var(--success); }
+.kpi-card.kpi-danger { border-top-color: var(--danger); }
+.kpi-value { font-size: 2rem; font-weight: 700; color: var(--gray-900); }
+.kpi-label { font-size: 0.8rem; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem; }
+
+/* --- Report Sections --- */
+.report-section {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.report-section h2 { font-size: 1.1rem; margin-bottom: 1rem; color: var(--gray-700); }
+
+/* --- Chart Bars --- */
+.chart-bars { display: flex; flex-direction: column; gap: 0.5rem; }
+.chart-bar-row { display: flex; align-items: center; gap: 0.75rem; }
+.chart-label { width: 120px; font-size: 0.8rem; text-align: right; color: var(--gray-500); text-transform: uppercase; }
+.chart-bar-container { flex: 1; background: var(--gray-100); border-radius: 4px; height: 28px; }
+.chart-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 0.5rem; font-size: 0.75rem; font-weight: 600; color: white; min-width: 24px; transition: width 0.3s; }
+.bar-open { background: var(--primary); }
+.bar-progress { background: var(--warning); }
+.bar-resolved { background: var(--success); }
+.bar-closed { background: var(--gray-500); }
+
+/* --- Data Table --- */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
+.data-table th { background: var(--gray-50); font-weight: 600; color: var(--gray-700); font-size: 0.8rem; text-transform: uppercase; }
+
+/* --- Audit log badges --- */
+.badge-status { background: #dbeafe; color: #1e40af; }
+.badge-escalated { background: #fef3c7; color: #92400e; }
+.badge-created { background: #dcfce7; color: #166534; }
+.badge-assigned { background: #f3e8ff; color: #7c3aed; }
+.badge-default { background: var(--gray-100); color: var(--gray-700); }
+
+/* --- Navbar active --- */
+.navbar a.active { font-weight: 700; text-decoration: underline; }
+.nav-brand { font-size: 1.25rem; font-weight: 600; }
+.nav-user { color: rgba(255,255,255,0.8); font-size: 0.85rem; margin-left: 1rem; }
+.btn-logout { background: rgba(255,255,255,0.15); padding: 0.3rem 0.75rem; border-radius: 4px; font-size: 0.8rem !important; }
+
+/* --- Misc --- */
+.text-muted { color: var(--gray-500); font-style: italic; }
+
 @media (max-width: 768px) {
     .kanban-board { grid-template-columns: 1fr; }
     .detail-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
 }

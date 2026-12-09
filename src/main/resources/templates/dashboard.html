@@ -10,12 +10,12 @@
 <nav class="navbar">
     <h1>🎫 IT Help Desk</h1>
     <div class="nav-links">
-        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/dashboard}" class="active">Dashboard</a>
         <a th:href="@{/kanban}">Kanban Board</a>
         <a th:href="@{/requests/new}">+ Yeni Talep</a>
-        <span style="color:rgba(255,255,255,0.7); font-size:0.85rem;"
-              th:text="${user.fullName + ' (' + user.role + ')'}"></span>
-        <a th:href="@{/logout}">Çıkış</a>
+        <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
+        <span class="nav-user" th:text="${user.fullName + ' (' + user.role + ')'}"></span>
+        <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
     </div>
 </nav>
 

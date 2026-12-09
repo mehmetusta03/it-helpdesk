@@ -28,6 +28,7 @@ class ServiceRequestServiceTest {
     @Mock private UserRepository userRepository;
     @Mock private SlaService slaService;
     @Mock private StatusTransitionService transitionService;
+    @Mock private AuditLogService auditLogService;
 
     @InjectMocks
     private ServiceRequestService service;
