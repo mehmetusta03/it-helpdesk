@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raporlar — IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">🔧 IT Help Desk</div>
+        <div class="nav-links">
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/kanban}">Kanban</a>
+            <a th:href="@{/manager/reports}" class="active">Raporlar</a>
+            <a th:href="@{/manager/reports/audit}">Denetim Kayıtları</a>
+            <span class="nav-user" th:text="${user.fullName}"></span>
+            <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>📊 Raporlar ve Metrikler</h1>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${summary.totalRequests()}">0</div>
+                <div class="kpi-label">Toplam Talep</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${summary.currentWip()}">0</div>
+                <div class="kpi-label">Aktif WIP</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${#numbers.formatDecimal(summary.averageCycleTimeHours(), 1, 1)}">0</div>
+                <div class="kpi-label">Ort. Cycle Time (saat)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-value" th:text="${#numbers.formatDecimal(summary.averageLeadTimeHours(), 1, 1)}">0</div>
+                <div class="kpi-label">Ort. Lead Time (saat)</div>
+            </div>
+            <div class="kpi-card kpi-success">
+                <div class="kpi-value" th:text="${#numbers.formatDecimal(summary.slaCompliancePercent(), 1, 1)} + '%'">0%</div>
+                <div class="kpi-label">SLA Uyumluluk</div>
+            </div>
+            <div class="kpi-card kpi-danger">
+                <div class="kpi-value" th:text="${summary.slaBreachedCount()}">0</div>
+                <div class="kpi-label">SLA İhlali</div>
+            </div>
+        </div>
+
+        <!-- Status Distribution -->
+        <div class="report-section">
+            <h2>Durum Dağılımı</h2>
+            <div class="chart-bars">
+                <div th:each="entry : ${summary.statusCounts()}" class="chart-bar-row">
+                    <span class="chart-label" th:text="${entry.key}"></span>
+                    <div class="chart-bar-container">
+                        <div class="chart-bar" th:style="'width: ' + (summary.totalRequests() > 0 ? (entry.value * 100 / summary.totalRequests()) : 0) + '%'"
+                             th:classappend="${entry.key.name() == 'OPEN'} ? 'bar-open' : (${entry.key.name() == 'IN_PROGRESS'} ? 'bar-progress' : (${entry.key.name() == 'RESOLVED'} ? 'bar-resolved' : 'bar-closed'))">
+                            <span th:text="${entry.value}"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Priority Distribution -->
+        <div class="report-section">
+            <h2>Öncelik Dağılımı</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Öncelik</th>
+                        <th>Adet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${summary.priorityCounts()}">
+                        <td><span class="badge" th:classappend="'badge-' + ${entry.key.name().toLowerCase()}" th:text="${entry.key}"></span></td>
+                        <td th:text="${entry.value}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Category Distribution -->
+        <div class="report-section">
+            <h2>Kategori Dağılımı</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Kategori</th>
+                        <th>Adet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${summary.categoryCounts()}">
+                        <td th:text="${entry.key}"></td>
+                        <td th:text="${entry.value}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Technician Workload -->
+        <div class="report-section">
+            <h2>Teknisyen İş Yükü</h2>
+            <table class="data-table" th:if="${!summary.technicianWorkload().isEmpty()}">
+                <thead>
+                    <tr>
+                        <th>Teknisyen</th>
+                        <th>Aktif Talep</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${summary.technicianWorkload()}">
+                        <td th:text="${entry.key}"></td>
+                        <td th:text="${entry.value}"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <p th:if="${summary.technicianWorkload().isEmpty()}" class="text-muted">Atanmış talep bulunmuyor.</p>
+        </div>
+
+        <!-- Escalation Alerts -->
+        <div class="report-section" th:if="${!escalationAlerts.isEmpty()}">
+            <h2>⚠️ Yönetici Dikkatine — Kritik SLA İhlalleri</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Açıklama</th>
+                        <th>Öncelik</th>
+                        <th>SLA Durumu</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="req : ${escalationAlerts}">
+                        <td th:text="${req.id}"></td>
+                        <td th:text="${#strings.abbreviate(req.description, 50)}"></td>
+                        <td><span class="badge badge-critical">CRITICAL</span></td>
+                        <td><span class="badge badge-breached">BREACHED</span></td>
+                        <td><a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-sm">Detay</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Escalation Run -->
+        <div class="report-section">
+            <h2>Otomatik Öncelik Yükseltme</h2>
+            <p>SLA durumuna göre otomatik öncelik yükseltme kontrolü çalıştır.</p>
+            <form th:action="@{/manager/reports/escalation/run}" method="post">
+                <button type="submit" class="btn btn-warning">Yükseltme Kontrolü Çalıştır</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

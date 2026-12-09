@@ -1,6 +1,7 @@
 package com.ithelpdesk.controller;
 
 import com.ithelpdesk.model.*;
+import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.ServiceRequestService;
 import com.ithelpdesk.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,10 +17,14 @@ public class ServiceRequestController {
 
     private final ServiceRequestService requestService;
     private final UserService userService;
+    private final AuditLogService auditLogService;
 
-    public ServiceRequestController(ServiceRequestService requestService, UserService userService) {
+    public ServiceRequestController(ServiceRequestService requestService,
+                                     UserService userService,
+                                     AuditLogService auditLogService) {
         this.requestService = requestService;
         this.userService = userService;
+        this.auditLogService = auditLogService;
     }
 
     // --- Create ---
@@ -55,6 +60,7 @@ public class ServiceRequestController {
         model.addAttribute("request", request);
         model.addAttribute("user", user);
         model.addAttribute("statuses", RequestStatus.values());
+        model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
 
         if (user.getRole() == Role.MANAGER) {
             model.addAttribute("technicians", userService.getTechnicians());
@@ -72,7 +78,7 @@ public class ServiceRequestController {
                                 RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
         try {
-            requestService.changeStatus(id, status, user.getRole());
+            requestService.changeStatus(id, status, user.getRole(), user);
             redirectAttributes.addFlashAttribute("success", "Durum güncellendi.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -89,7 +95,7 @@ public class ServiceRequestController {
                                     RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
         try {
-            requestService.assignTechnician(id, technicianId, user.getRole());
+            requestService.assignTechnician(id, technicianId, user.getRole(), user);
             redirectAttributes.addFlashAttribute("success", "Teknisyen atandı.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());

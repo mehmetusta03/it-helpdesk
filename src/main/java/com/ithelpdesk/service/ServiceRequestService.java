@@ -19,15 +19,18 @@ public class ServiceRequestService {
     private final UserRepository userRepository;
     private final SlaService slaService;
     private final StatusTransitionService transitionService;
+    private final AuditLogService auditLogService;
 
     public ServiceRequestService(ServiceRequestRepository requestRepository,
                                   UserRepository userRepository,
                                   SlaService slaService,
-                                  StatusTransitionService transitionService) {
+                                  StatusTransitionService transitionService,
+                                  AuditLogService auditLogService) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.slaService = slaService;
         this.transitionService = transitionService;
+        this.auditLogService = auditLogService;
     }
 
     // --- Create ---
@@ -45,7 +48,13 @@ public class ServiceRequestService {
         LocalDateTime now = LocalDateTime.now();
         request.setSlaDeadline(slaService.calculateDeadline(now, priority));
 
-        return requestRepository.save(request);
+        ServiceRequest saved = requestRepository.save(request);
+
+        auditLogService.log(AuditAction.REQUEST_CREATED, "ServiceRequest", saved.getId(),
+                null, RequestStatus.OPEN.name(),
+                "Request created with priority " + priority.name(), requester);
+
+        return saved;
     }
 
     // --- Read ---
@@ -77,9 +86,10 @@ public class ServiceRequestService {
 
     // --- Status Transition ---
 
-    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole) {
+    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole, User performedBy) {
         ServiceRequest request = getById(requestId);
-        transitionService.validateTransition(request.getStatus(), newStatus, userRole);
+        RequestStatus oldStatus = request.getStatus();
+        transitionService.validateTransition(oldStatus, newStatus, userRole);
 
         request.setStatus(newStatus);
 
@@ -98,12 +108,26 @@ public class ServiceRequestService {
             request.setSlaStatus(SlaStatus.ON_TRACK);
         }
 
-        return requestRepository.save(request);
+        ServiceRequest saved = requestRepository.save(request);
+
+        AuditAction action = (newStatus == RequestStatus.REOPENED)
+                ? AuditAction.REQUEST_REOPENED : AuditAction.STATUS_CHANGED;
+        auditLogService.log(action, "ServiceRequest", saved.getId(),
+                oldStatus.name(), newStatus.name(),
+                "Status changed from " + oldStatus + " to " + newStatus, performedBy);
+
+        return saved;
+    }
+
+    /** @deprecated Use changeStatus(Long, RequestStatus, Role, User) instead */
+    @Deprecated
+    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole) {
+        return changeStatus(requestId, newStatus, userRole, null);
     }
 
     // --- Assignment ---
 
-    public ServiceRequest assignTechnician(Long requestId, Long technicianId, Role managerRole) {
+    public ServiceRequest assignTechnician(Long requestId, Long technicianId, Role managerRole, User manager) {
         transitionService.validateAssignment(managerRole);
 
         ServiceRequest request = getById(requestId);
@@ -114,8 +138,22 @@ public class ServiceRequestService {
             throw new UnauthorizedActionException("User " + technician.getUsername() + " is not a technician");
         }
 
+        String oldTechnician = request.getAssignedTechnician() != null
+                ? request.getAssignedTechnician().getFullName() : "none";
         request.setAssignedTechnician(technician);
-        return requestRepository.save(request);
+        ServiceRequest saved = requestRepository.save(request);
+
+        auditLogService.log(AuditAction.TECHNICIAN_ASSIGNED, "ServiceRequest", saved.getId(),
+                oldTechnician, technician.getFullName(),
+                "Technician assigned: " + technician.getFullName(), manager);
+
+        return saved;
+    }
+
+    /** @deprecated Use assignTechnician(Long, Long, Role, User) instead */
+    @Deprecated
+    public ServiceRequest assignTechnician(Long requestId, Long technicianId, Role managerRole) {
+        return assignTechnician(requestId, technicianId, managerRole, null);
     }
 
     // --- Update Resolution Notes ---
