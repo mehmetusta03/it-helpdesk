@@ -36,10 +36,7 @@ public class ReportingService {
      * Average cycle time across all resolved/closed requests.
      */
     public double getAverageCycleTime() {
-        List<ServiceRequest> resolved = requestRepository.findByStatus(RequestStatus.RESOLVED);
-        resolved.addAll(requestRepository.findByStatus(RequestStatus.CLOSED));
-
-        return resolved.stream()
+        return findCompletedRequests().stream()
                 .map(this::calculateCycleTime)
                 .filter(Objects::nonNull)
                 .mapToDouble(Double::doubleValue)
@@ -88,10 +85,7 @@ public class ReportingService {
      * Throughput: number of items completed in a given period.
      */
     public long getThroughput(LocalDateTime start, LocalDateTime end) {
-        List<ServiceRequest> allResolved = requestRepository.findByStatus(RequestStatus.RESOLVED);
-        allResolved.addAll(requestRepository.findByStatus(RequestStatus.CLOSED));
-
-        return allResolved.stream()
+        return findCompletedRequests().stream()
                 .filter(r -> r.getResolvedAt() != null)
                 .filter(r -> !r.getResolvedAt().isBefore(start) && !r.getResolvedAt().isAfter(end))
                 .count();
@@ -137,8 +131,7 @@ public class ReportingService {
      * SLA compliance rate: percentage of resolved requests that met SLA.
      */
     public double getSlaComplianceRate() {
-        List<ServiceRequest> resolved = requestRepository.findByStatus(RequestStatus.RESOLVED);
-        resolved.addAll(requestRepository.findByStatus(RequestStatus.CLOSED));
+        List<ServiceRequest> resolved = findCompletedRequests();
 
         if (resolved.isEmpty()) {
             return 100.0;
@@ -149,6 +142,12 @@ public class ReportingService {
                 .count();
 
         return (metCount * 100.0) / resolved.size();
+    }
+
+    private List<ServiceRequest> findCompletedRequests() {
+        List<ServiceRequest> completed = new ArrayList<>(requestRepository.findByStatus(RequestStatus.RESOLVED));
+        completed.addAll(requestRepository.findByStatus(RequestStatus.CLOSED));
+        return completed;
     }
 
     /**
