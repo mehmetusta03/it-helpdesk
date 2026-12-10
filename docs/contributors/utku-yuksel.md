@@ -20,8 +20,8 @@
 
 ### Hafta 1 (25 Nov - 1 Aralık)
 - [x] Projeyi clone etme ve geliştirme ortamı kurulumu
-- [ ] Domain model ve repository yapısını inceleme
-- [ ] Test framework altyapısını kavrama
+- [x] Domain model ve repository yapısını inceleme
+- [x] Test framework altyapısını kavrama
 
 ### Hafta 2 (2 - 8 Aralık)
 - [x] Service katmanı için ek testler
