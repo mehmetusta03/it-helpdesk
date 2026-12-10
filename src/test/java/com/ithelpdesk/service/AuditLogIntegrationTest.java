@@ -1,0 +1,60 @@
+package com.ithelpdesk.service;
+
+import com.ithelpdesk.model.AuditAction;
+import com.ithelpdesk.model.AuditLog;
+import com.ithelpdesk.model.Priority;
+import com.ithelpdesk.model.RequestCategory;
+import com.ithelpdesk.model.RequestStatus;
+import com.ithelpdesk.model.Role;
+import com.ithelpdesk.model.User;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+@DataJpaTest(properties = "spring.sql.init.mode=never")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@ActiveProfiles("test")
+@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class})
+class AuditLogIntegrationTest {
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Autowired
+    private ServiceRequestService requestService;
+
+    @Autowired
+    private AuditLogService auditLogService;
+
+    @Test
+    void requestCreationAndStatusChangePersistAuditHistory() {
+        User requester = entityManager.persist(new User("requester", "test-password", "Requester", Role.EMPLOYEE));
+        User technician = entityManager.persist(new User("technician", "test-password", "Technician", Role.TECHNICIAN));
+        Long requestId = requestService.createRequest("Printer is offline", RequestCategory.HARDWARE,
+                Priority.MEDIUM, requester).getId();
+
+        requestService.changeStatus(requestId, RequestStatus.IN_PROGRESS, technician.getRole(), technician);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(requestService.getById(requestId).getStatus()).isEqualTo(RequestStatus.IN_PROGRESS);
+        assertThat(auditLogService.getLogsForEntity("ServiceRequest", requestId))
+                .allSatisfy(entry -> {
+                    assertThat(entry.getId()).isNotNull();
+                    assertThat(entry.getPerformedAt()).isNotNull();
+                })
+                .extracting(AuditLog::getAction, AuditLog::getOldValue, AuditLog::getNewValue,
+                        entry -> entry.getPerformedBy().getId())
+                .containsExactlyInAnyOrder(
+                        tuple(AuditAction.REQUEST_CREATED, null, RequestStatus.OPEN.name(), requester.getId()),
+                        tuple(AuditAction.STATUS_CHANGED, RequestStatus.OPEN.name(),
+                                RequestStatus.IN_PROGRESS.name(), technician.getId()));
+    }
+}

@@ -19,19 +19,19 @@
 ## Haftalık Katkılar
 
 ### Hafta 1 (25 Nov - 1 Aralık)
-- [ ] Projeyi clone etme ve geliştirme ortamı kurulumu
+- [x] Projeyi clone etme ve geliştirme ortamı kurulumu
 - [ ] Domain model ve repository yapısını inceleme
 - [ ] Test framework altyapısını kavrama
 
 ### Hafta 2 (2 - 8 Aralık)
-- [ ] Service katmanı için ek testler
-- [ ] Edge case test senaryoları
-- [ ] H2 test veritabanı yapılandırması
+- [x] Service katmanı için ek testler
+- [x] Edge case test senaryoları
+- [x] H2 test veritabanı yapılandırması
 
 ### Hafta 3 (9 - 15 Aralık)
-- [ ] ReportingService testleri
-- [ ] EscalationService testleri
-- [ ] AuditLog entegrasyon testleri
+- [x] ReportingService testleri
+- [x] EscalationService testleri
+- [x] AuditLog entegrasyon testleri
 
 ### Hafta 4 (16 - 22 Aralık) - Planlanan
 - [ ] Bildirim servisi geliştirme
