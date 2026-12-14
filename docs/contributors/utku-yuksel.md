@@ -33,10 +33,12 @@
 - [x] EscalationService testleri
 - [x] AuditLog entegrasyon testleri
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] Bildirim servisi geliştirme
-- [ ] E-posta servis entegrasyonu
-- [ ] Bildirim testleri
+### Hafta 4 (16 - 22 Aralık)
+- [ ] **KAN-21** — E-posta bildirim entegrasyonu (Spring Mail, e-posta şablonları, bildirim tercihleri)
+- [ ] NotificationService için e-posta gönderim desteği ekleme
+- [ ] E-posta şablon dosyaları (Thymeleaf mail templates)
+- [ ] Bildirim tercihleri servisi (kullanıcı bazlı e-posta on/off)
+- [ ] E-posta bildirim testleri (MockMailSender ile birim testler)
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] Entegrasyon test suite

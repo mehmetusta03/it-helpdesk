@@ -33,10 +33,11 @@
 - [x] Docker multi-stage build optimizasyonu
 - [x] Jira sprint raporlaması
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] CI pipeline iyileştirmeleri
-- [ ] Otomatik deployment script
-- [ ] Veritabanı migration yönetimi
+### Hafta 4 (16 - 22 Aralık)
+- [ ] CI pipeline iyileştirmeleri (test coverage raporu, build cache, artifact upload)
+- [ ] Otomatik deployment script (docker-compose production profili, health check)
+- [ ] Veritabanı migration yönetimi (Flyway/Liquibase entegrasyonu veya SQL migration dosyaları)
+- [ ] Hafta 4 sprint raporu (Jira KAN-20, KAN-21, KAN-22, KAN-23 durum özeti)
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] Güvenlik tarama entegrasyonu

@@ -44,11 +44,13 @@
 - [x] 25 yeni test (toplam 68)
 - **Commit:** (bugün)
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] Bildirim sistemi (in-app)
-- [ ] E-posta bildirimleri
-- [ ] Yorum/not sistemi
-- [ ] Kullanıcı profil yönetimi
+### Hafta 4 (16 - 22 Aralık)
+- [x] **KAN-20** — In-app bildirim sistemi (NotificationType, Notification entity, NotificationService, NotificationController, notifications.html)
+- [x] **KAN-22** — Yorum/not sistemi (Comment entity, CommentService, dahili not desteği, rol tabanlı görünürlük)
+- [x] Bildirim entegrasyonu: ServiceRequestService'e durum değişikliği ve atama bildirimleri eklendi
+- [x] Dashboard'a bildirim badge'i eklendi
+- [x] 25 yeni test (12 bildirim + 13 yorum) — toplam 95
+- **Commit:** 0138bf8 - Week 4: In-app notification system and comment/note system
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] Performans optimizasyonu (pagination, caching)

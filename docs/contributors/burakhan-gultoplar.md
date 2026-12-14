@@ -33,10 +33,12 @@
 - [ ] Audit log tablosu stilizasyonu
 - [ ] KPI kartları animasyonları
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] Bildirim UI bileşenleri
-- [ ] Yorum/not arayüzü
-- [ ] Kullanıcı profil sayfası tasarımı
+### Hafta 4 (16 - 22 Aralık)
+- [ ] **KAN-23** — Kullanıcı profil yönetimi (profil görüntüleme/düzenleme sayfası, şifre değiştirme, bildirim tercihleri UI)
+- [ ] profile.html sayfası tasarımı ve Thymeleaf template
+- [ ] Şifre değiştirme formu (mevcut şifre + yeni şifre doğrulama)
+- [ ] Bildirim tercihleri toggle arayüzü
+- [ ] Bildirim ve yorum UI bileşenlerinde responsive iyileştirmeler
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] UI/UX son düzenlemeler
