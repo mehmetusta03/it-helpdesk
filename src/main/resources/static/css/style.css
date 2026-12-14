@@ -241,6 +241,38 @@ th { background: var(--gray-50); font-weight: 600; color: var(--gray-700); font-
 /* --- Misc --- */
 .text-muted { color: var(--gray-500); font-style: italic; }
 
+/* --- Notifications --- */
+.notification-badge {
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    position: relative;
+    top: -0.3rem;
+}
+
+.notification-card { transition: border-left 0.2s; border-left: 3px solid transparent; }
+.notification-unread { border-left: 3px solid var(--primary); background: #eff6ff; }
+
+.btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; border-radius: 4px;
+           border: 1px solid var(--gray-300); background: white; cursor: pointer; }
+.btn-sm:hover { background: var(--gray-100); }
+
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: #fef2f2; }
+
+.btn-secondary { background: var(--gray-100); border: 1px solid var(--gray-300);
+                  padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; }
+.btn-secondary:hover { background: var(--gray-200); }
+
+/* --- Comment System --- */
+.comment-card { border-left: 3px solid var(--gray-300); padding: 0.75rem 1rem; margin-bottom: 0.75rem;
+                background: white; border-radius: 0 6px 6px 0; }
+.comment-internal { border-left-color: var(--warning); background: #fffbeb; }
+.comment-meta { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 0.25rem; }
+
 @media (max-width: 768px) {
     .kanban-board { grid-template-columns: 1fr; }
     .detail-grid { grid-template-columns: 1fr; }

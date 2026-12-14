@@ -13,6 +13,10 @@
         <a th:href="@{/dashboard}" class="active">Dashboard</a>
         <a th:href="@{/kanban}">Kanban Board</a>
         <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <a th:href="@{/notifications}">🔔
+            <span th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  class="notification-badge" th:text="${unreadNotificationCount}"></span>
+        </a>
         <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
         <span class="nav-user" th:text="${user.fullName + ' (' + user.role + ')'}"></span>
         <a th:href="@{/logout}" class="btn-logout">Çıkış</a>

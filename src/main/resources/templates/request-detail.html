@@ -123,6 +123,48 @@
         </div>
     </div>
 
+    <!-- Comments / Notes Section -->
+    <div class="card" style="margin-top:1.5rem;">
+        <h3 style="margin-bottom:1rem;">💬 Yorumlar ve Notlar</h3>
+
+        <!-- Add Comment Form -->
+        <form th:action="@{/requests/{id}/comments(id=${request.id})}" method="post" style="margin-bottom:1.5rem;">
+            <div class="form-group">
+                <textarea name="content" rows="3" placeholder="Yorum veya not yazınız..." required></textarea>
+            </div>
+            <div style="display:flex; gap:0.75rem; align-items:center;">
+                <button type="submit" class="btn btn-primary btn-sm">Yorum Ekle</button>
+                <label th:if="${user.role.name() != 'EMPLOYEE'}" style="display:flex; align-items:center; gap:0.3rem; font-size:0.9rem;">
+                    <input type="checkbox" name="internal" value="true">
+                    Dahili not (sadece teknisyen ve yöneticiler görebilir)
+                </label>
+            </div>
+        </form>
+
+        <!-- Comment List -->
+        <div th:if="${comments != null && !comments.isEmpty()}">
+            <div th:each="comment : ${comments}" class="comment-card"
+                 th:classappend="${comment.internal ? ' comment-internal' : ''}">
+                <div class="comment-meta">
+                    <strong th:text="${comment.author.fullName}"></strong>
+                    <span th:text="${' · ' + comment.author.role}"></span>
+                    <span th:text="${' · ' + #temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
+                    <span th:if="${comment.internal}" style="color:#d97706; font-weight:600;"> 🔒 Dahili Not</span>
+                </div>
+                <p style="margin:0.5rem 0 0; white-space:pre-wrap;" th:text="${comment.content}"></p>
+                <form th:if="${comment.author.id == user.id || user.role.name() == 'MANAGER'}"
+                      th:action="@{/requests/{rid}/comments/{cid}/delete(rid=${request.id}, cid=${comment.id})}"
+                      method="post" style="margin-top:0.5rem;">
+                    <button type="submit" class="btn btn-sm btn-danger" style="font-size:0.75rem;">Sil</button>
+                </form>
+            </div>
+        </div>
+
+        <p th:if="${comments == null || comments.isEmpty()}" style="color:#6b7280; font-style:italic;">
+            Henüz yorum bulunmamaktadır.
+        </p>
+    </div>
+
     <!-- Audit Log for this request -->
     <div class="card" th:if="${auditLogs != null && !auditLogs.isEmpty()}" style="margin-top:1.5rem;">
         <h3 style="margin-bottom:1rem;">📋 İşlem Geçmişi</h3>

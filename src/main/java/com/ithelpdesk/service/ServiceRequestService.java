@@ -20,17 +20,20 @@ public class ServiceRequestService {
     private final SlaService slaService;
     private final StatusTransitionService transitionService;
     private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
 
     public ServiceRequestService(ServiceRequestRepository requestRepository,
                                   UserRepository userRepository,
                                   SlaService slaService,
                                   StatusTransitionService transitionService,
-                                  AuditLogService auditLogService) {
+                                  AuditLogService auditLogService,
+                                  NotificationService notificationService) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.slaService = slaService;
         this.transitionService = transitionService;
         this.auditLogService = auditLogService;
+        this.notificationService = notificationService;
     }
 
     // --- Create ---
@@ -116,6 +119,9 @@ public class ServiceRequestService {
                 oldStatus.name(), newStatus.name(),
                 "Status changed from " + oldStatus + " to " + newStatus, performedBy);
 
+        // Send notifications for status change
+        notificationService.notifyStatusChange(saved, oldStatus, newStatus);
+
         return saved;
     }
 
@@ -146,6 +152,9 @@ public class ServiceRequestService {
         auditLogService.log(AuditAction.TECHNICIAN_ASSIGNED, "ServiceRequest", saved.getId(),
                 oldTechnician, technician.getFullName(),
                 "Technician assigned: " + technician.getFullName(), manager);
+
+        // Send notifications for assignment
+        notificationService.notifyAssignment(saved, technician);
 
         return saved;
     }

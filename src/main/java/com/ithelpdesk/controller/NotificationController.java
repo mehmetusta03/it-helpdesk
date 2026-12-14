@@ -1,0 +1,57 @@
+package com.ithelpdesk.controller;
+
+import com.ithelpdesk.model.User;
+import com.ithelpdesk.service.NotificationService;
+import com.ithelpdesk.service.UserService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/notifications")
+public class NotificationController {
+
+    private final NotificationService notificationService;
+    private final UserService userService;
+
+    public NotificationController(NotificationService notificationService,
+                                   UserService userService) {
+        this.notificationService = notificationService;
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public String listNotifications(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        model.addAttribute("notifications", notificationService.getNotificationsForUser(user));
+        model.addAttribute("unreadCount", notificationService.getUnreadCount(user));
+        model.addAttribute("user", user);
+        return "notifications";
+    }
+
+    @PostMapping("/{id}/read")
+    public String markAsRead(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        notificationService.markAsRead(id);
+        redirectAttributes.addFlashAttribute("success", "Bildirim okundu olarak işaretlendi.");
+        return "redirect:/notifications";
+    }
+
+    @PostMapping("/read-all")
+    public String markAllAsRead(@AuthenticationPrincipal UserDetails userDetails,
+                                 RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        notificationService.markAllAsRead(user);
+        redirectAttributes.addFlashAttribute("success", "Tüm bildirimler okundu olarak işaretlendi.");
+        return "redirect:/notifications";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteNotification(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        notificationService.deleteNotification(id);
+        redirectAttributes.addFlashAttribute("success", "Bildirim silindi.");
+        return "redirect:/notifications";
+    }
+}

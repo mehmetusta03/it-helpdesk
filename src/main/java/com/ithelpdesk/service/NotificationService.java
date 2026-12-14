@@ -1,0 +1,143 @@
+package com.ithelpdesk.service;
+
+import com.ithelpdesk.model.*;
+import com.ithelpdesk.repository.NotificationRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+public class NotificationService {
+
+    private final NotificationRepository notificationRepository;
+
+    public NotificationService(NotificationRepository notificationRepository) {
+        this.notificationRepository = notificationRepository;
+    }
+
+    // --- Create Notifications ---
+
+    public Notification createNotification(NotificationType type, String title, String message,
+                                            User recipient, ServiceRequest relatedRequest) {
+        Notification notification = new Notification();
+        notification.setType(type);
+        notification.setTitle(title);
+        notification.setMessage(message);
+        notification.setRecipient(recipient);
+        notification.setRelatedRequest(relatedRequest);
+        notification.setRead(false);
+        notification.setCreatedAt(LocalDateTime.now());
+        return notificationRepository.save(notification);
+    }
+
+    // --- Event-based notification creation ---
+
+    public void notifyStatusChange(ServiceRequest request, RequestStatus oldStatus, RequestStatus newStatus) {
+        String title = "Talep #" + request.getId() + " durumu değişti";
+        String message = "Talep durumu " + oldStatus.name() + " → " + newStatus.name() + " olarak güncellendi.";
+
+        // Notify requester
+        if (request.getRequester() != null) {
+            createNotification(NotificationType.STATUS_CHANGED, title, message,
+                    request.getRequester(), request);
+        }
+
+        // Notify assigned technician if exists and is not the requester
+        if (request.getAssignedTechnician() != null &&
+                !request.getAssignedTechnician().equals(request.getRequester())) {
+            createNotification(NotificationType.STATUS_CHANGED, title, message,
+                    request.getAssignedTechnician(), request);
+        }
+    }
+
+    public void notifyAssignment(ServiceRequest request, User technician) {
+        String title = "Yeni görev atandı: Talep #" + request.getId();
+        String message = "Size \"" + request.getDescription() + "\" talebi atanmıştır. Öncelik: " + request.getPriority().name();
+        createNotification(NotificationType.TECHNICIAN_ASSIGNED, title, message, technician, request);
+
+        // Notify requester that a technician has been assigned
+        if (request.getRequester() != null) {
+            String requesterTitle = "Talep #" + request.getId() + " için teknisyen atandı";
+            String requesterMessage = technician.getFullName() + " talebinize teknisyen olarak atanmıştır.";
+            createNotification(NotificationType.TECHNICIAN_ASSIGNED, requesterTitle, requesterMessage,
+                    request.getRequester(), request);
+        }
+    }
+
+    public void notifySlaWarning(ServiceRequest request) {
+        String title = "SLA uyarısı: Talep #" + request.getId();
+        String message = "Talep #" + request.getId() + " SLA süresine yaklaşıyor. Öncelik: " + request.getPriority().name();
+
+        if (request.getAssignedTechnician() != null) {
+            createNotification(NotificationType.SLA_WARNING, title, message,
+                    request.getAssignedTechnician(), request);
+        }
+    }
+
+    public void notifySlaBreach(ServiceRequest request) {
+        String title = "SLA ihlali: Talep #" + request.getId();
+        String message = "Talep #" + request.getId() + " SLA süresini aşmıştır! Acil müdahale gerekiyor.";
+
+        if (request.getAssignedTechnician() != null) {
+            createNotification(NotificationType.SLA_BREACHED, title, message,
+                    request.getAssignedTechnician(), request);
+        }
+    }
+
+    public void notifyPriorityEscalation(ServiceRequest request, Priority oldPriority, Priority newPriority) {
+        String title = "Öncelik yükseltildi: Talep #" + request.getId();
+        String message = "Talep önceliği " + oldPriority.name() + " → " + newPriority.name() + " olarak yükseltildi.";
+
+        if (request.getAssignedTechnician() != null) {
+            createNotification(NotificationType.PRIORITY_ESCALATED, title, message,
+                    request.getAssignedTechnician(), request);
+        }
+
+        if (request.getRequester() != null) {
+            createNotification(NotificationType.PRIORITY_ESCALATED, title, message,
+                    request.getRequester(), request);
+        }
+    }
+
+    // --- Read Operations ---
+
+    public List<Notification> getNotificationsForUser(User user) {
+        return notificationRepository.findByRecipientOrderByCreatedAtDesc(user);
+    }
+
+    public List<Notification> getUnreadNotifications(User user) {
+        return notificationRepository.findByRecipientAndReadFalseOrderByCreatedAtDesc(user);
+    }
+
+    public long getUnreadCount(User user) {
+        return notificationRepository.countByRecipientAndReadFalse(user);
+    }
+
+    // --- Mark as Read ---
+
+    public Notification markAsRead(Long notificationId) {
+        Notification notification = notificationRepository.findById(notificationId)
+                .orElseThrow(() -> new IllegalArgumentException("Bildirim bulunamadı: " + notificationId));
+        notification.setRead(true);
+        notification.setReadAt(LocalDateTime.now());
+        return notificationRepository.save(notification);
+    }
+
+    public void markAllAsRead(User user) {
+        List<Notification> unread = notificationRepository.findByRecipientAndReadFalseOrderByCreatedAtDesc(user);
+        for (Notification notification : unread) {
+            notification.setRead(true);
+            notification.setReadAt(LocalDateTime.now());
+        }
+        notificationRepository.saveAll(unread);
+    }
+
+    // --- Delete ---
+
+    public void deleteNotification(Long notificationId) {
+        notificationRepository.deleteById(notificationId);
+    }
+}

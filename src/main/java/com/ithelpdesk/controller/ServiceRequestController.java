@@ -2,6 +2,7 @@ package com.ithelpdesk.controller;
 
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.service.AuditLogService;
+import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.ServiceRequestService;
 import com.ithelpdesk.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -18,13 +19,16 @@ public class ServiceRequestController {
     private final ServiceRequestService requestService;
     private final UserService userService;
     private final AuditLogService auditLogService;
+    private final CommentService commentService;
 
     public ServiceRequestController(ServiceRequestService requestService,
                                      UserService userService,
-                                     AuditLogService auditLogService) {
+                                     AuditLogService auditLogService,
+                                     CommentService commentService) {
         this.requestService = requestService;
         this.userService = userService;
         this.auditLogService = auditLogService;
+        this.commentService = commentService;
     }
 
     // --- Create ---
@@ -61,6 +65,7 @@ public class ServiceRequestController {
         model.addAttribute("user", user);
         model.addAttribute("statuses", RequestStatus.values());
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
+        model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
 
         if (user.getRole() == Role.MANAGER) {
             model.addAttribute("technicians", userService.getTechnicians());
@@ -101,6 +106,41 @@ public class ServiceRequestController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/requests/" + id;
+    }
+
+    // --- Comments ---
+
+    @PostMapping("/{id}/comments")
+    public String addComment(@PathVariable Long id,
+                              @RequestParam String content,
+                              @RequestParam(required = false, defaultValue = "false") boolean internal,
+                              @AuthenticationPrincipal UserDetails userDetails,
+                              RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        ServiceRequest request = requestService.getById(id);
+        try {
+            commentService.addComment(request, user, content, internal);
+            redirectAttributes.addFlashAttribute("success",
+                    internal ? "Dahili not eklendi." : "Yorum eklendi.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/requests/" + id;
+    }
+
+    @PostMapping("/{rid}/comments/{cid}/delete")
+    public String deleteComment(@PathVariable Long rid,
+                                 @PathVariable Long cid,
+                                 @AuthenticationPrincipal UserDetails userDetails,
+                                 RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        try {
+            commentService.deleteComment(cid, user);
+            redirectAttributes.addFlashAttribute("success", "Yorum silindi.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/requests/" + rid;
     }
 
     // --- Resolution Notes ---

@@ -2,6 +2,7 @@ package com.ithelpdesk.controller;
 
 import com.ithelpdesk.model.Role;
 import com.ithelpdesk.model.User;
+import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.ServiceRequestService;
 import com.ithelpdesk.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,10 +16,14 @@ public class DashboardController {
 
     private final ServiceRequestService requestService;
     private final UserService userService;
+    private final NotificationService notificationService;
 
-    public DashboardController(ServiceRequestService requestService, UserService userService) {
+    public DashboardController(ServiceRequestService requestService,
+                                UserService userService,
+                                NotificationService notificationService) {
         this.requestService = requestService;
         this.userService = userService;
+        this.notificationService = notificationService;
     }
 
     @GetMapping("/dashboard")
@@ -28,6 +33,7 @@ public class DashboardController {
 
         model.addAttribute("user", user);
         model.addAttribute("board", requestService.getKanbanBoard());
+        model.addAttribute("unreadNotificationCount", notificationService.getUnreadCount(user));
 
         if (user.getRole() == Role.EMPLOYEE) {
             model.addAttribute("myRequests", requestService.getByRequester(user));
