@@ -2,6 +2,7 @@ package com.ithelpdesk.service;
 
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.NotificationRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,8 +15,11 @@ public class NotificationService {
 
     private final NotificationRepository notificationRepository;
 
-    public NotificationService(NotificationRepository notificationRepository) {
+    private final ApplicationEventPublisher events;
+
+    public NotificationService(NotificationRepository notificationRepository, ApplicationEventPublisher events) {
         this.notificationRepository = notificationRepository;
+        this.events = events;
     }
 
     // --- Create Notifications ---
@@ -30,7 +34,13 @@ public class NotificationService {
         notification.setRelatedRequest(relatedRequest);
         notification.setRead(false);
         notification.setCreatedAt(LocalDateTime.now());
-        return notificationRepository.save(notification);
+        Notification saved = notificationRepository.save(notification);
+        String email = recipient.getNotificationEmail();
+        if (email != null && !email.isBlank()) {
+            events.publishEvent(new EmailNotification(email, type,
+                    relatedRequest == null ? null : relatedRequest.getId()));
+        }
+        return saved;
     }
 
     // --- Event-based notification creation ---
