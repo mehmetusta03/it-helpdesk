@@ -13,6 +13,7 @@
         <a th:href="@{/dashboard}">Dashboard</a>
         <a th:href="@{/kanban}">Kanban Board</a>
         <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <a th:href="@{/profile}">👤 Profil</a>
         <a th:href="@{/logout}">Çıkış</a>
     </div>
 </nav>
@@ -132,9 +133,9 @@
             <div class="form-group">
                 <textarea name="content" rows="3" placeholder="Yorum veya not yazınız..." required></textarea>
             </div>
-            <div style="display:flex; gap:0.75rem; align-items:center;">
+            <div class="comment-form-actions">
                 <button type="submit" class="btn btn-primary btn-sm">Yorum Ekle</button>
-                <label th:if="${user.role.name() != 'EMPLOYEE'}" style="display:flex; align-items:center; gap:0.3rem; font-size:0.9rem;">
+                <label th:if="${user.role.name() != 'EMPLOYEE'}" class="comment-internal-option">
                     <input type="checkbox" name="internal" value="true">
                     Dahili not (sadece teknisyen ve yöneticiler görebilir)
                 </label>

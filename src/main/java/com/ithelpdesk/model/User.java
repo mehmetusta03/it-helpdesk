@@ -29,8 +29,14 @@ public class User {
     // A null address opts out without affecting in-app notifications.
     private String notificationEmail;
 
+    // Null on accounts created before the toggle existed: treated as enabled so they keep their emails.
+    private Boolean emailNotificationsEnabled;
+
     public String getNotificationEmail() { return notificationEmail; }
     public void setNotificationEmail(String notificationEmail) { this.notificationEmail = notificationEmail; }
+
+    public boolean isEmailNotificationsEnabled() { return !Boolean.FALSE.equals(emailNotificationsEnabled); }
+    public void setEmailNotificationsEnabled(boolean enabled) { this.emailNotificationsEnabled = enabled; }
 
     public User() {}
 

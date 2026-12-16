@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profilim - IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="navbar">
+    <h1>🎫 IT Help Desk</h1>
+    <div class="nav-links">
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/kanban}">Kanban Board</a>
+        <a th:href="@{/requests/new}">+ Yeni Talep</a>
+        <a th:href="@{/notifications}">🔔
+            <span th:if="${unreadNotificationCount > 0}" class="notification-badge"
+                  th:text="${unreadNotificationCount}"></span>
+        </a>
+        <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
+        <a th:href="@{/profile}" class="active">👤 Profil</a>
+        <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
+    </div>
+</nav>
+
+<div class="container profile-container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}" role="status"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}" role="alert"></div>
+
+    <div class="card profile-header">
+        <div class="profile-avatar" aria-hidden="true"
+             th:text="${#strings.toUpperCase(#strings.substring(user.fullName, 0, 1))}">A</div>
+        <div>
+            <h2 th:text="${user.fullName}">Ad Soyad</h2>
+            <p class="profile-meta">
+                <span th:text="${'@' + user.username}">@kullanici</span>
+                <span class="badge badge-assigned" th:text="${user.role}">ROLE</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="profile-grid">
+        <!-- Profil bilgileri + bildirim tercihleri -->
+        <form class="card" th:action="@{/profile}" method="post">
+            <h3 class="section-title">Profil Bilgileri</h3>
+
+            <div class="form-group">
+                <label for="username">Kullanıcı adı</label>
+                <input id="username" type="text" th:value="${user.username}" disabled
+                       aria-describedby="username-help">
+                <small id="username-help" class="form-help">Kullanıcı adı değiştirilemez.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="fullName">Ad soyad</label>
+                <input id="fullName" name="fullName" type="text" maxlength="100" required
+                       th:value="${user.fullName}">
+            </div>
+
+            <h3 class="section-title">Bildirim Tercihleri</h3>
+
+            <div class="form-group">
+                <label for="email">Bildirim e-postası</label>
+                <input id="email" name="email" type="email" maxlength="254" placeholder="ad@ornek.com"
+                       th:value="${user.notificationEmail}" aria-describedby="email-help">
+                <small id="email-help" class="form-help">
+                    Boş bırakırsanız e-posta gönderilmez. Uygulama içi bildirimler her zaman devam eder.
+                </small>
+            </div>
+
+            <div class="toggle-row">
+                <label class="toggle" for="emailNotificationsEnabled">
+                    <input id="emailNotificationsEnabled" name="emailNotificationsEnabled" type="checkbox"
+                           value="true" role="switch" aria-describedby="toggle-help"
+                           th:checked="${user.emailNotificationsEnabled}">
+                    <span class="toggle-slider" aria-hidden="true"></span>
+                    <span class="toggle-text">E-posta bildirimleri</span>
+                </label>
+                <small id="toggle-help" class="form-help">
+                    Durum değişikliği, teknisyen ataması, SLA uyarısı ve yorum bildirimleri e-postanıza da gönderilir.
+                </small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </form>
+
+        <!-- Şifre değiştirme -->
+        <form id="password" class="card" th:action="@{/profile/password}" method="post">
+            <h3 class="section-title">Şifre Değiştir</h3>
+            <div th:if="${passwordError}" class="alert alert-error" th:text="${passwordError}" role="alert"></div>
+
+            <div class="form-group">
+                <label for="currentPassword">Mevcut şifre</label>
+                <input id="currentPassword" name="currentPassword" type="password" required
+                       autocomplete="current-password">
+            </div>
+
+            <div class="form-group">
+                <label for="newPassword">Yeni şifre</label>
+                <input id="newPassword" name="newPassword" type="password" required
+                       autocomplete="new-password" th:attr="minlength=${minPasswordLength}"
+                       aria-describedby="new-password-help">
+                <small id="new-password-help" class="form-help"
+                       th:text="${'En az ' + minPasswordLength + ' karakter olmalıdır.'}"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Yeni şifre (tekrar)</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" required
+                       autocomplete="new-password" aria-describedby="confirm-help">
+                <small id="confirm-help" class="form-help" aria-live="polite"></small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        // Yeni şifre ile tekrarının eşleştiğini gönderimden önce kontrol et (sunucu yine doğrular).
+        var newPw = document.getElementById('newPassword');
+        var confirmPw = document.getElementById('confirmPassword');
+        var confirmHelp = document.getElementById('confirm-help');
+        function checkMatch() {
+            var mismatch = confirmPw.value !== '' && confirmPw.value !== newPw.value;
+            confirmPw.setCustomValidity(mismatch ? 'Yeni şifreler eşleşmiyor.' : '');
+            confirmHelp.textContent = mismatch ? 'Yeni şifreler eşleşmiyor.' : '';
+            confirmHelp.classList.toggle('form-help-error', mismatch);
+        }
+        newPw.addEventListener('input', checkMatch);
+        confirmPw.addEventListener('input', checkMatch);
+
+        // Adres yokken anahtarın bir etkisi olmadığını göster.
+        var email = document.getElementById('email');
+        var toggleRow = document.querySelector('.toggle-row');
+        function syncToggle() {
+            toggleRow.classList.toggle('toggle-inactive', email.value.trim() === '');
+        }
+        email.addEventListener('input', syncToggle);
+        syncToggle();
+    })();
+</script>
+</body>
+</html>

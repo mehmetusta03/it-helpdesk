@@ -36,7 +36,7 @@ public class NotificationService {
         notification.setCreatedAt(LocalDateTime.now());
         Notification saved = notificationRepository.save(notification);
         String email = recipient.getNotificationEmail();
-        if (email != null && !email.isBlank()) {
+        if (recipient.isEmailNotificationsEnabled() && email != null && !email.isBlank()) {
             events.publishEvent(new EmailNotification(email, type,
                     relatedRequest == null ? null : relatedRequest.getId()));
         }
