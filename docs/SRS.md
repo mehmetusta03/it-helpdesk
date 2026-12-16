@@ -136,10 +136,30 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-81 | Her kayıt işlemi yapan kullanıcıyı, zamanı, varlık tipini ve kimliğini, eski ve yeni değeri içermelidir. |
 | FR-82 | MANAGER, audit kayıtlarını görüntüleyebilmelidir (`/manager/reports/audit`). |
 
-### 3.10 Planlanan İşlevler (Hafta 4-5, henüz gerçekleştirilmedi)
-- Uygulama içi bildirim sistemi ve e-posta bildirimleri
-- Talebe yorum ve dahili not ekleme
-- Kullanıcı profil yönetimi
+### 3.10 Bildirim Sistemi (Hafta 4'te gerçekleştirildi)
+| ID | Gereksinim |
+|---|---|
+| FR-90 | Durum değişikliğinde talep sahibi ve atanmış teknisyene uygulama içi bildirim gönderilmelidir. |
+| FR-91 | Teknisyen atamasında hem teknisyene hem talep sahibine bildirim gönderilmelidir. |
+| FR-92 | SLA uyarısı ve ihlali durumunda atanmış teknisyene bildirim gönderilmelidir. |
+| FR-93 | Öncelik yükseltildiğinde ilgili kullanıcılara bildirim gönderilmelidir. |
+| FR-94 | Kullanıcı bildirimlerini görüntüleyebilmeli, okundu işaretleyebilmeli ve silebilmelidir (`/notifications`). |
+| FR-95 | Dashboard'da okunmamış bildirim sayısı badge olarak gösterilmelidir. |
+| FR-96 | Bildirim tipleri: STATUS_CHANGED, TECHNICIAN_ASSIGNED, SLA_WARNING, SLA_BREACHED, COMMENT_ADDED, REQUEST_CREATED, PRIORITY_ESCALATED. |
+
+### 3.11 Yorum ve Dahili Not Sistemi (Hafta 4'te gerçekleştirildi)
+| ID | Gereksinim |
+|---|---|
+| FR-100 | Kullanıcılar talep detay sayfasından yorum ekleyebilmelidir. |
+| FR-101 | TECHNICIAN ve MANAGER dahili not (internal note) oluşturabilmelidir; EMPLOYEE oluşturamamalıdır. |
+| FR-102 | Dahili notlar yalnızca TECHNICIAN ve MANAGER rollerine görünür olmalıdır; EMPLOYEE dahili notları görememeli. |
+| FR-103 | Yorum eklendiğinde ilgili kullanıcılara bildirim gönderilmelidir (dahili notlarda yalnızca teknisyene). |
+| FR-104 | Yorumu yalnızca yazan kişi veya MANAGER silebilmelidir. |
+| FR-105 | Her yorum ekleme işlemi audit log'a (COMMENT_ADDED) yazılmalıdır. |
+
+### 3.12 Planlanan İşlevler (Hafta 4-5)
+- E-posta bildirim entegrasyonu (Spring Mail)
+- Kullanıcı profil yönetimi (profil düzenleme, şifre değiştirme)
 - Sayfalama ve önbellekleme
 - CSRF/XSS koruması ve rate limiting ile güvenlik sıkılaştırma
 - API dokümantasyonu (Swagger/OpenAPI)
@@ -158,10 +178,20 @@ assignedTechnician (User).
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details,
 performedBy (User), performedAt.
 
+**Notification** (`notifications`): id, type (NotificationType), title, message, read (boolean),
+readAt, createdAt, recipient (User), relatedRequest (ServiceRequest).
+
+**Comment** (`comments`): id, content (TEXT), internal (boolean), createdAt, updatedAt,
+author (User), serviceRequest (ServiceRequest).
+
 ### 4.2 İlişkiler
 - Bir User birçok ServiceRequest açabilir (requester).
 - Bir teknisyen birçok ServiceRequest'e atanabilir (assignedTechnician).
 - Bir AuditLog bir User tarafından (performedBy) üretilir.
+- Bir User birçok Notification alabilir (recipient).
+- Bir ServiceRequest birçok Notification ile ilişkilendirilebilir (relatedRequest).
+- Bir User birçok Comment yazabilir (author).
+- Bir ServiceRequest birçok Comment içerebilir.
 
 ---
 
@@ -227,3 +257,4 @@ Kod incelenirken fark edilen, takımın karar vermesi gereken noktalar:
 | Sürüm | Tarih | Açıklama |
 |---|---|---|
 | 0.1 | 11 Aralık 2026 | İlk taslak (Hafta 3), mevcut koddan çıkarıldı |
+| 0.2 | 16 Aralık 2026 | Hafta 4 özellikleri eklendi: bildirim sistemi, yorum/not sistemi, Notification ve Comment varlıkları |
