@@ -59,6 +59,23 @@ class ServiceRequestServiceTest {
         manager.setRole(Role.MANAGER);
     }
 
+    @Test
+    void refreshNotifiesOnlyOnSlaTransitions() {
+        ServiceRequest request = new ServiceRequest();
+        request.setSlaStatus(SlaStatus.ON_TRACK);
+        when(requestRepository.findByStatus(RequestStatus.OPEN))
+                .thenReturn(new java.util.ArrayList<>(List.of(request)));
+        when(slaService.evaluateSlaStatus(eq(request), any()))
+                .thenReturn(SlaStatus.AT_RISK, SlaStatus.AT_RISK, SlaStatus.BREACHED, SlaStatus.BREACHED);
+
+        for (int i = 0; i < 4; i++) {
+            service.refreshSlaStatuses();
+        }
+        verify(notificationService).notifySlaWarning(request);
+        verify(notificationService).notifySlaBreach(request);
+        verify(requestRepository, times(2)).save(request);
+    }
+
     // --- Create ---
 
     @Test

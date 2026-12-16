@@ -24,9 +24,11 @@ public class EscalationService {
 
     private final ServiceRequestRepository requestRepository;
     private final AuditLogService auditLogService;
+    private final NotificationService notificationService;
 
     public EscalationService(ServiceRequestRepository requestRepository,
-                              AuditLogService auditLogService) {
+                              AuditLogService auditLogService, NotificationService notificationService) {
+        this.notificationService = notificationService;
         this.requestRepository = requestRepository;
         this.auditLogService = auditLogService;
     }
@@ -89,6 +91,7 @@ public class EscalationService {
 
         request.setPriority(newPriority);
         requestRepository.save(request);
+        notificationService.notifyPriorityEscalation(request, oldPriority, newPriority);
 
         auditLogService.log(
                 AuditAction.PRIORITY_ESCALATED,

@@ -183,9 +183,14 @@ public class ServiceRequestService {
 
         for (ServiceRequest request : activeRequests) {
             SlaStatus currentSla = slaService.evaluateSlaStatus(request, now);
-            if (currentSla != request.getSlaStatus()) {
+            if (currentSla != null && currentSla != request.getSlaStatus()) {
                 request.setSlaStatus(currentSla);
                 requestRepository.save(request);
+                if (currentSla == SlaStatus.AT_RISK) {
+                    notificationService.notifySlaWarning(request);
+                } else if (currentSla == SlaStatus.BREACHED) {
+                    notificationService.notifySlaBreach(request);
+                }
             }
         }
     }

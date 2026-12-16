@@ -27,6 +27,8 @@ class EscalationServiceTest {
     @Mock
     private AuditLogService auditLogService;
 
+    @Mock private NotificationService notificationService;
+
     @InjectMocks
     private EscalationService escalationService;
 
@@ -81,6 +83,7 @@ class EscalationServiceTest {
 
         assertTrue(result);
         assertEquals(Priority.MEDIUM, request.getPriority());
+        verify(notificationService).notifyPriorityEscalation(request, Priority.LOW, Priority.MEDIUM);
         verify(auditLogService).log(eq(AuditAction.PRIORITY_ESCALATED),
                 eq("ServiceRequest"), eq(1L), eq("LOW"), eq("MEDIUM"), any(), eq(manager));
     }
