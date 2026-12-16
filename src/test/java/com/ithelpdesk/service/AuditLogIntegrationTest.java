@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.tuple;
 @DataJpaTest(properties = "spring.sql.init.mode=never")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class})
+@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class, NotificationService.class})
 class AuditLogIntegrationTest {
 
     @Autowired
