@@ -3,6 +3,9 @@ package com.ithelpdesk.service;
 import com.ithelpdesk.model.Role;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.repository.UserRepository;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Size;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,6 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Validated
 @Transactional
 public class UserService {
 
@@ -34,6 +38,11 @@ public class UserService {
         user.setRole(role);
 
         return userRepository.save(user);
+    }
+
+    public void updateNotificationEmail(String username, @Email @Size(max = 254) String email) {
+        User user = userRepository.findByUsername(username).orElseThrow();
+        user.setNotificationEmail(email.isEmpty() ? null : email);
     }
 
     public Optional<User> findByUsername(String username) {

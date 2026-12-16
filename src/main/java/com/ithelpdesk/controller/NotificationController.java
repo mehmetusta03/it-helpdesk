@@ -3,6 +3,7 @@ package com.ithelpdesk.controller;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.UserService;
+import jakarta.validation.ConstraintViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -30,6 +31,18 @@ public class NotificationController {
         model.addAttribute("unreadCount", notificationService.getUnreadCount(user));
         model.addAttribute("user", user);
         return "notifications";
+    }
+
+    @PostMapping("/email")
+    public String updateEmail(@AuthenticationPrincipal UserDetails principal, @RequestParam String email,
+                              RedirectAttributes redirectAttributes) {
+        try {
+            userService.updateNotificationEmail(principal.getUsername(), email.strip());
+            redirectAttributes.addFlashAttribute("success", "E-posta tercihiniz kaydedildi.");
+        } catch (ConstraintViolationException ex) {
+            redirectAttributes.addFlashAttribute("error", "Geçerli bir e-posta adresi girin.");
+        }
+        return "redirect:/notifications";
     }
 
     @PostMapping("/{id}/read")

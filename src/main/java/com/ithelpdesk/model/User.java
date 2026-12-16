@@ -26,6 +26,12 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    // A null address opts out without affecting in-app notifications.
+    private String notificationEmail;
+
+    public String getNotificationEmail() { return notificationEmail; }
+    public void setNotificationEmail(String notificationEmail) { this.notificationEmail = notificationEmail; }
+
     public User() {}
 
     public User(String username, String password, String fullName, Role role) {

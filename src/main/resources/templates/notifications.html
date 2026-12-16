@@ -36,6 +36,15 @@
         </form>
     </div>
 
+    <form class="card" th:action="@{/notifications/email}" method="post" style="margin-bottom:1rem;">
+        <label for="email">Bildirim e-postası</label>
+        <input id="email" name="email" type="email" maxlength="254" th:value="${user.notificationEmail}"
+               aria-describedby="email-help" placeholder="ad@ornek.com">
+        <button class="btn btn-secondary" type="submit">Kaydet</button>
+        <p id="email-help">E-posta bildirimlerini kapatmak için adresi silip kaydedin.
+            Uygulama içi bildirimler devam eder.</p>
+    </form>
+
     <div th:if="${#lists.isEmpty(notifications)}" class="card" style="text-align:center; padding:3rem;">
         <p style="color:#6b7280;">Henüz bildiriminiz bulunmamaktadır.</p>
     </div>
