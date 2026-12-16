@@ -53,6 +53,82 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    private User existing(String encodedPassword) {
+        User user = new User("ali", encodedPassword, "Ali Veli", Role.EMPLOYEE);
+        when(userRepository.findByUsername("ali")).thenReturn(Optional.of(user));
+        return user;
+    }
+
+    @Test
+    @DisplayName("updateProfile stores name, email and toggle")
+    void updateProfile_updatesFields() {
+        User user = existing("$old$");
+
+        userService.updateProfile("ali", "Ali Yeni", "ali@example.org", false);
+
+        assertEquals("Ali Yeni", user.getFullName());
+        assertEquals("ali@example.org", user.getNotificationEmail());
+        assertFalse(user.isEmailNotificationsEnabled());
+    }
+
+    @Test
+    @DisplayName("updateProfile clears empty email")
+    void updateProfile_emptyEmail_clears() {
+        User user = existing("$old$");
+        user.setNotificationEmail("old@example.org");
+
+        userService.updateProfile("ali", "Ali Veli", "", true);
+
+        assertNull(user.getNotificationEmail());
+    }
+
+    @Test
+    @DisplayName("email notifications default to enabled for existing accounts")
+    void emailNotifications_defaultEnabled() {
+        assertTrue(new User().isEmailNotificationsEnabled());
+    }
+
+    @Test
+    @DisplayName("changePassword encodes new password when current matches")
+    void changePassword_success() {
+        User user = existing("$old$");
+        when(passwordEncoder.matches("current1", "$old$")).thenReturn(true);
+        when(passwordEncoder.matches("newpass12", "$old$")).thenReturn(false);
+        when(passwordEncoder.encode("newpass12")).thenReturn("$new$");
+
+        userService.changePassword("ali", "current1", "newpass12", "newpass12");
+
+        assertEquals("$new$", user.getPassword());
+    }
+
+    @Test
+    @DisplayName("changePassword rejects wrong current password")
+    void changePassword_wrongCurrent_throws() {
+        User user = existing("$old$");
+        when(passwordEncoder.matches("wrong", "$old$")).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.changePassword("ali", "wrong", "newpass12", "newpass12"));
+        assertEquals("$old$", user.getPassword());
+    }
+
+    @Test
+    @DisplayName("changePassword rejects short, mismatched or unchanged passwords")
+    void changePassword_invalidNewPassword_throws() {
+        User user = existing("$old$");
+        when(passwordEncoder.matches("current1", "$old$")).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.changePassword("ali", "current1", "short", "short"));
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.changePassword("ali", "current1", "newpass12", "newpass13"));
+        assertThrows(IllegalArgumentException.class, () ->
+                userService.changePassword("ali", "current1", "current1", "current1"));
+
+        assertEquals("$old$", user.getPassword());
+        verify(passwordEncoder, never()).encode(any());
+    }
+
     @Test
     @DisplayName("getById throws for non-existent user")
     void getById_notFound_throws() {

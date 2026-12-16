@@ -4,6 +4,7 @@ import com.ithelpdesk.model.Role;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.repository.UserRepository;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -17,6 +18,8 @@ import java.util.Optional;
 @Validated
 @Transactional
 public class UserService {
+
+    public static final int MIN_PASSWORD_LENGTH = 8;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -43,6 +46,31 @@ public class UserService {
     public void updateNotificationEmail(String username, @Email @Size(max = 254) String email) {
         User user = userRepository.findByUsername(username).orElseThrow();
         user.setNotificationEmail(email.isEmpty() ? null : email);
+    }
+
+    public void updateProfile(String username, @NotBlank @Size(max = 100) String fullName,
+                              @Email @Size(max = 254) String email, boolean emailNotificationsEnabled) {
+        User user = userRepository.findByUsername(username).orElseThrow();
+        user.setFullName(fullName);
+        user.setNotificationEmail(email.isEmpty() ? null : email);
+        user.setEmailNotificationsEnabled(emailNotificationsEnabled);
+    }
+
+    public void changePassword(String username, String currentPassword, String newPassword, String confirmPassword) {
+        User user = userRepository.findByUsername(username).orElseThrow();
+        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Mevcut şifre hatalı.");
+        }
+        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Yeni şifre en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Yeni şifreler eşleşmiyor.");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPassword())) {
+            throw new IllegalArgumentException("Yeni şifre mevcut şifreden farklı olmalıdır.");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
     }
 
     public Optional<User> findByUsername(String username) {

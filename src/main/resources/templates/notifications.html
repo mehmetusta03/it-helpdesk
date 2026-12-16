@@ -18,6 +18,7 @@
         </a>
         <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
         <span class="nav-user" th:text="${user.fullName + ' (' + user.role + ')'}"></span>
+        <a th:href="@{/profile}">👤 Profil</a>
         <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
     </div>
 </nav>
@@ -26,7 +27,7 @@
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+    <div class="notifications-header">
         <h2>Bildirimler
             <span th:if="${unreadCount > 0}" style="font-size:0.9rem; color:#ef4444;"
                   th:text="${'(' + unreadCount + ' okunmamış)'}"></span>
@@ -53,9 +54,9 @@
          th:classappend="${!notification.read ? ' notification-unread' : ''}"
          style="margin-bottom:0.75rem; padding:1rem;">
 
-        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-            <div style="flex:1;">
-                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+        <div class="notification-body">
+            <div class="notification-content">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.25rem;">
                     <span class="badge"
                           th:classappend="${notification.type.name() == 'SLA_BREACHED' ? 'badge-critical' :
                                             notification.type.name() == 'SLA_WARNING' ? 'badge-high' :
@@ -66,7 +67,7 @@
                 </div>
                 <h4 style="margin:0.25rem 0;" th:text="${notification.title}"></h4>
                 <p style="margin:0.25rem 0; color:#4b5563; font-size:0.9rem;" th:text="${notification.message}"></p>
-                <div style="display:flex; gap:1rem; align-items:center; margin-top:0.5rem;">
+                <div style="display:flex; gap:0.5rem 1rem; align-items:center; flex-wrap:wrap; margin-top:0.5rem;">
                     <small style="color:#9ca3af;" th:text="${#temporals.format(notification.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
                     <a th:if="${notification.relatedRequest != null}"
                        th:href="@{/requests/{id}(id=${notification.relatedRequest.id})}"
@@ -75,7 +76,7 @@
                     </a>
                 </div>
             </div>
-            <div style="display:flex; gap:0.5rem; margin-left:1rem;">
+            <div class="notification-actions">
                 <form th:if="${!notification.read}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post" style="margin:0;">
                     <button type="submit" class="btn btn-sm" title="Okundu İşaretle">✓</button>
                 </form>

@@ -19,6 +19,7 @@
         </a>
         <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
         <span class="nav-user" th:text="${user.fullName + ' (' + user.role + ')'}"></span>
+        <a th:href="@{/profile}">👤 Profil</a>
         <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
     </div>
 </nav>

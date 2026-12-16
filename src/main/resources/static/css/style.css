@@ -273,8 +273,77 @@ th { background: var(--gray-50); font-weight: 600; color: var(--gray-700); font-
 .comment-internal { border-left-color: var(--warning); background: #fffbeb; }
 .comment-meta { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 0.25rem; }
 
+.comment-form-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.comment-internal-option { display: flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; }
+
+/* --- Notification layout --- */
+.notifications-header { display: flex; justify-content: space-between; align-items: center;
+                        gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.notification-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.notification-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.notification-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+/* --- Profile --- */
+.profile-container { max-width: 960px; }
+.profile-header { display: flex; align-items: center; gap: 1.25rem; }
+.profile-header h2 { font-size: 1.35rem; }
+.profile-avatar {
+    width: 64px; height: 64px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--primary); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.75rem; font-weight: 700;
+}
+.profile-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; color: var(--gray-500); font-size: 0.9rem; }
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
+.profile-grid .card { margin-bottom: 0; }
+.section-title { font-size: 1rem; color: var(--gray-700); margin: 0 0 1rem; }
+.section-title:not(:first-child) { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--gray-200); }
+.form-group input:disabled { background: var(--gray-100); color: var(--gray-500); }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary);
+}
+.form-help { display: block; margin-top: 0.25rem; font-size: 0.8rem; color: var(--gray-500); }
+.form-help-error { color: var(--danger); }
+
+/* --- Toggle switch --- */
+.toggle-row { margin-bottom: 1.25rem; }
+.toggle { display: inline-flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.toggle-slider {
+    position: relative; flex-shrink: 0;
+    width: 44px; height: 24px;
+    background: var(--gray-300); border-radius: 999px;
+    transition: background 0.2s;
+}
+.toggle-slider::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: white; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+}
+.toggle input:checked + .toggle-slider { background: var(--success); }
+.toggle input:checked + .toggle-slider::after { transform: translateX(20px); }
+.toggle input:focus-visible + .toggle-slider { outline: 2px solid var(--primary); outline-offset: 2px; }
+.toggle-inactive .toggle { opacity: 0.55; }
+.toggle-inactive .form-help::after { content: " E-posta adresi girilmeden etkisi yoktur."; color: var(--warning); }
+
 @media (max-width: 768px) {
     .kanban-board { grid-template-columns: 1fr; }
     .detail-grid { grid-template-columns: 1fr; }
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .navbar { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0.75rem 1rem; }
+    .nav-links { flex-wrap: wrap; gap: 0.5rem 1rem; }
+    .navbar a { margin-left: 0; }
+    .nav-user { margin-left: 0; }
+    .container { margin: 1rem auto; padding: 0 1rem; }
+
+    .profile-grid { grid-template-columns: 1fr; }
+    .profile-header { flex-direction: column; text-align: center; }
+    .profile-meta { justify-content: center; }
+
+    .notification-body { flex-direction: column; }
+    .notification-actions { align-self: flex-end; }
+    .comment-form-actions .btn { width: 100%; }
 }
