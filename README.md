@@ -54,3 +54,25 @@ Application runs at `http://localhost:8080`
 - Role-based access control (Employee, Technician, Manager)
 - Kanban board visualization
 - Request categorization (Hardware, Software, Access, Network)
+
+## E-posta bildirimleri
+
+Spring Mail varsayılan olarak kapalıdır. Docker Compose kullanıyorsanız
+`.env.example` dosyasındaki e-posta ayarlarını `.env` dosyanıza ekleyin.
+Maven ile çalıştırırken aynı değişkenleri uygulamanın ortamında tanımlayın.
+
+1. `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` ve
+   `SPRING_MAIL_PASSWORD` değerlerini SMTP sunucunuza göre ayarlayın.
+   Varsayılan olarak 587 numaralı port, kimlik doğrulama ve STARTTLS kullanılır.
+2. `HELPDESK_MAIL_FROM` değerini izin verilen gönderici adresiyle değiştirin.
+   `HELPDESK_MAIL_ENABLED=true` ayarlayıp uygulamayı yeniden başlatın.
+3. **Bildirimler** sayfasında kendi e-posta adresinizi kaydedin.
+   Gönderimi durdurmak için alanı boşaltıp kaydedin.
+
+E-postada olay türü ve varsa talep numarası yer alır. Talep açıklamaları ve
+yorumlar uygulamada kalır. Gönderim veritabanı işlemi tamamlandıktan sonra
+denenir. SMTP hatasında uygulama içi bildirim korunur ve otomatik tekrar yapılmaz.
+
+Aktif taleplerin SLA durumu varsayılan olarak dakikada bir kontrol edilir.
+Kontrol aralığı `helpdesk.sla.refresh-ms` ile milisaniye cinsinden ayarlanabilir.
+Risk ve ihlal bildirimleri ilgili duruma geçildiğinde atanmış teknisyene iletilir.

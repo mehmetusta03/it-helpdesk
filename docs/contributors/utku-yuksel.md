@@ -33,10 +33,10 @@
 - [x] EscalationService testleri
 - [x] AuditLog entegrasyon testleri
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] Bildirim servisi geliştirme
-- [ ] E-posta servis entegrasyonu
-- [ ] Bildirim testleri
+### Hafta 4 (16 - 22 Aralık)
+- [x] Bildirim servisi geliştirme (SLA uyarısı, ihlal ve öncelik yükseltme)
+- [x] E-posta servis entegrasyonu (Spring Mail, olay şablonları ve kullanıcı tercihleri)
+- [x] Bildirim testleri (SLA geçişleri, kullanıcı tercihleri, işlem geri alma ve SMTP hatası)
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] Entegrasyon test suite
