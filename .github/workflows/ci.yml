@@ -5,14 +5,27 @@ on:
     branches: [ main, develop ]
   pull_request:
     branches: [ main ]
+  # Actions sekmesinden elle tetiklemek için
+  workflow_dispatch:
+
+# Aynı branch/PR için yeni bir push gelirse eski çalışmayı iptal et
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build-and-test:
+    name: Build, Test & Coverage
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
 
+      # cache: maven -> ~/.m2/repository pom.xml hash'ine göre cache'lenir
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -23,9 +36,114 @@ jobs:
       - name: Build & Test
         run: mvn -B clean verify
 
+      - name: Test & Coverage Summary
+        if: always()
+        run: |
+          {
+            echo "## Test Sonuçları"
+            if ls target/surefire-reports/TEST-*.xml >/dev/null 2>&1; then
+              total=0; failures=0; errors=0; skipped=0
+              for f in target/surefire-reports/TEST-*.xml; do
+                line=$(grep -m1 -o '<testsuite [^>]*>' "$f")
+                get() { echo "$line" | grep -o " $1=\"[0-9]*\"" | grep -o '[0-9]*'; }
+                total=$((total + $(get tests)))
+                failures=$((failures + $(get failures)))
+                errors=$((errors + $(get errors)))
+                skipped=$((skipped + $(get skipped)))
+              done
+              passed=$((total - failures - errors - skipped))
+              echo "| Toplam | Başarılı | Başarısız | Hata | Atlanan |"
+              echo "|---:|---:|---:|---:|---:|"
+              echo "| $total | $passed | $failures | $errors | $skipped |"
+            else
+              echo "_Test raporu bulunamadı._"
+            fi
+            echo
+            echo "## JaCoCo Coverage"
+            csv=target/site/jacoco/jacoco.csv
+            if [ -f "$csv" ]; then
+              awk -F, '
+                function pct(m, c) { return (m + c) ? sprintf("%.1f%%", 100 * c / (m + c)) : "-" }
+                NR > 1 {
+                  im += $4; ic += $5; bm += $6; bc += $7; lm += $8; lc += $9; mm += $12; mc += $13
+                  pim[$2] += $4; pic[$2] += $5; plm[$2] += $8; plc[$2] += $9
+                }
+                END {
+                  print "| Metrik | Kapsanan | Toplam | Oran |"
+                  print "|---|---:|---:|---:|"
+                  printf "| Instruction | %d | %d | **%s** |\n", ic, im + ic, pct(im, ic)
+                  printf "| Branch | %d | %d | **%s** |\n", bc, bm + bc, pct(bm, bc)
+                  printf "| Line | %d | %d | **%s** |\n", lc, lm + lc, pct(lm, lc)
+                  printf "| Method | %d | %d | **%s** |\n", mc, mm + mc, pct(mm, mc)
+                  print ""
+                  print "<details><summary>Paket bazında line coverage</summary>"
+                  print ""
+                  print "| Paket | Line | Instruction |"
+                  print "|---|---:|---:|"
+                  for (p in plc) printf "| `%s` | %s | %s |\n", p, pct(plm[p], plc[p]), pct(pim[p], pic[p])
+                  print ""
+                  print "</details>"
+                }' "$csv"
+            else
+              echo "_JaCoCo raporu bulunamadı._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload JaCoCo Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jacoco-report
           path: target/site/jacoco/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Application JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: it-helpdesk-jar
+          path: target/*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  docker-build:
+    name: Docker Image Build Check
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # İmaj sadece build edilir, hiçbir registry'ye push edilmez
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: it-helpdesk:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image Summary
+        run: |
+          size=$(docker image inspect it-helpdesk:ci-${{ github.sha }} --format '{{.Size}}')
+          {
+            echo "## Docker İmajı"
+            echo "- Tag: \`it-helpdesk:ci-${{ github.sha }}\`"
+            echo "- Boyut: $((size / 1024 / 1024)) MB"
+            echo "- Durum: build başarılı (push edilmedi)"
+          } >> "$GITHUB_STEP_SUMMARY"
