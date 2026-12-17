@@ -1,12 +1,12 @@
 # Yazılım Gereksinim Spesifikasyonu (SRS) — İlk Taslak
 
 **Proje:** IT Help Desk & Service Request Workflow
-**Sürüm:** 0.1 (taslak, Hafta 3)
+**Sürüm:** 0.3 (taslak, Hafta 4 sonu)
 **Ders:** Yazılım Mühendisliği — Güz 2026, Manisa Celal Bayar Üniversitesi, Bilgisayar Mühendisliği
 **Takım:** Group 4 / Team 37
 **Hazırlayan:** Ruhi Ensar Baştopçu (Documentation Engineer)
 
-> Bu taslak, repodaki mevcut koddan (Hafta 1-3 çıktıları) çıkarılmıştır. Henüz gerçekleştirilmemiş
+> Bu taslak, repodaki mevcut koddan (Hafta 1-4 çıktıları) çıkarılmıştır. Henüz gerçekleştirilmemiş
 > özellikler "Planlanan" olarak işaretlenmiştir. Final sürüm Hafta 6'da hazırlanacaktır.
 
 ---
@@ -33,7 +33,7 @@ izlemesini sağlayan, **Kanban** yöntemiyle çalışan web tabanlı bir uygulam
 | Audit log | Tüm önemli işlemlerin değiştirilemez kaydı |
 
 ### 1.4 Teknoloji
-Java 17, Spring Boot 3.2.1, Spring Security, Spring Data JPA, Thymeleaf, PostgreSQL 16 (üretim),
+Java 17, Spring Boot 3.2.1, Spring Security, Spring Data JPA, Spring Mail, Flyway, Thymeleaf, PostgreSQL 16 (üretim),
 H2 (test), Maven, JaCoCo, GitHub Actions, Docker / Docker Compose.
 
 ---
@@ -102,7 +102,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-40 | SLA süreleri önceliğe göre: CRITICAL 4 saat, HIGH 8 saat, MEDIUM 24 saat, LOW 72 saat. |
 | FR-41 | SLA son tarihi = oluşturulma zamanı + öncelik süresi. |
 | FR-42 | SLA durumu: ON_TRACK (< %75), AT_RISK (%75 ve üzeri), BREACHED (%100 ve üzeri), MET (SLA süresi içinde çözülmüş). |
-| FR-43 | Sistem açık taleplerin SLA durumlarını yenileyebilmelidir. |
+| FR-43 | Sistem açık taleplerin (OPEN, IN_PROGRESS, REOPENED) SLA durumlarını zamanlanmış bir görevle periyodik olarak yenilemelidir (varsayılan 60 saniye, `helpdesk.sla.refresh-ms`). |
 
 ### 3.6 Otomatik Eskalasyon
 | ID | Gereksinim |
@@ -146,6 +146,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-94 | Kullanıcı bildirimlerini görüntüleyebilmeli, okundu işaretleyebilmeli ve silebilmelidir (`/notifications`). |
 | FR-95 | Dashboard'da okunmamış bildirim sayısı badge olarak gösterilmelidir. |
 | FR-96 | Bildirim tipleri: STATUS_CHANGED, TECHNICIAN_ASSIGNED, SLA_WARNING, SLA_BREACHED, COMMENT_ADDED, REQUEST_CREATED, PRIORITY_ESCALATED. |
+| FR-97 | SLA durumu AT_RISK veya BREACHED olarak değiştiğinde bildirim, zamanlanmış SLA yenilemesi sırasında otomatik üretilmelidir. |
 
 ### 3.11 Yorum ve Dahili Not Sistemi (Hafta 4'te gerçekleştirildi)
 | ID | Gereksinim |
@@ -157,9 +158,26 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-104 | Yorumu yalnızca yazan kişi veya MANAGER silebilmelidir. |
 | FR-105 | Her yorum ekleme işlemi audit log'a (COMMENT_ADDED) yazılmalıdır. |
 
-### 3.12 Planlanan İşlevler (Hafta 4-5)
-- E-posta bildirim entegrasyonu (Spring Mail)
-- Kullanıcı profil yönetimi (profil düzenleme, şifre değiştirme)
+### 3.12 E-posta Bildirimleri (Hafta 4'te gerçekleştirildi)
+| ID | Gereksinim |
+|---|---|
+| FR-110 | Uygulama içi bildirim üretildiğinde, alıcının bildirim e-posta adresi tanımlıysa ve e-posta bildirimleri açıksa aynı olay için e-posta gönderilmelidir (Spring Mail). |
+| FR-111 | E-posta, veritabanı işlemi başarıyla tamamlandıktan (commit) sonra gönderilmelidir; geri alınan işlemler için e-posta gönderilmemelidir. |
+| FR-112 | E-posta yalnızca talep numarası ve olay türünü içermeli, talep açıklaması gibi hassas ayrıntılar içermemelidir; kullanıcı ayrıntılar için uygulamaya yönlendirilmelidir. |
+| FR-113 | E-posta gönderimi hatası uygulama işlemini bozmamalı, yalnızca loglanmalıdır. |
+| FR-114 | E-posta gönderimi varsayılan olarak kapalı olmalı; `HELPDESK_MAIL_ENABLED=true` ve gönderen adresi (`HELPDESK_MAIL_FROM`) ile açılmalıdır. SMTP ayarları ortam değişkenleriyle verilmelidir. |
+| FR-115 | Kullanıcı bildirim e-posta adresini `/notifications` sayfasından kaydedebilmeli veya boş bırakarak kaldırabilmelidir. |
+
+### 3.13 Kullanıcı Profili (Hafta 4'te gerçekleştirildi, KAN-23)
+| ID | Gereksinim |
+|---|---|
+| FR-120 | Giriş yapmış kullanıcı kendi profil sayfasını görüntüleyebilmelidir (`/profile`). |
+| FR-121 | Kullanıcı ad soyad, bildirim e-posta adresi ve e-posta bildirimi açık/kapalı tercihini güncelleyebilmelidir (`POST /profile`). Ad soyad boş olamaz (en fazla 100 karakter); e-posta geçerli biçimde olmalıdır (en fazla 254 karakter). |
+| FR-122 | Kullanıcı şifresini değiştirebilmelidir (`POST /profile/password`). Mevcut şifre doğrulanmalı, yeni şifre en az 8 karakter olmalı, tekrarıyla eşleşmeli ve mevcut şifreden farklı olmalıdır. |
+| FR-123 | E-posta bildirimleri kapatıldığında uygulama içi bildirimler etkilenmemelidir. Tercih alanı boş olan (özellik öncesi açılmış) hesaplar için e-posta bildirimleri açık kabul edilmelidir. |
+| FR-124 | Kullanıcı kendi rolünü ve kullanıcı adını profil sayfasından değiştirememelidir. |
+
+### 3.14 Planlanan İşlevler (Hafta 5-6)
 - Sayfalama ve önbellekleme
 - CSRF/XSS koruması ve rate limiting ile güvenlik sıkılaştırma
 - API dokümantasyonu (Swagger/OpenAPI)
@@ -169,7 +187,8 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ## 4. Veri Modeli
 
 ### 4.1 Varlıklar
-**User** (`users`): id, username (benzersiz), password (BCrypt), fullName, role.
+**User** (`users`): id, username (benzersiz), password (BCrypt), fullName, role, notificationEmail
+(isteğe bağlı), emailNotificationsEnabled (boş ise açık kabul edilir).
 
 **ServiceRequest** (`service_requests`): id, category, description, status, priority, slaStatus,
 slaDeadline, resolutionNotes, createdAt, updatedAt, resolvedAt, closedAt, requester (User),
@@ -193,6 +212,12 @@ author (User), serviceRequest (ServiceRequest).
 - Bir User birçok Comment yazabilir (author).
 - Bir ServiceRequest birçok Comment içerebilir.
 
+### 4.3 Şema Yönetimi
+Veritabanı şeması Flyway migration'ları ile sürümlenir (`src/main/resources/db/migration`, `V1__baseline_schema.sql`).
+Hibernate şemayı değiştirmez, yalnızca entity'lerin şemayla uyumunu doğrular (`ddl-auto=validate`).
+Demo kullanıcıları ayrı bir konumdaki `db/seed/V1_1__seed_demo_users.sql` ile yüklenir; üretimde
+`FLYWAY_LOCATIONS=classpath:db/migration` verilerek kapatılabilir. Testler de şemayı aynı migration'larla kurar.
+
 ---
 
 ## 5. İşlevsel Olmayan Gereksinimler
@@ -208,6 +233,8 @@ author (User), serviceRequest (ServiceRequest).
 | NFR-07 | Bakım | Kod katmanlı olmalıdır (controller, service, repository, model). |
 | NFR-08 | Denetlenebilirlik | Tüm durum değişiklikleri izlenebilir olmalıdır. |
 | NFR-09 | Kullanılabilirlik | Arayüz mobil uyumlu (responsive) olmalıdır (Planlanan: Hafta 5'te kontrol). |
+| NFR-10 | Gizlilik | E-posta bildirimleri hassas talep ayrıntılarını içermemeli; SMTP kimlik bilgileri ortam değişkenleriyle verilmelidir. |
+| NFR-11 | Bakım | Şema değişiklikleri yalnızca sürümlü Flyway migration'larıyla yapılmalıdır. |
 
 ---
 
@@ -223,32 +250,42 @@ Tarayıcı ──► Controller (Spring MVC + Thymeleaf)
             Repository (Spring Data JPA)
                 │
                 ▼
-            PostgreSQL (üretim) / H2 (test)
+            PostgreSQL (üretim) / H2 (test)   ◄── Flyway migration'ları
+
+Olay akışı: NotificationService ──► EmailNotification olayı ──► (commit sonrası) NotificationEmailService ──► SMTP
+Zamanlanmış görev: SlaNotificationScheduler ──► SLA durumlarını yeniler ve uyarı/ihlal bildirimi üretir
 ```
 
-Dağıtım: Docker Compose ile iki servis (`db`: PostgreSQL 16, `app`: Spring Boot).
+Dağıtım: Docker Compose ile iki servis (`db`: PostgreSQL 16, `app`: Spring Boot). E-posta ve Flyway ayarları
+`app` servisine ortam değişkenleriyle verilir (`HELPDESK_MAIL_*`, `SPRING_MAIL_*`, `FLYWAY_LOCATIONS`).
 
 ---
 
 ## 7. Açık Noktalar ve Gözlemler
 
-Kod incelenirken fark edilen, takımın karar vermesi gereken noktalar:
+Kod incelenirken fark edilen, takımın karar vermesi gereken noktalar. Durumlar 17 Aralık 2026 tarihli
+`main` dalına göre güncellenmiştir.
 
-1. **Rol kontrolü kapsamı:** Mevcut kontrol yalnızca EMPLOYEE'nin IN_PROGRESS ve RESOLVED'a geçişini engelliyor.
-   RESOLVED → CLOSED ve REOPENED geçişleri için rol sınırı yok. Bu bilinçli bir karar mı, netleştirilmeli.
-2. **Şema yönetimi:** Şema `ddl-auto=update` ile Hibernate tarafından yönetiliyor; sürümlü migration
-   aracı (Flyway/Liquibase) yok. Hafta 4'te değerlendirilecek.
-3. **Eskalasyon tetikleyicisi:** Eskalasyon yöneticinin elle çalıştırmasıyla tetikleniyor; zamanlanmış
-   otomatik çalışma gereksinimi netleştirilmeli.
-4. **Test kapsamı:** Hedef %80+ JaCoCo kapsamı (Hafta 5), mevcut kapsama oranı bu dokümanda ölçülmemiştir.
-5. **Kayıtta rol seçimi:** `/register` formu, kullanıcının kendi rolünü (MANAGER dahil) seçmesine izin veriyor.
-   Bu, rol tabanlı yetkilendirmeyi fiilen etkisiz kılar; rolün yalnızca yönetici tarafından atanması düşünülmeli.
-6. **Talep detayı erişimi:** `/requests/{id}` sayfasında, giriş yapmış herhangi bir kullanıcının başkasının
-   talebini görmesini engelleyen bir sahiplik kontrolü görünmüyor.
-7. **Başlangıç verisi:** `data.sql`, `spring.sql.init.mode=always` ayarı olmadığı için PostgreSQL'de otomatik
-   yüklenmiyor olabilir (Docker'da doğrulanmalı). Ayrıca dosyadaki yorum şifrelerin `password123`
-   olduğunu söylüyor, ancak BCrypt hash'i bu şifreyle eşleşmiyor (kontrol edildi). Seed yüklense bile
-   `password123` ile giriş yapılamaz; doğru hash üretilmeli.
+1. **Rol kontrolü kapsamı — Açık.** `StatusTransitionService` hâlâ yalnızca EMPLOYEE'nin IN_PROGRESS ve
+   RESOLVED'a geçişini engelliyor. RESOLVED → CLOSED ve REOPENED geçişleri için rol sınırı yok; ayrıca bir
+   teknisyenin kendisine atanmamış bir talebin durumunu değiştirmesini engelleyen kontrol de yok.
+   `/requests/{id}/resolve` (çözüm notu) için de rol kontrolü bulunmuyor. Bilinçli bir karar mı, netleştirilmeli.
+2. **Şema yönetimi — Çözüldü.** Flyway eklendi; şema `db/migration` altındaki sürümlü migration'larla
+   yönetiliyor ve Hibernate `ddl-auto=validate` ile yalnızca doğrulama yapıyor (bkz. 4.3, NFR-11).
+3. **Eskalasyon tetikleyicisi — Kısmen çözüldü.** SLA durum yenilemesi artık zamanlanmış görevle otomatik
+   çalışıyor (FR-43). Öncelik eskalasyonu ise hâlâ yalnızca yöneticinin elle çalıştırmasıyla tetikleniyor;
+   eskalasyonun da zamanlanması gerekip gerekmediği netleştirilmeli.
+4. **Test kapsamı — Açık.** Hedef %80+ JaCoCo kapsamı (Hafta 5), mevcut kapsama oranı bu dokümanda ölçülmemiştir.
+5. **Kayıtta rol seçimi — Açık.** `/register` formu hâlâ kullanıcının kendi rolünü (MANAGER dahil) seçmesine
+   izin veriyor (`AuthController` rolü formdan alıyor). Bu, rol tabanlı yetkilendirmeyi fiilen etkisiz kılar;
+   rolün yalnızca yönetici tarafından atanması düşünülmeli.
+6. **Talep detayı erişimi — Açık.** `/requests/{id}` sayfasında hâlâ sahiplik kontrolü yok; giriş yapmış
+   herhangi bir kullanıcı başkasının talebini, audit kayıtlarını ve (dahili notlar hariç) yorumlarını görebiliyor.
+7. **Başlangıç verisi — Çözüldü.** `data.sql` kaldırıldı; demo kullanıcıları Flyway seed migration'ı
+   (`db/seed/V1_1__seed_demo_users.sql`) ile yükleniyor ve `password123` ile eşleşen doğru BCrypt hash'i kullanılıyor.
+8. **Bildirim sahipliği — Yeni, açık.** `/notifications/{id}/read` ve `/notifications/{id}/delete` işlemleri
+   bildirimin oturumdaki kullanıcıya ait olup olmadığını kontrol etmiyor; kimliği bilinen başka bir kullanıcının
+   bildirimi silinebilir veya okundu işaretlenebilir.
 
 ---
 
@@ -258,3 +295,4 @@ Kod incelenirken fark edilen, takımın karar vermesi gereken noktalar:
 |---|---|---|
 | 0.1 | 11 Aralık 2026 | İlk taslak (Hafta 3), mevcut koddan çıkarıldı |
 | 0.2 | 16 Aralık 2026 | Hafta 4 özellikleri eklendi: bildirim sistemi, yorum/not sistemi, Notification ve Comment varlıkları |
+| 0.3 | 17 Aralık 2026 | E-posta bildirimleri (FR-110–115) ve kullanıcı profili (FR-120–124, KAN-23) eklendi; zamanlanmış SLA yenilemesi (FR-43, FR-97); User varlığına e-posta alanları ve Flyway şema yönetimi (4.3); NFR-10, NFR-11; açık noktalar koda göre güncellendi (2 ve 7 çözüldü, 3 kısmen, 8 yeni) |
