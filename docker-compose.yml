@@ -37,6 +37,14 @@ services:
       SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+    # /login herkese açık olduğu için sağlık kontrolünde kullanılır (Dockerfile'daki HEALTHCHECK ile aynı).
+    # `docker compose ps` ve deploy script'i (`up --wait`) bu durumu bekler.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/login || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 6
 
 volumes:
   pgdata:

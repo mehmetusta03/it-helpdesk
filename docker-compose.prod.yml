@@ -1,0 +1,38 @@
+# Üretim (production) ayarları. docker-compose.yml'nin ÜZERİNE uygulanır:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Elle çalıştırmak yerine scripts/deploy.sh (Linux/macOS) veya scripts/deploy.ps1 (Windows) kullanın.
+# Gerekli: Docker Compose v2.24+ (`!reset` etiketi için).
+#
+# Geliştirme ayarlarından farkları:
+#  - PostgreSQL portu (5432) dışarıya açılmaz; veritabanına yalnızca uygulama konteyneri erişir.
+#  - Konteynerler çökerse veya sunucu yeniden başlarsa otomatik olarak yeniden başlar.
+#  - Demo kullanıcıları (db/seed, şifre password123) YÜKLENMEZ: yalnızca şema migration'ları çalışır.
+#  - POSTGRES_PASSWORD .env içinde tanımlı olmak ZORUNDADIR; varsayılan şifreyle açılmaz.
+#  - Loglar döndürülür (konteyner başına en fazla 3 x 10 MB).
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasinda tanimli olmali}
+    logging: *default-logging
+
+  app:
+    restart: unless-stopped
+    ports: !override
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env dosyasinda tanimli olmali}
+      # Üretimde demo kullanıcıları yüklenmez (.env'deki FLYWAY_LOCATIONS burada dikkate alınmaz).
+      FLYWAY_LOCATIONS: classpath:db/migration
+      SPRING_THYMELEAF_CACHE: "true"
+    logging: *default-logging
