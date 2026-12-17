@@ -50,7 +50,9 @@
 - [x] Bildirim entegrasyonu: ServiceRequestService'e durum değişikliği ve atama bildirimleri eklendi
 - [x] Dashboard'a bildirim badge'i eklendi
 - [x] 25 yeni test (12 bildirim + 13 yorum) — toplam 95
-- **Commit:** 0138bf8 - Week 4: In-app notification system and comment/note system
+- [x] Kapsamlı UML diyagramları: Use Case, Class, ER, Sequence, State Machine, Architecture, Deployment
+- [x] SRS v0.2 güncellemesi (bildirim FR-90–96, yorum FR-100–105)
+- **Commit:** 0138bf8, bb1f07c
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] Performans optimizasyonu (pagination, caching)

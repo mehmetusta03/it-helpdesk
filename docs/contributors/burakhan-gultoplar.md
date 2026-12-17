@@ -33,10 +33,12 @@
 - [ ] Audit log tablosu stilizasyonu
 - [ ] KPI kartları animasyonları
 
-### Hafta 4 (16 - 22 Aralık) - Planlanan
-- [ ] Bildirim UI bileşenleri
-- [ ] Yorum/not arayüzü
-- [ ] Kullanıcı profil sayfası tasarımı
+### Hafta 4 (16 - 22 Aralık)
+- [x] **KAN-23** — Kullanıcı profil sayfası (ProfileController, profile.html, şifre değiştirme, e-posta bildirimi tercihi)
+- [x] Navbar'a profil linki eklenmesi (tüm şablonlar güncellendi)
+- [x] Profil sayfası CSS stilleri
+- [x] 16 yeni test (ProfileIntegrationTest + UserServiceTest)
+- **Commit:** 1054c3f, 9fbcf59 — PR #1 merged
 
 ### Hafta 5 (23 - 29 Aralık) - Planlanan
 - [ ] UI/UX son düzenlemeler
