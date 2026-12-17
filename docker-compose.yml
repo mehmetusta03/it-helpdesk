@@ -28,6 +28,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-ithelpdesk}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-helpdesk_user}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-helpdesk_pass}
+      FLYWAY_LOCATIONS: ${FLYWAY_LOCATIONS:-classpath:db/migration,classpath:db/seed}
       HELPDESK_MAIL_ENABLED: ${HELPDESK_MAIL_ENABLED:-false}
       HELPDESK_MAIL_FROM: ${HELPDESK_MAIL_FROM:-}
       SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-localhost}
