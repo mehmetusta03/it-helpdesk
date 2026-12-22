@@ -219,6 +219,17 @@ mvn -B clean verify
 GitHub Actions (`.github/workflows/ci.yml`), `main` ve `develop` branch'lerine yapılan her push'ta ve
 `main`'e açılan her PR'da JDK 17 ile `mvn -B clean verify` çalıştırır ve JaCoCo raporunu artifact olarak yükler.
 
+### Güvenlik taraması
+Ayrı bir workflow (`.github/workflows/security.yml`) aynı push ve PR'larda, ayrıca her Pazartesi 06:00'da (TSİ) çalışır:
+
+| Job | Neyi tarar | Bulgu olursa |
+|---|---|---|
+| Secret Scan (Gitleaks) | Tüm git geçmişinde şifre, token ve anahtar | Job kırmızı olur |
+| Code Scan (CodeQL) | Java kaynak kodu | Security > Code scanning sekmesine yazılır |
+| Dependency & Image Scan (Trivy) | Dockerfile ayarları, Docker imajı ve JAR içindeki Maven bağımlılıkları (HIGH/CRITICAL) | Dockerfile hatasında job kırmızı olur; zafiyetler job özetine ve Security sekmesine yazılır, job'ı durdurmaz |
+
+Gitleaks bir değer bulursa dosyadan silmek yetmez, geçmişte kalır: önce o şifreyi veya token'ı iptal edip yenileyin.
+
 ## 9. Sorun Giderme
 
 | Belirti | Olası neden | Çözüm |
