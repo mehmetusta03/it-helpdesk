@@ -5,6 +5,8 @@ import com.ithelpdesk.model.User;
 import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.ServiceRequestService;
 import com.ithelpdesk.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@Tag(name = "Panolar")
 public class DashboardController {
 
     private final ServiceRequestService requestService;
@@ -29,6 +32,8 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard")
+    @Operation(summary = "Role göre ana sayfa",
+            description = "EMPLOYEE kendi taleplerini, TECHNICIAN kendisine atananları, MANAGER tüm talepleri görür.")
     public String dashboard(@AuthenticationPrincipal UserDetails userDetails,
                             @RequestParam(defaultValue = "0") int page,
                             @RequestParam(defaultValue = "10") int size,
@@ -55,6 +60,8 @@ public class DashboardController {
     }
 
     @GetMapping("/kanban")
+    @Operation(summary = "Kanban panosu",
+            description = "Talepleri durum sütunlarına göre gösterir.")
     public String kanbanBoard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = userService.findByUsername(userDetails.getUsername())
                 .orElseThrow();

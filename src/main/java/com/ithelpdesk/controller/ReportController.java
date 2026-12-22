@@ -5,6 +5,8 @@ import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.EscalationService;
 import com.ithelpdesk.service.ReportingService;
 import com.ithelpdesk.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@Tag(name = "Raporlar")
 @RequestMapping("/manager/reports")
 public class ReportController {
 
@@ -34,6 +37,8 @@ public class ReportController {
     }
 
     @GetMapping
+    @Operation(summary = "Rapor sayfası",
+            description = "KPI kartları, akış metrikleri ve SLA uyumu.")
     public String reportsDashboard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
 
@@ -47,6 +52,7 @@ public class ReportController {
     }
 
     @GetMapping("/audit")
+    @Operation(summary = "Audit log kayıtları")
     public String auditLog(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
 
@@ -57,6 +63,8 @@ public class ReportController {
     }
 
     @PostMapping("/escalation/run")
+    @Operation(summary = "Eskalasyon kontrolünü çalıştır",
+            description = "SLA riski veya ihlali olan uygun taleplerin önceliğini bir seviye yükseltir.")
     public String runEscalation(@AuthenticationPrincipal UserDetails userDetails,
                                  RedirectAttributes redirectAttributes) {
         User manager = userService.findByUsername(userDetails.getUsername()).orElseThrow();

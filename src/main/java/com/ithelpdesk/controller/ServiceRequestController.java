@@ -5,6 +5,9 @@ import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.ServiceRequestService;
 import com.ithelpdesk.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@Tag(name = "Talepler")
 @RequestMapping("/requests")
 public class ServiceRequestController {
 
@@ -34,6 +38,7 @@ public class ServiceRequestController {
     // --- Create ---
 
     @GetMapping("/new")
+    @Operation(summary = "Yeni talep formu")
     public String newRequestForm(Model model) {
         model.addAttribute("categories", RequestCategory.values());
         model.addAttribute("priorities", Priority.values());
@@ -41,6 +46,8 @@ public class ServiceRequestController {
     }
 
     @PostMapping("/new")
+    @Operation(summary = "Talep oluştur",
+            description = "Talep OPEN durumunda açılır; SLA son tarihi önceliğe göre hesaplanır.")
     public String createRequest(@RequestParam String description,
                                  @RequestParam RequestCategory category,
                                  @RequestParam Priority priority,
@@ -55,6 +62,8 @@ public class ServiceRequestController {
     // --- Detail ---
 
     @GetMapping("/{id}")
+    @Operation(summary = "Talep detayı",
+            description = "Dahili notlar EMPLOYEE rolüne gösterilmez.")
     public String requestDetail(@PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  Model model) {
@@ -77,6 +86,9 @@ public class ServiceRequestController {
     // --- Status Change ---
 
     @PostMapping("/{id}/status")
+    @Operation(summary = "Talep durumunu değiştir",
+            description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
+                    + "EMPLOYEE, talebi IN_PROGRESS veya RESOLVED yapamaz.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -94,8 +106,10 @@ public class ServiceRequestController {
     // --- Assign Technician ---
 
     @PostMapping("/{id}/assign")
+    @Operation(summary = "Teknisyen ata",
+            description = "Yalnızca MANAGER atayabilir; seçilen kullanıcı TECHNICIAN rolünde olmalıdır.")
     public String assignTechnician(@PathVariable Long id,
-                                    @RequestParam Long technicianId,
+                                    @Parameter(description = "Atanacak teknisyenin kullanıcı numarası") @RequestParam Long technicianId,
                                     @AuthenticationPrincipal UserDetails userDetails,
                                     RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
@@ -111,9 +125,11 @@ public class ServiceRequestController {
     // --- Comments ---
 
     @PostMapping("/{id}/comments")
+    @Operation(summary = "Yorum veya dahili not ekle",
+            description = "Dahili notu yalnızca TECHNICIAN ve MANAGER ekleyebilir.")
     public String addComment(@PathVariable Long id,
                               @RequestParam String content,
-                              @RequestParam(required = false, defaultValue = "false") boolean internal,
+                              @Parameter(description = "true ise dahili not olarak kaydedilir") @RequestParam(required = false, defaultValue = "false") boolean internal,
                               @AuthenticationPrincipal UserDetails userDetails,
                               RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
@@ -129,8 +145,10 @@ public class ServiceRequestController {
     }
 
     @PostMapping("/{rid}/comments/{cid}/delete")
-    public String deleteComment(@PathVariable Long rid,
-                                 @PathVariable Long cid,
+    @Operation(summary = "Yorumu sil",
+            description = "Yalnızca yorumu yazan kişi veya MANAGER silebilir.")
+    public String deleteComment(@Parameter(description = "Talep numarası") @PathVariable Long rid,
+                                 @Parameter(description = "Yorum numarası") @PathVariable Long cid,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
@@ -146,6 +164,7 @@ public class ServiceRequestController {
     // --- Resolution Notes ---
 
     @PostMapping("/{id}/resolve")
+    @Operation(summary = "Çözüm notu ekle")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
                                       RedirectAttributes redirectAttributes) {

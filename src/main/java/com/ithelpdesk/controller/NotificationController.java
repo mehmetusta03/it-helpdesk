@@ -3,6 +3,8 @@ package com.ithelpdesk.controller;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@Tag(name = "Bildirimler")
 @RequestMapping("/notifications")
 public class NotificationController {
 
@@ -26,6 +29,7 @@ public class NotificationController {
     }
 
     @GetMapping
+    @Operation(summary = "Bildirimleri listele")
     public String listNotifications(@AuthenticationPrincipal UserDetails userDetails,
                                      @RequestParam(defaultValue = "0") int page,
                                      @RequestParam(defaultValue = "20") int size,
@@ -38,6 +42,8 @@ public class NotificationController {
     }
 
     @PostMapping("/email")
+    @Operation(summary = "Bildirim e-postasını kaydet",
+            description = "Boş değer adresi kaldırır ve e-posta gönderimini durdurur.")
     public String updateEmail(@AuthenticationPrincipal UserDetails principal, @RequestParam String email,
                               RedirectAttributes redirectAttributes) {
         try {
@@ -50,6 +56,7 @@ public class NotificationController {
     }
 
     @PostMapping("/{id}/read")
+    @Operation(summary = "Bildirimi okundu işaretle")
     public String markAsRead(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         notificationService.markAsRead(id);
         redirectAttributes.addFlashAttribute("success", "Bildirim okundu olarak işaretlendi.");
@@ -57,6 +64,7 @@ public class NotificationController {
     }
 
     @PostMapping("/read-all")
+    @Operation(summary = "Tüm bildirimleri okundu işaretle")
     public String markAllAsRead(@AuthenticationPrincipal UserDetails userDetails,
                                  RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
@@ -66,6 +74,7 @@ public class NotificationController {
     }
 
     @PostMapping("/{id}/delete")
+    @Operation(summary = "Bildirimi sil")
     public String deleteNotification(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         notificationService.deleteNotification(id);
         redirectAttributes.addFlashAttribute("success", "Bildirim silindi.");

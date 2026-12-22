@@ -55,6 +55,11 @@ Application runs at `http://localhost:8080`
 - Kanban board visualization
 - Request categorization (Hardware, Software, Access, Network)
 
+## API dokümantasyonu (Swagger)
+
+Uygulamaya giriş yaptıktan sonra `http://localhost:8080/swagger-ui.html` adresinden tüm endpoint'ler
+incelenebilir. Ayrıntılar: [docs/api.md](docs/api.md).
+
 ## E-posta bildirimleri
 
 Spring Mail varsayılan olarak kapalıdır. Docker Compose kullanıyorsanız

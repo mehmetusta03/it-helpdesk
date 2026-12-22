@@ -10,6 +10,7 @@
 #  - Konteynerler çökerse veya sunucu yeniden başlarsa otomatik olarak yeniden başlar.
 #  - Demo kullanıcıları (db/seed, şifre password123) YÜKLENMEZ: yalnızca şema migration'ları çalışır.
 #  - POSTGRES_PASSWORD .env içinde tanımlı olmak ZORUNDADIR; varsayılan şifreyle açılmaz.
+#  - Swagger UI ve OpenAPI dokümanı kapalıdır.
 #  - Loglar döndürülür (konteyner başına en fazla 3 x 10 MB).
 
 x-logging: &default-logging
@@ -35,4 +36,6 @@ services:
       # Üretimde demo kullanıcıları yüklenmez (.env'deki FLYWAY_LOCATIONS burada dikkate alınmaz).
       FLYWAY_LOCATIONS: classpath:db/migration
       SPRING_THYMELEAF_CACHE: "true"
+      # Üretimde Swagger UI ve OpenAPI dokümanı yayınlanmaz (.env'deki API_DOCS_ENABLED burada dikkate alınmaz).
+      API_DOCS_ENABLED: "false"
     logging: *default-logging

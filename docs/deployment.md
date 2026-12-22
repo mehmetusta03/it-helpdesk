@@ -90,6 +90,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --
 | Yeniden başlatma | Yok | `restart: unless-stopped` (çökme veya sunucu yeniden başlatmasından sonra otomatik açılır) |
 | Uygulama portu | `8080` | `APP_PORT` (varsayılan `8080`) |
 | Thymeleaf şablon önbelleği | Kapalı | Açık |
+| Swagger UI / OpenAPI dokümanı | Açık (giriş ister) | Kapalı |
 | Log boyutu | Sınırsız | Konteyner başına en fazla 3 x 10 MB |
 
 Üretimde demo kullanıcıları olmadığı için ilk kullanıcıyı `/register` sayfasından oluşturun.
@@ -104,6 +105,7 @@ Tüm değişkenler `.env` dosyasından okunur (örnek: `.env.example`).
 | `POSTGRES_USER` | `helpdesk_user` | Veritabanı kullanıcısı |
 | `POSTGRES_PASSWORD` | `helpdesk_pass` | Veritabanı şifresi (**üretimde mutlaka değiştirin**) |
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration klasörleri. Demo kullanıcılarını kapatmak için `classpath:db/migration`. Üretim ayarlarında her zaman `classpath:db/migration` |
+| `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) ve OpenAPI dokümanı (`/v3/api-docs`). Üretim ayarlarında her zaman `false` |
 | `APP_PORT` | `8080` | Yalnızca üretim ayarlarında: uygulamanın sunucuda yayınlanacağı port |
 
 ### E-posta bildirimleri (isteğe bağlı)

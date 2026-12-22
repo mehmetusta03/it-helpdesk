@@ -1,7 +1,7 @@
 # Yazılım Gereksinim Spesifikasyonu (SRS) — İlk Taslak
 
 **Proje:** IT Help Desk & Service Request Workflow
-**Sürüm:** 0.3 (taslak, Hafta 4 sonu)
+**Sürüm:** 0.4 (taslak, Hafta 5)
 **Ders:** Yazılım Mühendisliği — Güz 2026, Manisa Celal Bayar Üniversitesi, Bilgisayar Mühendisliği
 **Takım:** Group 4 / Team 37
 **Hazırlayan:** Ruhi Ensar Baştopçu (Documentation Engineer)
@@ -177,10 +177,15 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-123 | E-posta bildirimleri kapatıldığında uygulama içi bildirimler etkilenmemelidir. Tercih alanı boş olan (özellik öncesi açılmış) hesaplar için e-posta bildirimleri açık kabul edilmelidir. |
 | FR-124 | Kullanıcı kendi rolünü ve kullanıcı adını profil sayfasından değiştirememelidir. |
 
-### 3.14 Planlanan İşlevler (Hafta 5-6)
+### 3.14 API Dokümantasyonu (Hafta 5'te gerçekleştirildi, KAN-27)
+| ID | Gereksinim |
+|---|---|
+| FR-130 | Tüm HTTP endpoint'leri OpenAPI biçiminde belgelenmeli ve Swagger arayüzünde gösterilmelidir (`/swagger-ui.html`, `/v3/api-docs`). |
+| FR-131 | API dokümantasyonu yalnızca giriş yapmış kullanıcılara açık olmalı, üretim ortamında kapalı olmalıdır (`API_DOCS_ENABLED`). |
+
+### 3.15 Planlanan İşlevler (Hafta 5-6)
 - Sayfalama ve önbellekleme
 - CSRF/XSS koruması ve rate limiting ile güvenlik sıkılaştırma
-- API dokümantasyonu (Swagger/OpenAPI)
 
 ---
 
@@ -296,3 +301,4 @@ Kod incelenirken fark edilen, takımın karar vermesi gereken noktalar. Durumlar
 | 0.1 | 11 Aralık 2026 | İlk taslak (Hafta 3), mevcut koddan çıkarıldı |
 | 0.2 | 16 Aralık 2026 | Hafta 4 özellikleri eklendi: bildirim sistemi, yorum/not sistemi, Notification ve Comment varlıkları |
 | 0.3 | 17 Aralık 2026 | E-posta bildirimleri (FR-110–115) ve kullanıcı profili (FR-120–124, KAN-23) eklendi; zamanlanmış SLA yenilemesi (FR-43, FR-97); User varlığına e-posta alanları ve Flyway şema yönetimi (4.3); NFR-10, NFR-11; açık noktalar koda göre güncellendi (2 ve 7 çözüldü, 3 kısmen, 8 yeni) |
+| 0.4 | 22 Aralık 2026 | API dokümantasyonu (FR-130, FR-131, KAN-27) eklendi |

@@ -3,6 +3,8 @@ package com.ithelpdesk.controller;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
+@Tag(name = "Profil")
 @RequestMapping("/profile")
 public class ProfileController {
 
@@ -27,6 +30,7 @@ public class ProfileController {
     }
 
     @GetMapping
+    @Operation(summary = "Profil sayfası")
     public String profile(@AuthenticationPrincipal UserDetails principal, Model model) {
         User user = userService.findByUsername(principal.getUsername()).orElseThrow();
         model.addAttribute("user", user);
@@ -36,6 +40,8 @@ public class ProfileController {
     }
 
     @PostMapping
+    @Operation(summary = "Profil bilgilerini güncelle",
+            description = "Ad soyad boş olamaz. E-posta boş bırakılabilir, doluysa geçerli biçimde olmalıdır.")
     public String updateProfile(@AuthenticationPrincipal UserDetails principal,
                                 @RequestParam String fullName,
                                 @RequestParam(defaultValue = "") String email,
@@ -53,6 +59,8 @@ public class ProfileController {
     }
 
     @PostMapping("/password")
+    @Operation(summary = "Şifre değiştir",
+            description = "Yeni şifre en az 8 karakter olmalı, tekrarıyla eşleşmeli ve mevcut şifreden farklı olmalıdır.")
     public String changePassword(@AuthenticationPrincipal UserDetails principal,
                                  @RequestParam String currentPassword,
                                  @RequestParam String newPassword,
