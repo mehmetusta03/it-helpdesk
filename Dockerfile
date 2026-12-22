@@ -24,8 +24,8 @@ USER spring
 
 EXPOSE 8080
 
-# /login herkese açık (SecurityConfig), bu yüzden sağlık kontrolü için uygundur.
+# Hazır olma durumu veritabanı bağlantısını da kapsar. 8081 yönetim portudur, dışarı açılmaz.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD wget -q -O /dev/null http://localhost:8080/login || exit 1
+  CMD wget -q -O /dev/null http://localhost:8081/actuator/health/readiness || exit 1
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

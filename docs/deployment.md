@@ -106,6 +106,9 @@ Tüm değişkenler `.env` dosyasından okunur (örnek: `.env.example`).
 | `POSTGRES_PASSWORD` | `helpdesk_pass` | Veritabanı şifresi (**üretimde mutlaka değiştirin**) |
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration klasörleri. Demo kullanıcılarını kapatmak için `classpath:db/migration`. Üretim ayarlarında her zaman `classpath:db/migration` |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) ve OpenAPI dokümanı (`/v3/api-docs`). Üretim ayarlarında her zaman `false` |
+| `LOG_LEVEL` | `INFO` | Uygulama log seviyesi (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
+| `COMPOSE_PROFILES` | (boş) | `monitoring` olunca Prometheus ve Grafana da başlar (bölüm 11) |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana `admin` kullanıcısının ilk şifresi |
 | `APP_PORT` | `8080` | Yalnızca üretim ayarlarında: uygulamanın sunucuda yayınlanacağı port |
 
 ### E-posta bildirimleri (isteğe bağlı)
@@ -134,8 +137,8 @@ Uygulama bu değerleri `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` ve
 1. **build:** Maven imajında bağımlılıklar indirilir (ayrı katman) ve jar derlenir.
 2. **runtime:** Yalnızca JRE içeren hafif imajda, root olmayan kullanıcıyla jar çalıştırılır.
 
-Konteyner sağlık kontrolü `/login` sayfasını sorgular (hem `Dockerfile`'da hem `docker-compose.yml`'de
-tanımlıdır). Uygulama açıldıktan sonra konteyner `healthy` olur; `docker compose ps` ile görülebilir.
+Konteyner sağlık kontrolü `http://localhost:8081/actuator/health/readiness` adresini sorgular (hem `Dockerfile`'da
+hem `docker-compose.yml`'de tanımlıdır). Veritabanı bağlantısı koparsa konteyner `unhealthy` olur (bölüm 11). Uygulama açıldıktan sonra konteyner `healthy` olur; `docker compose ps` ile görülebilir.
 PostgreSQL hazır olana kadar uygulama başlamaz (`depends_on` + `pg_isready` kontrolü).
 
 ## 6. Veritabanı ve Migration'lar (Flyway)
@@ -257,3 +260,69 @@ Gitleaks bir değer bulursa dosyadan silmek yetmez, geçmişte kalır: önce o �
 - Üretimde PostgreSQL portu dışarı açılmaz ve `POSTGRES_PASSWORD` zorunludur.
 - `/register` sayfası şu an kullanıcının kendi rolünü seçmesine izin veriyor (SRS bölüm 7, madde 5).
 - `.env` dosyasını asla commit'lemeyin (`.gitignore`'da tanımlıdır).
+
+## 11. İzleme ve Loglama
+
+### Sağlık kontrolü ve metrikler
+Uygulama, Spring Boot Actuator uçlarını ayrı bir yönetim portunda (**8081**) sunar:
+
+| Adres | İçerik |
+|---|---|
+| `/actuator/health` | Genel durum ve bileşenler |
+| `/actuator/health/readiness` | Uygulama ve veritabanı bağlantısı hazır mı (konteyner sağlık kontrolü bunu kullanır) |
+| `/actuator/health/liveness` | Uygulama ayakta mı |
+| `/actuator/prometheus` | Prometheus biçiminde metrikler |
+
+Bu port giriş istemez, bu yüzden **dışarı açılmamalıdır**: `docker-compose.yml` içinde `ports` altına
+eklemeyin. Docker dışında çalışırken yalnızca `localhost`'tan erişilir. Port `MANAGEMENT_PORT`, dinlenen
+adres `MANAGEMENT_ADDRESS` ortam değişkeniyle değişir. Docker'da elle bakmak için:
+
+```bash
+docker compose exec app wget -qO- http://localhost:8081/actuator/health
+```
+
+Hazır gelen metriklere (HTTP istekleri, JVM, bağlantı havuzu, zamanlanmış görevler) ek olarak:
+
+| Metrik | Açıklama |
+|---|---|
+| `helpdesk_requests{status}` | Duruma göre talep sayısı |
+| `helpdesk_requests_active{sla}` | Çözülmemiş taleplerin SLA durumuna göre sayısı |
+
+### Prometheus ve Grafana (isteğe bağlı)
+`.env` dosyasına şunları yazıp uygulamayı veya deploy script'ini yeniden çalıştırın:
+
+```bash
+COMPOSE_PROFILES=monitoring
+GRAFANA_ADMIN_PASSWORD=guclu-bir-sifre
+```
+
+- **Grafana:** `http://localhost:3000` (kullanıcı `admin`). "IT Help Desk" panosu hazır gelir.
+- **Prometheus:** `http://localhost:9090`. Uyarılar `/alerts` sayfasındadır: uygulamaya erişilememesi,
+  isteklerin %5'inden fazlasının sunucu hatası vermesi ve SLA ihlali.
+
+İkisi de yalnızca kurulu oldukları bilgisayardan açılır. Uzak sunucuda SSH tüneli kullanın:
+`ssh -L 3000:localhost:3000 kullanici@sunucu`. Uyarılar yalnızca bu sayfada görünür, e-posta gönderilmez.
+`GRAFANA_ADMIN_PASSWORD` yalnızca ilk açılışta geçerlidir; şifreyi sonra Grafana içinden değiştirin.
+Kapatmak için önce `docker compose --profile monitoring stop prometheus grafana` çalıştırın, sonra
+`COMPOSE_PROFILES` satırını silin.
+
+### Loglar
+```bash
+docker compose logs -f app                        # canlı izleme
+docker compose logs app | grep "istek-kimligi"    # tek bir isteğin bütün satırları
+```
+
+| Olay | Örnek satır |
+|---|---|
+| Her istek (CSS/JS hariç) | `GET /requests/5 200 21ms` |
+| Giriş | `login succeeded user=... ip=...` / `login failed reason=BadCredentialsException ip=...` |
+| Audit kaydı oluşturan işlem | `audit action=STATUS_CHANGED entity=ServiceRequest#5 userId=2` |
+
+Her satırda köşeli parantez içinde istek kimliği bulunur. Aynı kimlik yanıtın `X-Request-Id` başlığında da
+döner; kullanıcı hata bildirdiğinde bu değerle ilgili satırlar ve hata ayrıntısı bulunur.
+
+Şifreler, form alanları, sorgu parametreleri ve talep açıklamaları istek ve audit satırlarına yazılmaz. Hatalı
+girişlerde kullanıcı adı da yazılmaz, çünkü bu alana yanlışlıkla şifre girilebilir.
+
+Docker dışında dosyaya yazmak için `LOGGING_FILE_NAME=logs/helpdesk.log` verin. Dosyalar 10 MB'ta döner,
+14 gün ve toplam 200 MB saklanır.

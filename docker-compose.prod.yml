@@ -39,3 +39,12 @@ services:
       # Üretimde Swagger UI ve OpenAPI dokümanı yayınlanmaz (.env'deki API_DOCS_ENABLED burada dikkate alınmaz).
       API_DOCS_ENABLED: "false"
     logging: *default-logging
+
+  # Yalnızca COMPOSE_PROFILES=monitoring ise çalışır.
+  prometheus:
+    restart: unless-stopped
+    logging: *default-logging
+
+  grafana:
+    restart: unless-stopped
+    logging: *default-logging

@@ -38,14 +38,46 @@ services:
       SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
-    # /login herkese açık olduğu için sağlık kontrolünde kullanılır (Dockerfile'daki HEALTHCHECK ile aynı).
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Prometheus metrikleri 8081'den okur. Port `ports` altına eklenmemelidir: giriş istemez.
+      MANAGEMENT_ADDRESS: 0.0.0.0
+    # Uygulamanın ve veritabanı bağlantısının hazır olduğunu kontrol eder (Dockerfile'daki HEALTHCHECK ile aynı).
     # `docker compose ps` ve deploy script'i (`up --wait`) bu durumu bekler.
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/login || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8081/actuator/health/readiness || exit 1"]
       interval: 10s
       timeout: 5s
       start_period: 60s
       retries: 6
 
+  # İsteğe bağlı izleme servisleri. Açmak için .env dosyasına COMPOSE_PROFILES=monitoring yazın.
+  # Arayüzler yalnızca bu bilgisayardan (127.0.0.1) açılır.
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    container_name: helpdesk-prometheus
+    profiles: [monitoring]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheusdata:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    container_name: helpdesk-grafana
+    profiles: [monitoring]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+
 volumes:
   pgdata:
+  prometheusdata:
+  grafanadata:

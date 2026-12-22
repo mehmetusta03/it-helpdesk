@@ -6,6 +6,8 @@ import com.ithelpdesk.model.User;
 import com.ithelpdesk.repository.AuditLogRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,8 @@ import java.util.List;
 @Service
 @Transactional
 public class AuditLogService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuditLogService.class);
 
     private final AuditLogRepository auditLogRepository;
 
@@ -33,7 +37,11 @@ public class AuditLogService {
         entry.setDetails(details);
         entry.setPerformedBy(performedBy);
         entry.setPerformedAt(LocalDateTime.now());
-        return auditLogRepository.save(entry);
+        AuditLog saved = auditLogRepository.save(entry);
+        // Ad ve açıklama gibi kişisel veriler loga yazılmaz; ayrıntılar audit_logs tablosundadır.
+        log.info("audit action={} entity={}#{} userId={}", action, entityType, entityId,
+                performedBy != null ? performedBy.getId() : null);
+        return saved;
     }
 
     public List<AuditLog> getLogsForEntity(String entityType, Long entityId) {

@@ -1,0 +1,29 @@
+# Uyarılar http://localhost:9090/alerts sayfasında görünür. Bildirim gönderilmez (Alertmanager kurulu değil).
+groups:
+  - name: it-helpdesk
+    rules:
+      - alert: UygulamaErisilemiyor
+        expr: up{job="it-helpdesk"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: Uygulama 1 dakikadır yanıt vermiyor
+
+      - alert: YuksekHataOrani
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: İsteklerin %5'inden fazlası sunucu hatasıyla sonuçlanıyor
+
+      - alert: SlaIhlali
+        expr: helpdesk_requests_active{sla="BREACHED"} > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SLA süresi aşılmış {{ $value }} çözülmemiş talep var"

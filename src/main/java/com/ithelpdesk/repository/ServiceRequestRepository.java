@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -60,5 +61,6 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
 
     long countByStatus(RequestStatus status);
     long countBySlaStatus(SlaStatus slaStatus);
+    long countBySlaStatusAndStatusIn(SlaStatus slaStatus, Collection<RequestStatus> statuses);
     long countByPriority(Priority priority);
 }
