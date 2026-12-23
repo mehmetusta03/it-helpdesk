@@ -4,6 +4,7 @@ import com.ithelpdesk.model.User;
 import com.ithelpdesk.service.NotificationService;
 import com.ithelpdesk.service.UserService;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -25,9 +26,12 @@ public class NotificationController {
     }
 
     @GetMapping
-    public String listNotifications(@AuthenticationPrincipal UserDetails userDetails, Model model) {
+    public String listNotifications(@AuthenticationPrincipal UserDetails userDetails,
+                                     @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "20") int size,
+                                     Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        model.addAttribute("notifications", notificationService.getNotificationsForUser(user));
+        model.addAttribute("notifications", notificationService.getNotificationsForUserPaged(user, PageRequest.of(page, size)));
         model.addAttribute("unreadCount", notificationService.getUnreadCount(user));
         model.addAttribute("user", user);
         return "notifications";

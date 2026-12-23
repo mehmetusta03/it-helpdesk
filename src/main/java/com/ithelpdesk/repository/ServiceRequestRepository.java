@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -34,6 +37,25 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
             @Param("priority") Priority priority,
             @Param("category") RequestCategory category,
             @Param("slaStatus") SlaStatus slaStatus
+    );
+
+    // Paginated queries
+    Page<ServiceRequest> findAllByOrderByCreatedAtDesc(Pageable pageable);
+    Page<ServiceRequest> findByRequesterOrderByCreatedAtDesc(User requester, Pageable pageable);
+    Page<ServiceRequest> findByAssignedTechnicianOrderByCreatedAtDesc(User technician, Pageable pageable);
+
+    @Query("SELECT sr FROM ServiceRequest sr WHERE " +
+           "(:status IS NULL OR sr.status = :status) AND " +
+           "(:priority IS NULL OR sr.priority = :priority) AND " +
+           "(:category IS NULL OR sr.category = :category) AND " +
+           "(:slaStatus IS NULL OR sr.slaStatus = :slaStatus) " +
+           "ORDER BY sr.createdAt DESC")
+    Page<ServiceRequest> findByFilters(
+            @Param("status") RequestStatus status,
+            @Param("priority") Priority priority,
+            @Param("category") RequestCategory category,
+            @Param("slaStatus") SlaStatus slaStatus,
+            Pageable pageable
     );
 
     long countByStatus(RequestStatus status);

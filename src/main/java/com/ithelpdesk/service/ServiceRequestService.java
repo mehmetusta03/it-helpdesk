@@ -5,6 +5,8 @@ import com.ithelpdesk.exception.UnauthorizedActionException;
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.ServiceRequestRepository;
 import com.ithelpdesk.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -85,6 +87,26 @@ public class ServiceRequestService {
 
     public List<ServiceRequest> getByPriority(Priority priority) {
         return requestRepository.findByPriority(priority);
+    }
+
+    // --- Paginated Read ---
+
+    public Page<ServiceRequest> getAllPaged(Pageable pageable) {
+        return requestRepository.findAllByOrderByCreatedAtDesc(pageable);
+    }
+
+    public Page<ServiceRequest> getByRequesterPaged(User requester, Pageable pageable) {
+        return requestRepository.findByRequesterOrderByCreatedAtDesc(requester, pageable);
+    }
+
+    public Page<ServiceRequest> getByAssignedTechnicianPaged(User technician, Pageable pageable) {
+        return requestRepository.findByAssignedTechnicianOrderByCreatedAtDesc(technician, pageable);
+    }
+
+    public Page<ServiceRequest> getByFiltersPaged(RequestStatus status, Priority priority,
+                                                   RequestCategory category, SlaStatus slaStatus,
+                                                   Pageable pageable) {
+        return requestRepository.findByFilters(status, priority, category, slaStatus, pageable);
     }
 
     // --- Status Transition ---

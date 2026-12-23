@@ -3,6 +3,8 @@ package com.ithelpdesk.service;
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.NotificationRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -116,6 +118,10 @@ public class NotificationService {
 
     public List<Notification> getNotificationsForUser(User user) {
         return notificationRepository.findByRecipientOrderByCreatedAtDesc(user);
+    }
+
+    public Page<Notification> getNotificationsForUserPaged(User user, Pageable pageable) {
+        return notificationRepository.findByRecipientOrderByCreatedAtDesc(user, pageable);
     }
 
     public List<Notification> getUnreadNotifications(User user) {

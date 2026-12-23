@@ -54,12 +54,23 @@
 - [x] SRS v0.2 güncellemesi (bildirim FR-90–96, yorum FR-100–105)
 - **Commit:** 0138bf8, bb1f07c
 
-### Hafta 5 (23 - 29 Aralık) - Planlanan
-- [ ] Performans optimizasyonu (pagination, caching)
-- [ ] Güvenlik sıkılaştırma (CSRF, XSS, rate limiting)
-- [ ] Entegrasyon testleri
-- [ ] API dokümantasyonu
-- [ ] Kod kapsama %80+
+### Hafta 5 (23 - 29 Aralık)
+- [x] **Pagination implementasyonu** — Repository, Service ve Controller katmanlarına Spring Data `Pageable` desteği eklendi
+  - ServiceRequestRepository: `findAllByOrderByCreatedAtDesc`, `findByRequesterOrderByCreatedAtDesc`, `findByAssignedTechnicianOrderByCreatedAtDesc`, `findByFilters` (paginated)
+  - NotificationRepository: `findByRecipientOrderByCreatedAtDesc` (paginated)
+  - AuditLogRepository: `findAllByOrderByPerformedAtDesc`, `findByEntityTypeAndEntityIdOrderByPerformedAtDesc` (paginated)
+  - Service katmanında paginated metotlar eklendi
+  - DashboardController ve NotificationController'a `page`/`size` parametreleri eklendi
+- [x] **Güvenlik sıkılaştırma**
+  - `RateLimitFilter` — IP başına dakikada 100 istek sınırı (ConcurrentHashMap tabanlı)
+  - `XssFilter` — Request parametrelerinden `<script>` tagları, event handler'lar ve `javascript:` protokolü temizleniyor
+  - `SecurityConfig` güncellendi: X-XSS-Protection, X-Content-Type-Options, X-Frame-Options (SAMEORIGIN), HSTS, oturum yönetimi (max 3 session), CSRF koruması aktif
+- [x] **Entegrasyon testleri** — 4 yeni test sınıfı
+  - `SecurityIntegrationTest` — Auth, CSRF, güvenlik header'ları, rol tabanlı erişim (7 test)
+  - `DashboardPaginationTest` — Sayfalama testleri (5 test)
+  - `XssFilterTest` — XSS koruma testleri (3 test)
+  - `RateLimitFilterTest` — Rate limit testleri (2 test)
+- **Commit:** (bugün)
 
 ### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
 - [ ] Final hata düzeltmeleri

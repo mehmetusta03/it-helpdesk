@@ -4,6 +4,8 @@ import com.ithelpdesk.model.AuditAction;
 import com.ithelpdesk.model.AuditLog;
 import com.ithelpdesk.model.User;
 import com.ithelpdesk.repository.AuditLogRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +54,14 @@ public class AuditLogService {
 
     public List<AuditLog> getAll() {
         return auditLogRepository.findAll();
+    }
+
+    public Page<AuditLog> getAllPaged(Pageable pageable) {
+        return auditLogRepository.findAllByOrderByPerformedAtDesc(pageable);
+    }
+
+    public Page<AuditLog> getLogsForEntityPaged(String entityType, Long entityId, Pageable pageable) {
+        return auditLogRepository.findByEntityTypeAndEntityIdOrderByPerformedAtDesc(entityType, entityId, pageable);
     }
 
     public long countByAction(AuditAction action) {
