@@ -38,10 +38,10 @@
 - [x] Otomatik deployment script
 - [x] Veritabanı migration yönetimi
 
-### Hafta 5 (23 - 29 Aralık) - Planlanan
-- [ ] Güvenlik tarama entegrasyonu
+### Hafta 5 (23 - 29 Aralık)
+- [x] Güvenlik tarama entegrasyonu
 - [x] API dokümantasyonu (Swagger/OpenAPI)
-- [ ] Monitoring ve logging yapılandırması
+- [x] Monitoring ve logging yapılandırması
 
 ### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
 - [ ] Final deployment rehberi
