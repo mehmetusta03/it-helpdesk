@@ -60,7 +60,7 @@
                 <div th:each="entry : ${summary.statusCounts()}" class="chart-bar-row">
                     <span class="chart-label" th:text="${entry.key}"></span>
                     <div class="chart-bar-container">
-                        <div class="chart-bar" th:style="'width: ' + (summary.totalRequests() > 0 ? (entry.value * 100 / summary.totalRequests()) : 0) + '%'"
+                        <div class="chart-bar" th:style="|width: ${summary.totalRequests() > 0 ? entry.value * 100 / summary.totalRequests() : 0}%|"
                              th:classappend="${entry.key.name() == 'OPEN'} ? 'bar-open' : (${entry.key.name() == 'IN_PROGRESS'} ? 'bar-progress' : (${entry.key.name() == 'RESOLVED'} ? 'bar-resolved' : 'bar-closed'))">
                             <span th:text="${entry.value}"></span>
                         </div>

@@ -159,6 +159,41 @@ class ReportingServiceTest {
     }
 
     @Test
+    void missingTimestampsDoNotTurnIncompleteRequestsIntoZeroDurationCompletions() {
+        assertNull(reportingService.calculateLeadTime(openRequest));
+        closedRequest.setCreatedAt(null);
+        assertNull(reportingService.calculateCycleTime(closedRequest));
+        assertNull(reportingService.calculateLeadTime(closedRequest));
+        assertEquals(0.0, reportingService.calculateWorkItemAge(closedRequest));
+    }
+
+    @Test
+    void breachedClosedRequestReducesComplianceEvenWhenResolvedRequestMetSla() {
+        closedRequest.setSlaStatus(SlaStatus.BREACHED);
+        when(requestRepository.findByStatus(RequestStatus.RESOLVED)).thenReturn(List.of(resolvedRequest));
+        when(requestRepository.findByStatus(RequestStatus.CLOSED)).thenReturn(List.of(closedRequest));
+
+        assertEquals(50.0, reportingService.getSlaComplianceRate());
+    }
+
+    @Test
+    void throughputIncludesBothEndpointsAndIgnoresMissingAndOutOfRangeResolutions() {
+        LocalDateTime start = LocalDateTime.of(2026, 12, 23, 9, 0);
+        LocalDateTime end = start.plusHours(8);
+        resolvedRequest.setResolvedAt(start);
+        closedRequest.setResolvedAt(end);
+        ServiceRequest before = new ServiceRequest();
+        before.setResolvedAt(start.minusSeconds(1));
+        ServiceRequest after = new ServiceRequest();
+        after.setResolvedAt(end.plusSeconds(1));
+        when(requestRepository.findByStatus(RequestStatus.RESOLVED))
+                .thenReturn(List.of(before, resolvedRequest, new ServiceRequest()));
+        when(requestRepository.findByStatus(RequestStatus.CLOSED)).thenReturn(List.of(closedRequest, after));
+
+        assertEquals(2, reportingService.getThroughput(start, end));
+    }
+
+    @Test
     void getTechnicianWorkload_returnsCorrectCounts() {
         when(requestRepository.findByStatus(RequestStatus.OPEN))
                 .thenReturn(List.of(openRequest));

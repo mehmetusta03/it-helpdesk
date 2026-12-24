@@ -38,10 +38,12 @@
 - [x] E-posta servis entegrasyonu (Spring Mail, olay şablonları ve kullanıcı tercihleri)
 - [x] Bildirim testleri (SLA geçişleri, kullanıcı tercihleri, işlem geri alma ve SMTP hatası)
 
-### Hafta 5 (23 - 29 Aralık) - Planlanan
-- [ ] Entegrasyon test suite
-- [ ] Performans testleri
-- [ ] Kod kapsama analizi ve iyileştirme
+### Hafta 5 (23 - 29 Aralık)
+- [x] Entegrasyon test suite (KAN-26) — MockMvc ile talep yaşam döngüsü, yetki kontrolleri, dahili notlar, bildirimler ve yönetici raporları. MVC ve JPA katman testleriyle kayıt formu, filtreler ve sayfalama doğrulandı.
+- [x] Performans testleri — H2 üzerinde 1.000 taleple filtreli liste ve teknisyen kuyruğu ölçüldü. Her sorgu için 5 ısınma turundan sonra 30 ölçüm alındı. 20 kayıtlık sayfada her iki senaryo da 500 ms p95 ve en fazla 4 SQL sorgusu sınırını karşıladı.
+- [x] Kod kapsama analizi ve iyileştirme (KAN-28) — Talep ekranı, SLA sınırları ve raporlama testleriyle JaCoCo satır kapsamı %84,67’den %93,10’a, dal kapsamı %72,54’ten %81,34’e yükseldi.
+
+Java 17 ile `mvn -B clean verify` çalıştırıldığında 165 test geçti. Kapsama raporu `target/site/jacoco/index.html` dosyasında üretilir. Performans ölçümlerini tekrarlamak için `mvn -Dtest=ServiceRequestPerformanceTest test` komutunun çıktısındaki `PERF` satırlarına bakılabilir.
 
 ### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
 - [ ] Regresyon testleri

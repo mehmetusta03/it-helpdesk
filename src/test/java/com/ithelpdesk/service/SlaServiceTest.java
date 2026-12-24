@@ -122,6 +122,30 @@ class SlaServiceTest {
         assertEquals(SlaStatus.BREACHED, slaService.evaluateSlaStatus(request, now));
     }
 
+    @Test
+    void missingPriorityOrDeadlineLeavesSlaUnevaluated() {
+        ServiceRequest request = createRequestWithSla(Priority.HIGH);
+        request.setPriority(null);
+        assertNull(slaService.evaluateSlaStatus(request, baseTime));
+        request.setPriority(Priority.HIGH);
+        request.setSlaDeadline(null);
+        assertNull(slaService.evaluateSlaStatus(request, baseTime));
+    }
+
+    @Test
+    void closedRequestUsesResolutionTimeAndPreservesPreviousStatusIfTimeIsMissing() {
+        ServiceRequest request = createRequestWithSla(Priority.HIGH);
+        request.setStatus(RequestStatus.CLOSED);
+        request.setSlaStatus(SlaStatus.AT_RISK);
+        LocalDateTime later = request.getSlaDeadline().plusDays(1);
+        assertEquals(SlaStatus.AT_RISK, slaService.evaluateSlaStatus(request, later));
+
+        request.setResolvedAt(request.getSlaDeadline());
+        assertEquals(SlaStatus.MET, slaService.evaluateSlaStatus(request, later));
+        request.setResolvedAt(request.getSlaDeadline().plusSeconds(1));
+        assertEquals(SlaStatus.BREACHED, slaService.evaluateSlaStatus(request, later));
+    }
+
     // --- Helper ---
 
     private ServiceRequest createRequestWithSla(Priority priority) {
