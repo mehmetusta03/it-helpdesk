@@ -1,91 +1,87 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head th:replace="~{fragments/layout :: head('Bildirimler')}">
     <title>Bildirimler - IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav class="navbar">
-    <h1>🎫 IT Help Desk</h1>
-    <div class="nav-links">
-        <a th:href="@{/dashboard}">Dashboard</a>
-        <a th:href="@{/kanban}">Kanban Board</a>
-        <a th:href="@{/requests/new}">+ Yeni Talep</a>
-        <a th:href="@{/notifications}" class="active">🔔 Bildirimler
-            <span th:if="${unreadCount > 0}" class="notification-badge" th:text="${unreadCount}"></span>
-        </a>
-        <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
-        <span class="nav-user" th:text="${user.fullName + ' (' + user.role + ')'}"></span>
-        <a th:href="@{/profile}">👤 Profil</a>
-        <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
-    </div>
-</nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('notifications')}"></header>
 
-<div class="container">
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+<main id="main" class="container" tabindex="-1">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
 
     <div class="notifications-header">
-        <h2>Bildirimler
-            <span th:if="${unreadCount > 0}" style="font-size:0.9rem; color:#ef4444;"
+        <h1 class="page-title">Bildirimler
+            <span th:if="${unreadCount > 0}" class="unread-count"
                   th:text="${'(' + unreadCount + ' okunmamış)'}"></span>
-        </h2>
-        <form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post" style="margin:0;">
+        </h1>
+        <form th:if="${unreadCount > 0}" th:action="@{/notifications/read-all}" method="post" class="inline-form">
             <button type="submit" class="btn btn-secondary">Tümünü Okundu İşaretle</button>
         </form>
     </div>
 
-    <form class="card" th:action="@{/notifications/email}" method="post" style="margin-bottom:1rem;">
-        <label for="email">Bildirim e-postası</label>
-        <input id="email" name="email" type="email" maxlength="254" th:value="${user.notificationEmail}"
-               aria-describedby="email-help" placeholder="ad@ornek.com">
-        <button class="btn btn-secondary" type="submit">Kaydet</button>
-        <p id="email-help">E-posta bildirimlerini kapatmak için adresi silip kaydedin.
-            Uygulama içi bildirimler devam eder.</p>
+    <form class="card email-preference" th:action="@{/notifications/email}" method="post">
+        <div class="form-group">
+            <label for="email">Bildirim e-postası</label>
+            <div class="input-with-button">
+                <input id="email" name="email" type="email" maxlength="254" autocomplete="email"
+                       th:value="${user.notificationEmail}" aria-describedby="email-help" placeholder="ad@ornek.com">
+                <button class="btn btn-secondary" type="submit">Kaydet</button>
+            </div>
+            <small id="email-help" class="form-help">E-posta bildirimlerini kapatmak için adresi silip kaydedin.
+                Uygulama içi bildirimler devam eder. Diğer tercihler için
+                <a th:href="@{/profile}">profil sayfanıza</a> gidin.</small>
+        </div>
     </form>
 
-    <div th:if="${#lists.isEmpty(notifications)}" class="card" style="text-align:center; padding:3rem;">
-        <p style="color:#6b7280;">Henüz bildiriminiz bulunmamaktadır.</p>
+    <div th:if="${#lists.isEmpty(notifications)}" class="card empty-card">
+        <p class="empty-state">Henüz bildiriminiz bulunmamaktadır.</p>
     </div>
 
-    <div th:each="notification : ${notifications}" class="card notification-card"
-         th:classappend="${!notification.read ? ' notification-unread' : ''}"
-         style="margin-bottom:0.75rem; padding:1rem;">
+    <ul th:unless="${#lists.isEmpty(notifications)}" class="notification-list" aria-label="Bildirim listesi">
+        <li th:each="notification : ${notifications}" class="card notification-card"
+            th:classappend="${!notification.read ? ' notification-unread' : ''}">
 
-        <div class="notification-body">
-            <div class="notification-content">
-                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.25rem;">
-                    <span class="badge"
-                          th:classappend="${notification.type.name() == 'SLA_BREACHED' ? 'badge-critical' :
-                                            notification.type.name() == 'SLA_WARNING' ? 'badge-high' :
-                                            notification.type.name() == 'TECHNICIAN_ASSIGNED' ? 'badge-medium' :
-                                            'badge-low'}"
-                          th:text="${notification.type.name()}"></span>
-                    <span th:if="${!notification.read}" style="color:#ef4444; font-weight:600; font-size:0.75rem;">● YENİ</span>
+            <div class="notification-body">
+                <div class="notification-content">
+                    <div class="notification-tags">
+                        <span class="badge"
+                              th:classappend="${notification.type.name() == 'SLA_BREACHED' ? 'badge-critical' :
+                                                notification.type.name() == 'SLA_WARNING' ? 'badge-high' :
+                                                notification.type.name() == 'TECHNICIAN_ASSIGNED' ? 'badge-medium' :
+                                                'badge-low'}"
+                              th:text="${notification.type.name()}"></span>
+                        <span th:if="${!notification.read}" class="new-label"><span aria-hidden="true">● </span>YENİ</span>
+                    </div>
+                    <h2 class="notification-title" th:text="${notification.title}"></h2>
+                    <p class="notification-message" th:text="${notification.message}"></p>
+                    <div class="notification-footer">
+                        <time class="notification-time" th:datetime="${notification.createdAt}"
+                              th:text="${#temporals.format(notification.createdAt, 'dd.MM.yyyy HH:mm')}"></time>
+                        <a th:if="${notification.relatedRequest != null}"
+                           th:href="@{/requests/{id}(id=${notification.relatedRequest.id})}">
+                            <span th:text="${'Talep #' + notification.relatedRequest.id + ' görüntüle'}">Talebi görüntüle</span>
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
                 </div>
-                <h4 style="margin:0.25rem 0;" th:text="${notification.title}"></h4>
-                <p style="margin:0.25rem 0; color:#4b5563; font-size:0.9rem;" th:text="${notification.message}"></p>
-                <div style="display:flex; gap:0.5rem 1rem; align-items:center; flex-wrap:wrap; margin-top:0.5rem;">
-                    <small style="color:#9ca3af;" th:text="${#temporals.format(notification.createdAt, 'dd.MM.yyyy HH:mm')}"></small>
-                    <a th:if="${notification.relatedRequest != null}"
-                       th:href="@{/requests/{id}(id=${notification.relatedRequest.id})}"
-                       style="font-size:0.85rem;">
-                        Talebi Görüntüle →
-                    </a>
+                <div class="notification-actions">
+                    <form th:if="${!notification.read}" th:action="@{/notifications/{id}/read(id=${notification.id})}"
+                          method="post" class="inline-form">
+                        <button type="submit" class="btn btn-sm" title="Okundu işaretle"
+                                th:aria-label="${'Okundu işaretle: ' + notification.title}">
+                            <span aria-hidden="true">✓</span></button>
+                    </form>
+                    <form th:action="@{/notifications/{id}/delete(id=${notification.id})}" method="post"
+                          class="inline-form" data-confirm="Bu bildirim silinsin mi?">
+                        <button type="submit" class="btn btn-sm btn-danger" title="Sil"
+                                th:aria-label="${'Sil: ' + notification.title}">
+                            <span aria-hidden="true">✕</span></button>
+                    </form>
                 </div>
             </div>
-            <div class="notification-actions">
-                <form th:if="${!notification.read}" th:action="@{/notifications/{id}/read(id=${notification.id})}" method="post" style="margin:0;">
-                    <button type="submit" class="btn btn-sm" title="Okundu İşaretle">✓</button>
-                </form>
-                <form th:action="@{/notifications/{id}/delete(id=${notification.id})}" method="post" style="margin:0;">
-                    <button type="submit" class="btn btn-sm btn-danger" title="Sil">✕</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+        </li>
+    </ul>
+</main>
 </body>
 </html>

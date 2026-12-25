@@ -1,40 +1,41 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head th:replace="~{fragments/layout :: head('Giriş')}">
     <title>Giriş - IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<div class="auth-wrapper">
+<main id="main" class="auth-wrapper">
     <div class="card">
-        <h2>🎫 IT Help Desk</h2>
+        <h1 class="auth-title"><span aria-hidden="true">🎫</span> IT Help Desk</h1>
 
-        <div th:if="${param.error}" class="alert alert-error">
+        <div th:if="${param.error}" class="alert alert-error" role="alert">
             Kullanıcı adı veya şifre hatalı.
         </div>
-        <div th:if="${param.logout}" class="alert alert-success">
+        <div th:if="${param.logout}" class="alert alert-success" role="status">
             Başarıyla çıkış yaptınız.
         </div>
-        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${param.expired}" class="alert alert-error" role="alert">
+            Oturumunuz sona erdi. Lütfen tekrar giriş yapın.
+        </div>
+        <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
 
         <form th:action="@{/login}" method="post">
             <div class="form-group">
                 <label for="username">Kullanıcı Adı</label>
-                <input type="text" id="username" name="username" required autofocus>
+                <input type="text" id="username" name="username" required autofocus
+                       autocomplete="username" autocapitalize="none" spellcheck="false">
             </div>
             <div class="form-group">
                 <label for="password">Şifre</label>
-                <input type="password" id="password" name="password" required>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Giriş Yap</button>
+            <button type="submit" class="btn btn-primary btn-block">Giriş Yap</button>
         </form>
 
-        <p style="text-align:center; margin-top:1rem; font-size:0.9rem;">
+        <p class="auth-switch">
             Hesabınız yok mu? <a th:href="@{/register}">Kayıt Ol</a>
         </p>
     </div>
-</div>
+</main>
 </body>
 </html>
