@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<body>
+
+<!--/*
+  Sayfalı talep tablosu.
+  page: Page<ServiceRequest>, heading: başlık, showRequester / showTechnician: ek sütunlar.
+*/-->
+<section th:fragment="table(page, heading, showRequester, showTechnician)" class="card"
+         aria-labelledby="request-table-title">
+    <h2 id="request-table-title" class="section-heading">
+        <span th:text="${heading}">Talepler</span>
+        <span class="section-count" th:text="${'(' + page.totalElements + ')'}">(0)</span>
+    </h2>
+
+    <p th:if="${page.totalElements == 0}" class="empty-state">Gösterilecek talep bulunmuyor.</p>
+
+    <div th:if="${page.totalElements > 0}" class="table-wrapper" tabindex="0" role="region"
+         th:aria-label="${heading}">
+        <table>
+            <caption class="sr-only" th:text="${heading}">Talepler</caption>
+            <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Kategori</th>
+                <th scope="col" th:if="${showRequester}">Talep Eden</th>
+                <th scope="col" th:if="${showTechnician}">Teknisyen</th>
+                <th scope="col">Öncelik</th>
+                <th scope="col">Durum</th>
+                <th scope="col">SLA</th>
+                <th scope="col">Tarih</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="req : ${page.content}">
+                <td><a th:href="@{/requests/{id}(id=${req.id})}"><span class="sr-only">Talep </span><span
+                        th:text="${'#' + req.id}">#1</span></a></td>
+                <td th:text="${req.category}"></td>
+                <td th:if="${showRequester}" th:text="${req.requester.fullName}"></td>
+                <td th:if="${showTechnician}"
+                    th:text="${req.assignedTechnician != null ? req.assignedTechnician.fullName : 'Atanmadı'}"></td>
+                <td><span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"
+                          th:text="${req.priority}"></span></td>
+                <td th:text="${req.status}"></td>
+                <td><span class="badge"
+                          th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"
+                          th:text="${req.slaStatus}"></span></td>
+                <td><time th:datetime="${req.createdAt}"
+                          th:text="${#temporals.format(req.createdAt, 'dd.MM.yyyy HH:mm')}"></time></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${page.totalPages > 1}" class="pagination" aria-label="Sayfalar">
+        <a th:if="${page.hasPrevious()}" class="btn btn-secondary btn-sm"
+           th:href="@{/dashboard(page=${page.number - 1}, size=${page.size})}">← Önceki</a>
+        <span class="pagination-info"
+              th:text="${'Sayfa ' + (page.number + 1) + ' / ' + page.totalPages}">Sayfa 1 / 1</span>
+        <a th:if="${page.hasNext()}" class="btn btn-secondary btn-sm"
+           th:href="@{/dashboard(page=${page.number + 1}, size=${page.size})}">Sonraki →</a>
+    </nav>
+</section>
+
+</body>
+</html>

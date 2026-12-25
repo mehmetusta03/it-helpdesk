@@ -1,0 +1,13 @@
+{
+  "name": "it-helpdesk-ui-tests",
+  "private": true,
+  "description": "Cross-browser ve erişilebilirlik testleri (Playwright + axe-core)",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1"
+  }
+}

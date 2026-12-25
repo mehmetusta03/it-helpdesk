@@ -1,38 +1,28 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Denetim Kayıtları — IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Denetim Kayıtları')}">
+    <title>Denetim Kayıtları - IT Help Desk</title>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">🔧 IT Help Desk</div>
-        <div class="nav-links">
-            <a th:href="@{/dashboard}">Dashboard</a>
-            <a th:href="@{/kanban}">Kanban</a>
-            <a th:href="@{/manager/reports}">Raporlar</a>
-            <a th:href="@{/manager/reports/audit}" class="active">Denetim Kayıtları</a>
-            <span class="nav-user" th:text="${user.fullName}"></span>
-            <a th:href="@{/profile}">👤 Profil</a>
-            <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
-        </div>
-    </nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('audit')}"></header>
 
-    <div class="container">
-        <h1>📋 Denetim Kayıtları (Audit Log)</h1>
+    <main id="main" class="container" tabindex="-1">
+        <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
 
-        <table class="data-table" th:if="${!auditLogs.isEmpty()}">
+        <h1 class="page-title"><span aria-hidden="true">📋</span> Denetim Kayıtları (Audit Log)</h1>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Denetim kayıtları tablosu" th:if="${!auditLogs.isEmpty()}">
+        <table class="data-table">
             <thead>
                 <tr>
-                    <th>Tarih</th>
-                    <th>İşlem</th>
-                    <th>Varlık</th>
-                    <th>Eski Değer</th>
-                    <th>Yeni Değer</th>
-                    <th>Detay</th>
-                    <th>Yapan</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">İşlem</th>
+                    <th scope="col">Varlık</th>
+                    <th scope="col">Eski Değer</th>
+                    <th scope="col">Yeni Değer</th>
+                    <th scope="col">Detay</th>
+                    <th scope="col">Yapan</th>
                 </tr>
             </thead>
             <tbody>
@@ -60,8 +50,9 @@
                 </tr>
             </tbody>
         </table>
+        </div>
 
         <p th:if="${auditLogs.isEmpty()}" class="text-muted">Henüz denetim kaydı bulunmuyor.</p>
-    </div>
+    </main>
 </body>
 </html>

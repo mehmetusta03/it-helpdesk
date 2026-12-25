@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title th:text="${title + ' - IT Help Desk'}">IT Help Desk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!--/* Klavye ve ekran okuyucu kullanıcıları menüyü atlayıp doğrudan içeriğe geçebilir. */-->
+<a th:fragment="skip-link" class="skip-link" href="#main">İçeriğe geç</a>
+
+<!--/* active: dashboard | kanban | new-request | notifications | reports | audit | profile */-->
+<header th:fragment="navbar(active)" class="navbar">
+    <a class="nav-brand" th:href="@{/dashboard}"><span aria-hidden="true">🎫</span> IT Help Desk</a>
+    <nav class="nav-links" aria-label="Ana menü" th:with="unread=${navUnreadCount != null ? navUnreadCount : 0}">
+        <a th:href="@{/dashboard}" th:classappend="${active == 'dashboard'} ? 'active'"
+           th:aria-current="${active == 'dashboard'} ? 'page'">Dashboard</a>
+        <a th:href="@{/kanban}" th:classappend="${active == 'kanban'} ? 'active'"
+           th:aria-current="${active == 'kanban'} ? 'page'">Kanban Board</a>
+        <a th:href="@{/requests/new}" th:classappend="${active == 'new-request'} ? 'active'"
+           th:aria-current="${active == 'new-request'} ? 'page'">+ Yeni Talep</a>
+        <a th:href="@{/notifications}" th:classappend="${active == 'notifications'} ? 'active'"
+           th:aria-current="${active == 'notifications'} ? 'page'">
+            <span aria-hidden="true">🔔</span> Bildirimler
+            <span th:if="${unread > 0}" class="notification-badge">
+                <span th:text="${unread}">0</span><span class="sr-only"> okunmamış</span>
+            </span>
+        </a>
+        <th:block th:if="${navUser != null and navUser.role.name() == 'MANAGER'}">
+            <a th:href="@{/manager/reports}" th:classappend="${active == 'reports'} ? 'active'"
+               th:aria-current="${active == 'reports'} ? 'page'">Raporlar</a>
+            <a th:href="@{/manager/reports/audit}" th:classappend="${active == 'audit'} ? 'active'"
+               th:aria-current="${active == 'audit'} ? 'page'">Denetim Kayıtları</a>
+        </th:block>
+        <a th:href="@{/profile}" class="nav-user" th:classappend="${active == 'profile'} ? 'active'"
+           th:aria-current="${active == 'profile'} ? 'page'">
+            <span aria-hidden="true">👤</span>
+            <span th:text="${navUser != null ? navUser.fullName : 'Profil'}">Profil</span>
+            <span th:if="${navUser != null}" class="nav-role" th:text="${navUser.role}">ROLE</span>
+        </a>
+        <!--/* Spring Security çıkışı CSRF nedeniyle yalnızca POST ile kabul eder. */-->
+        <form th:action="@{/logout}" method="post" class="nav-logout">
+            <button type="submit" class="btn-logout">Çıkış</button>
+        </form>
+    </nav>
+</header>
+
+<!--/* success / error flash mesajları; ekran okuyucular otomatik duyurur. */-->
+<th:block th:fragment="alerts">
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></div>
+</th:block>
+
+</body>
+</html>

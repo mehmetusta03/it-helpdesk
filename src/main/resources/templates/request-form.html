@@ -1,26 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head th:replace="~{fragments/layout :: head('Yeni Talep')}">
     <title>Yeni Talep - IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav class="navbar">
-    <h1>🎫 IT Help Desk</h1>
-    <div class="nav-links">
-        <a th:href="@{/dashboard}">Dashboard</a>
-        <a th:href="@{/kanban}">Kanban Board</a>
-        <a th:href="@{/requests/new}">+ Yeni Talep</a>
-        <a th:href="@{/profile}">👤 Profil</a>
-        <a th:href="@{/logout}">Çıkış</a>
-    </div>
-</nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('new-request')}"></header>
 
-<div class="container" style="max-width:600px;">
+<main id="main" class="container container-narrow" tabindex="-1">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
     <div class="card">
-        <h2 style="margin-bottom:1.5rem;">Yeni Servis Talebi</h2>
+        <h1 class="page-title">Yeni Servis Talebi</h1>
+        <p class="form-intro">Tüm alanlar zorunludur. Öncelik, talebin SLA süresini belirler.</p>
 
         <form th:action="@{/requests/new}" method="post">
             <div class="form-group">
@@ -40,12 +32,18 @@
             </div>
             <div class="form-group">
                 <label for="description">Açıklama</label>
-                <textarea id="description" name="description" required
+                <!--/* description sütunu VARCHAR(255) */-->
+                <textarea id="description" name="description" required maxlength="255"
+                          aria-describedby="description-help"
                           placeholder="Sorununuzu detaylı açıklayınız..."></textarea>
+                <small id="description-help" class="form-help">
+                    En fazla 255 karakter. Ne oldu, ne zaman başladı ve hangi cihazda olduğunu yazmanız
+                    çözümü hızlandırır.
+                </small>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%">Talep Oluştur</button>
+            <button type="submit" class="btn btn-primary btn-block">Talep Oluştur</button>
         </form>
     </div>
-</div>
+</main>
 </body>
 </html>

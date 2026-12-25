@@ -1,37 +1,20 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<head th:replace="~{fragments/layout :: head('Profilim')}">
     <title>Profilim - IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<nav class="navbar">
-    <h1>🎫 IT Help Desk</h1>
-    <div class="nav-links">
-        <a th:href="@{/dashboard}">Dashboard</a>
-        <a th:href="@{/kanban}">Kanban Board</a>
-        <a th:href="@{/requests/new}">+ Yeni Talep</a>
-        <a th:href="@{/notifications}">🔔
-            <span th:if="${unreadNotificationCount > 0}" class="notification-badge"
-                  th:text="${unreadNotificationCount}"></span>
-        </a>
-        <a th:if="${user.role.name() == 'MANAGER'}" th:href="@{/manager/reports}">Raporlar</a>
-        <a th:href="@{/profile}" class="active">👤 Profil</a>
-        <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
-    </div>
-</nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('profile')}"></header>
 
-<div class="container profile-container">
-    <div th:if="${success}" class="alert alert-success" th:text="${success}" role="status"></div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}" role="alert"></div>
+<main id="main" class="container profile-container" tabindex="-1">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
 
     <div class="card profile-header">
         <div class="profile-avatar" aria-hidden="true"
              th:text="${#strings.toUpperCase(#strings.substring(user.fullName, 0, 1))}">A</div>
         <div>
-            <h2 th:text="${user.fullName}">Ad Soyad</h2>
+            <h1 class="page-title" th:text="${user.fullName}">Ad Soyad</h1>
             <p class="profile-meta">
                 <span th:text="${'@' + user.username}">@kullanici</span>
                 <span class="badge badge-assigned" th:text="${user.role}">ROLE</span>
@@ -42,7 +25,7 @@
     <div class="profile-grid">
         <!-- Profil bilgileri + bildirim tercihleri -->
         <form class="card" th:action="@{/profile}" method="post">
-            <h3 class="section-title">Profil Bilgileri</h3>
+            <h2 class="section-title">Profil Bilgileri</h2>
 
             <div class="form-group">
                 <label for="username">Kullanıcı adı</label>
@@ -57,7 +40,7 @@
                        th:value="${user.fullName}">
             </div>
 
-            <h3 class="section-title">Bildirim Tercihleri</h3>
+            <h2 class="section-title">Bildirim Tercihleri</h2>
 
             <div class="form-group">
                 <label for="email">Bildirim e-postası</label>
@@ -86,7 +69,7 @@
 
         <!-- Şifre değiştirme -->
         <form id="password" class="card" th:action="@{/profile/password}" method="post">
-            <h3 class="section-title">Şifre Değiştir</h3>
+            <h2 class="section-title">Şifre Değiştir</h2>
             <div th:if="${passwordError}" class="alert alert-error" th:text="${passwordError}" role="alert"></div>
 
             <div class="form-group">
@@ -114,7 +97,7 @@
             <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
         </form>
     </div>
-</div>
+</main>
 
 <script>
     (function () {

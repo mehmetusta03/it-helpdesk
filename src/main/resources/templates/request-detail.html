@@ -1,91 +1,89 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${'Talep #' + request.id + ' - IT Help Desk'}">Talep Detay</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+<head th:replace="~{fragments/layout :: head(${'Talep #' + request.id})}">
+    <title>Talep Detay - IT Help Desk</title>
 </head>
 <body>
-<nav class="navbar">
-    <h1>🎫 IT Help Desk</h1>
-    <div class="nav-links">
-        <a th:href="@{/dashboard}">Dashboard</a>
-        <a th:href="@{/kanban}">Kanban Board</a>
-        <a th:href="@{/requests/new}">+ Yeni Talep</a>
-        <a th:href="@{/profile}">👤 Profil</a>
-        <a th:href="@{/logout}">Çıkış</a>
-    </div>
-</nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('')}"></header>
 
-<div class="container">
-    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+<main id="main" class="container" tabindex="-1">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <nav class="breadcrumb" aria-label="Konum">
+        <a th:href="@{/kanban}">Kanban Board</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${'Talep #' + request.id}">Talep</span>
+    </nav>
 
     <div class="detail-grid">
         <!-- Left: Details -->
         <div>
-            <div class="card">
-                <h2 th:text="${'Talep #' + request.id}" style="margin-bottom:1rem;"></h2>
+            <section class="card" aria-labelledby="request-title">
+                <h1 id="request-title" class="page-title" th:text="${'Talep #' + request.id}">Talep</h1>
 
-                <div class="detail-row">
-                    <span class="detail-label">Açıklama</span>
-                    <span th:text="${request.description}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Kategori</span>
-                    <span th:text="${request.category}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Öncelik</span>
-                    <span class="badge" th:classappend="${'badge-' + request.priority.name().toLowerCase()}"
-                          th:text="${request.priority}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Durum</span>
-                    <span th:text="${request.status}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">SLA Durumu</span>
-                    <span class="badge" th:classappend="${'badge-' + request.slaStatus.name().toLowerCase().replace('_','-')}"
-                          th:text="${request.slaStatus}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">SLA Deadline</span>
-                    <span th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Talep Eden</span>
-                    <span th:text="${request.requester.fullName}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Atanan Teknisyen</span>
-                    <span th:text="${request.assignedTechnician != null ? request.assignedTechnician.fullName : 'Atanmadı'}"></span>
-                </div>
-                <div class="detail-row">
-                    <span class="detail-label">Oluşturulma</span>
-                    <span th:text="${#temporals.format(request.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
-                </div>
-                <div th:if="${request.resolvedAt != null}" class="detail-row">
-                    <span class="detail-label">Çözüm Tarihi</span>
-                    <span th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></span>
-                </div>
-                <div th:if="${request.resolutionNotes != null}" class="detail-row">
-                    <span class="detail-label">Çözüm Notu</span>
-                    <span th:text="${request.resolutionNotes}"></span>
-                </div>
-            </div>
+                <dl class="detail-list">
+                    <div class="detail-row">
+                        <dt class="detail-label">Açıklama</dt>
+                        <dd th:text="${request.description}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Kategori</dt>
+                        <dd th:text="${request.category}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Öncelik</dt>
+                        <dd><span class="badge" th:classappend="${'badge-' + request.priority.name().toLowerCase()}"
+                                  th:text="${request.priority}"></span></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Durum</dt>
+                        <dd th:text="${request.status}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">SLA Durumu</dt>
+                        <dd><span class="badge" th:classappend="${'badge-' + request.slaStatus.name().toLowerCase().replace('_','-')}"
+                                  th:text="${request.slaStatus}"></span></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">SLA Deadline</dt>
+                        <dd th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Talep Eden</dt>
+                        <dd th:text="${request.requester.fullName}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Atanan Teknisyen</dt>
+                        <dd th:text="${request.assignedTechnician != null ? request.assignedTechnician.fullName : 'Atanmadı'}"></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt class="detail-label">Oluşturulma</dt>
+                        <dd th:text="${#temporals.format(request.createdAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                    </div>
+                    <div th:if="${request.resolvedAt != null}" class="detail-row">
+                        <dt class="detail-label">Çözüm Tarihi</dt>
+                        <dd th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></dd>
+                    </div>
+                    <div th:if="${request.resolutionNotes != null}" class="detail-row">
+                        <dt class="detail-label">Çözüm Notu</dt>
+                        <dd th:text="${request.resolutionNotes}"></dd>
+                    </div>
+                </dl>
+            </section>
         </div>
 
         <!-- Right: Actions -->
         <div>
             <!-- Status Change -->
-            <div class="card" th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
-                <h3 style="margin-bottom:1rem;">Durum Değiştir</h3>
+            <section class="card" aria-labelledby="status-title"
+                     th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
+                <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
                     <div class="form-group">
-                        <select name="status" required>
-                            <option value="">Yeni durum seçin...</option>
+                        <label for="status">Yeni durum</label>
+                        <select id="status" name="status" required>
+                            <option value="">Seçiniz...</option>
                             <option th:each="s : ${statuses}"
                                     th:if="${request.status.canTransitionTo(s)}"
                                     th:value="${s}" th:text="${s}"></option>
@@ -93,45 +91,53 @@
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
                 </form>
-            </div>
+            </section>
 
             <!-- Assign Technician (Manager only) -->
-            <div class="card" th:if="${user.role.name() == 'MANAGER'}">
-                <h3 style="margin-bottom:1rem;">Teknisyen Ata</h3>
+            <section class="card" aria-labelledby="assign-title" th:if="${user.role.name() == 'MANAGER'}">
+                <h2 id="assign-title" class="section-heading">Teknisyen Ata</h2>
                 <form th:action="@{/requests/{id}/assign(id=${request.id})}" method="post">
                     <div class="form-group">
-                        <select name="technicianId" required>
-                            <option value="">Teknisyen seçin...</option>
-                            <option th:each="t : ${technicians}" th:value="${t.id}" th:text="${t.fullName}"></option>
+                        <label for="technicianId">Teknisyen</label>
+                        <select id="technicianId" name="technicianId" required>
+                            <option value="">Seçiniz...</option>
+                            <option th:each="t : ${technicians}" th:value="${t.id}" th:text="${t.fullName}"
+                                    th:selected="${request.assignedTechnician != null and request.assignedTechnician.id == t.id}"></option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-success btn-sm">Ata</button>
                 </form>
-            </div>
+            </section>
 
             <!-- Resolution Notes (Technician / Manager) -->
-            <div class="card" th:if="${user.role.name() != 'EMPLOYEE'}">
-                <h3 style="margin-bottom:1rem;">Çözüm Notu Ekle</h3>
+            <section class="card" aria-labelledby="resolution-title" th:if="${user.role.name() != 'EMPLOYEE'}">
+                <h2 id="resolution-title" class="section-heading">Çözüm Notu Ekle</h2>
                 <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
                     <div class="form-group">
-                        <textarea name="resolutionNotes" rows="3"
+                        <label for="resolutionNotes">Çözüm notu</label>
+                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3"
                                   placeholder="Çözüm notunu yazınız..."
                                   th:text="${request.resolutionNotes}"></textarea>
                     </div>
                     <button type="submit" class="btn btn-warning btn-sm">Kaydet</button>
                 </form>
-            </div>
+            </section>
         </div>
     </div>
 
     <!-- Comments / Notes Section -->
-    <div class="card" style="margin-top:1.5rem;">
-        <h3 style="margin-bottom:1rem;">💬 Yorumlar ve Notlar</h3>
+    <section class="card section-spaced" aria-labelledby="comments-title">
+        <h2 id="comments-title" class="section-heading">
+            <span aria-hidden="true">💬</span> Yorumlar ve Notlar
+            <span class="section-count" th:if="${comments != null}" th:text="${'(' + comments.size() + ')'}"></span>
+        </h2>
 
         <!-- Add Comment Form -->
-        <form th:action="@{/requests/{id}/comments(id=${request.id})}" method="post" style="margin-bottom:1.5rem;">
+        <form th:action="@{/requests/{id}/comments(id=${request.id})}" method="post" class="comment-form">
             <div class="form-group">
-                <textarea name="content" rows="3" placeholder="Yorum veya not yazınız..." required></textarea>
+                <label for="comment-content">Yeni yorum</label>
+                <textarea id="comment-content" name="content" rows="3" placeholder="Yorum veya not yazınız..."
+                          required></textarea>
             </div>
             <div class="comment-form-actions">
                 <button type="submit" class="btn btn-primary btn-sm">Yorum Ekle</button>
@@ -143,53 +149,59 @@
         </form>
 
         <!-- Comment List -->
-        <div th:if="${comments != null && !comments.isEmpty()}">
-            <div th:each="comment : ${comments}" class="comment-card"
-                 th:classappend="${comment.internal ? ' comment-internal' : ''}">
+        <ol th:if="${comments != null && !comments.isEmpty()}" class="comment-list">
+            <li th:each="comment : ${comments}" class="comment-card"
+                th:classappend="${comment.internal ? ' comment-internal' : ''}">
                 <div class="comment-meta">
                     <strong th:text="${comment.author.fullName}"></strong>
                     <span th:text="${' · ' + comment.author.role}"></span>
-                    <span th:text="${' · ' + #temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></span>
-                    <span th:if="${comment.internal}" style="color:#d97706; font-weight:600;"> 🔒 Dahili Not</span>
+                    <span> · </span><time th:datetime="${comment.createdAt}"
+                          th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></time>
+                    <span th:if="${comment.internal}" class="comment-internal-label">
+                        <span aria-hidden="true">🔒</span> Dahili Not</span>
                 </div>
-                <p style="margin:0.5rem 0 0; white-space:pre-wrap;" th:text="${comment.content}"></p>
+                <p class="comment-content" th:text="${comment.content}"></p>
                 <form th:if="${comment.author.id == user.id || user.role.name() == 'MANAGER'}"
                       th:action="@{/requests/{rid}/comments/{cid}/delete(rid=${request.id}, cid=${comment.id})}"
-                      method="post" style="margin-top:0.5rem;">
-                    <button type="submit" class="btn btn-sm btn-danger" style="font-size:0.75rem;">Sil</button>
+                      method="post" class="comment-delete" data-confirm="Bu yorum kalıcı olarak silinsin mi?">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            th:aria-label="${'Yorumu sil: ' + comment.author.fullName + ', ' + #temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}">Sil</button>
                 </form>
-            </div>
-        </div>
+            </li>
+        </ol>
 
-        <p th:if="${comments == null || comments.isEmpty()}" style="color:#6b7280; font-style:italic;">
+        <p th:if="${comments == null || comments.isEmpty()}" class="empty-state">
             Henüz yorum bulunmamaktadır.
         </p>
-    </div>
+    </section>
 
     <!-- Audit Log for this request -->
-    <div class="card" th:if="${auditLogs != null && !auditLogs.isEmpty()}" style="margin-top:1.5rem;">
-        <h3 style="margin-bottom:1rem;">📋 İşlem Geçmişi</h3>
-        <table class="data-table">
-            <thead>
-                <tr>
-                    <th>Tarih</th>
-                    <th>İşlem</th>
-                    <th>Eski</th>
-                    <th>Yeni</th>
-                    <th>Yapan</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="log : ${auditLogs}">
-                    <td th:text="${#temporals.format(log.performedAt, 'dd.MM.yyyy HH:mm')}"></td>
-                    <td><span class="badge badge-default" th:text="${log.action}"></span></td>
-                    <td th:text="${log.oldValue ?: '-'}"></td>
-                    <td th:text="${log.newValue ?: '-'}"></td>
-                    <td th:text="${log.performedBy != null ? log.performedBy.fullName : 'Sistem'}"></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</div>
+    <section class="card section-spaced" aria-labelledby="history-title"
+             th:if="${auditLogs != null && !auditLogs.isEmpty()}">
+        <h2 id="history-title" class="section-heading"><span aria-hidden="true">📋</span> İşlem Geçmişi</h2>
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="history-title">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Tarih</th>
+                        <th scope="col">İşlem</th>
+                        <th scope="col">Eski</th>
+                        <th scope="col">Yeni</th>
+                        <th scope="col">Yapan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${auditLogs}">
+                        <td th:text="${#temporals.format(log.performedAt, 'dd.MM.yyyy HH:mm')}"></td>
+                        <td><span class="badge badge-default" th:text="${log.action}"></span></td>
+                        <td th:text="${log.oldValue ?: '-'}"></td>
+                        <td th:text="${log.newValue ?: '-'}"></td>
+                        <td th:text="${log.performedBy != null ? log.performedBy.fullName : 'Sistem'}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

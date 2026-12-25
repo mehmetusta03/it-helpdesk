@@ -1,29 +1,17 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Raporlar — IT Help Desk</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Raporlar')}">
+    <title>Raporlar - IT Help Desk</title>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="nav-brand">🔧 IT Help Desk</div>
-        <div class="nav-links">
-            <a th:href="@{/dashboard}">Dashboard</a>
-            <a th:href="@{/kanban}">Kanban</a>
-            <a th:href="@{/manager/reports}" class="active">Raporlar</a>
-            <a th:href="@{/manager/reports/audit}">Denetim Kayıtları</a>
-            <span class="nav-user" th:text="${user.fullName}"></span>
-            <a th:href="@{/profile}">👤 Profil</a>
-            <a th:href="@{/logout}" class="btn-logout">Çıkış</a>
-        </div>
-    </nav>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('reports')}"></header>
 
-    <div class="container">
-        <h1>📊 Raporlar ve Metrikler</h1>
+    <main id="main" class="container" tabindex="-1">
+        <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
 
-        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <h1 class="page-title"><span aria-hidden="true">📊</span> Raporlar ve Metrikler</h1>
+
 
         <!-- KPI Cards -->
         <div class="kpi-grid">
@@ -56,10 +44,11 @@
         <!-- Status Distribution -->
         <div class="report-section">
             <h2>Durum Dağılımı</h2>
-            <div class="chart-bars">
-                <div th:each="entry : ${summary.statusCounts()}" class="chart-bar-row">
+            <div class="chart-bars" role="list" aria-label="Duruma göre talep sayısı">
+                <div th:each="entry : ${summary.statusCounts()}" class="chart-bar-row" role="listitem">
                     <span class="chart-label" th:text="${entry.key}"></span>
-                    <div class="chart-bar-container">
+                    <span class="sr-only" th:text="${': ' + entry.value + ' talep'}"></span>
+                    <div class="chart-bar-container" aria-hidden="true">
                         <div class="chart-bar" th:style="|width: ${summary.totalRequests() > 0 ? entry.value * 100 / summary.totalRequests() : 0}%|"
                              th:classappend="${entry.key.name() == 'OPEN'} ? 'bar-open' : (${entry.key.name() == 'IN_PROGRESS'} ? 'bar-progress' : (${entry.key.name() == 'RESOLVED'} ? 'bar-resolved' : 'bar-closed'))">
                             <span th:text="${entry.value}"></span>
@@ -72,11 +61,11 @@
         <!-- Priority Distribution -->
         <div class="report-section">
             <h2>Öncelik Dağılımı</h2>
-            <table class="data-table">
+            <div class="table-wrapper"><table class="data-table">
                 <thead>
                     <tr>
-                        <th>Öncelik</th>
-                        <th>Adet</th>
+                        <th scope="col">Öncelik</th>
+                        <th scope="col">Adet</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -85,17 +74,17 @@
                         <td th:text="${entry.value}"></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
 
         <!-- Category Distribution -->
         <div class="report-section">
             <h2>Kategori Dağılımı</h2>
-            <table class="data-table">
+            <div class="table-wrapper"><table class="data-table">
                 <thead>
                     <tr>
-                        <th>Kategori</th>
-                        <th>Adet</th>
+                        <th scope="col">Kategori</th>
+                        <th scope="col">Adet</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -104,17 +93,17 @@
                         <td th:text="${entry.value}"></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
 
         <!-- Technician Workload -->
         <div class="report-section">
             <h2>Teknisyen İş Yükü</h2>
-            <table class="data-table" th:if="${!summary.technicianWorkload().isEmpty()}">
+            <div class="table-wrapper"><table class="data-table" th:if="${!summary.technicianWorkload().isEmpty()}">
                 <thead>
                     <tr>
-                        <th>Teknisyen</th>
-                        <th>Aktif Talep</th>
+                        <th scope="col">Teknisyen</th>
+                        <th scope="col">Aktif Talep</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -123,21 +112,21 @@
                         <td th:text="${entry.value}"></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
             <p th:if="${summary.technicianWorkload().isEmpty()}" class="text-muted">Atanmış talep bulunmuyor.</p>
         </div>
 
         <!-- Escalation Alerts -->
         <div class="report-section" th:if="${!escalationAlerts.isEmpty()}">
-            <h2>⚠️ Yönetici Dikkatine — Kritik SLA İhlalleri</h2>
-            <table class="data-table">
+            <h2><span aria-hidden="true">⚠️</span> Yönetici Dikkatine — Kritik SLA İhlalleri</h2>
+            <div class="table-wrapper"><table class="data-table">
                 <thead>
                     <tr>
-                        <th>#</th>
-                        <th>Açıklama</th>
-                        <th>Öncelik</th>
-                        <th>SLA Durumu</th>
-                        <th>İşlem</th>
+                        <th scope="col">#</th>
+                        <th scope="col">Açıklama</th>
+                        <th scope="col">Öncelik</th>
+                        <th scope="col">SLA Durumu</th>
+                        <th scope="col">İşlem</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -146,10 +135,10 @@
                         <td th:text="${#strings.abbreviate(req.description, 50)}"></td>
                         <td><span class="badge badge-critical">CRITICAL</span></td>
                         <td><span class="badge badge-breached">BREACHED</span></td>
-                        <td><a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-sm">Detay</a></td>
+                        <td><a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-sm">Detay<span class="sr-only" th:text="${' (Talep #' + req.id + ')'}"></span></a></td>
                     </tr>
                 </tbody>
-            </table>
+            </table></div>
         </div>
 
         <!-- Escalation Run -->
@@ -160,6 +149,6 @@
                 <button type="submit" class="btn btn-warning">Yükseltme Kontrolü Çalıştır</button>
             </form>
         </div>
-    </div>
+    </main>
 </body>
 </html>
