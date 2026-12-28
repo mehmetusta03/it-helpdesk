@@ -23,7 +23,8 @@
 
 | Evidence | Where | Status |
 |---|---|---|
-| SRS | [SRS.md](../SRS.md) | Partial. English text and missing fields: KAN-40. |
+| SRS | [SRS.md](../SRS.md) | Partial. English text and missing fields: KAN-40, open in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
+| Client profile, stakeholders, product risks | SRS sections 2.1 and 9.1 in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8) | Partial. Not merged yet, and no client has confirmed them (KAN-45). |
 | Diagrams | [diagrams](../diagrams) | Partial. Some differ from the code: KAN-40. |
 | Requirement changes | [change-log.md](change-log.md) | Partial. Three implemented changes; their requesters and approvers are not recorded. |
 | Client meetings and feedback | Templates: [meeting](templates/client-meeting.md), [feedback](templates/client-feedback.md) | Missing (KAN-45) |
@@ -35,7 +36,7 @@
 | TDD cycles | [Template](templates/tdd-cycle.md). Closest record: [Week 6 report](../week6-regression-report.md) | Missing (KAN-46). The Week 6 report describes a failing run, but the tests and the fix share one commit (`eba8bbb`). |
 | Fault injection | [Template](templates/fault-injection.md) | Missing (KAN-46) |
 | Test results and coverage | [Week 6 report](../week6-regression-report.md): 187 tests passed, 93.4% line coverage | Ready |
-| Defect log | [SRS](../SRS.md), section 8.6 | Partial. Severity, class and prevention: KAN-40. |
+| Defect log | [SRS](../SRS.md), section 8.6 | Partial. The full log with severity, class and prevention is in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
 | Code reviews | [Pull requests](https://github.com/mehmetusta03/it-helpdesk/pulls?q=is%3Apr), [review guide](templates/pull-request-review.md) | Missing. Five merged pull requests have no review (KAN-44). |
 | Contributions | [contributors](../contributors) | Partial. No review by any member is recorded, and the week 1 to 3 card assignments were added later, on 14 December. |
 

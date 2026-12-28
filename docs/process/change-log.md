@@ -11,12 +11,12 @@ This log covers changes to requirements after the first version of a rule was in
 | CR-01 | Priority rises when the SLA is at risk or breached | FR-50 to FR-56, FR-93 | 9 Dec 2026 | Yes | Implemented |
 | CR-02 | Users can switch email notifications off | FR-110, FR-121, FR-123 | 16 Dec 2026 | Yes | Implemented |
 | CR-03 | Only the recipient can mark or delete a notification | FR-94 | 28 Dec 2026 | Yes | Implemented |
-| CR-04 | Limit on reopening a request | FR-21 | 28 Dec 2026 | Yes | Proposed, KAN-33 |
-| CR-05 | Resolution note required before RESOLVED | FR-14, FR-21 | 28 Dec 2026 | Yes | Proposed, KAN-34 |
-| CR-06 | Status changes only by the people involved | FR-14, FR-23 | 28 Dec 2026 | Yes | Proposed, KAN-35 |
-| CR-07 | Request details only for the requester and staff | FR-12 | 28 Dec 2026 | Yes | Proposed, KAN-36 |
-| CR-08 | Registration always creates an EMPLOYEE | FR-03 | 28 Dec 2026 | Yes | Proposed, KAN-37 |
-| CR-09 | Deadline for the first response | new requirement | 28 Dec 2026 | No, it adds a rule | Proposed, KAN-38 |
+| CR-04 | Limit on reopening a request | FR-28 | 28 Dec 2026 | Yes | Proposed, KAN-33 |
+| CR-05 | Resolution note required before RESOLVED | FR-14, FR-27 | 28 Dec 2026 | Yes | Proposed, KAN-34 |
+| CR-06 | Status changes only by the people involved | FR-25, FR-26 | 28 Dec 2026 | Yes | Proposed, KAN-35 |
+| CR-07 | Request details only for the requester and staff | FR-12, FR-60, FR-100 | 28 Dec 2026 | Yes | Proposed, KAN-36 |
+| CR-08 | Registration always creates an EMPLOYEE | FR-03, FR-08, FR-09 | 28 Dec 2026 | Yes | Proposed, KAN-37 |
+| CR-09 | Deadline for the first response | FR-44, FR-45 | 28 Dec 2026 | No, it adds a rule | Proposed, KAN-38 |
 
 ## CR-01: Priority escalation
 
@@ -65,7 +65,7 @@ This log covers changes to requirements after the first version of a rule was in
 
 ## CR-04 to CR-09: proposed on 28 December 2026
 
-The new behavior below is what the open code change on branch `claude/project-thread-ddw6oy` is meant to do. It is not on `main` and no team member has approved it yet.
+The new behavior below is what the open code change on branch `claude/project-thread-ddw6oy` is meant to do. It is not on `main` and no team member has approved it yet. The new requirement IDs come from the SRS update in pull request 8, which is also not merged yet.
 
 | Field | Record |
 |---|---|
