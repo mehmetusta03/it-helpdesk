@@ -40,7 +40,7 @@
            th:aria-current="${active == 'profile'} ? 'page'">
             <span aria-hidden="true">👤</span>
             <span th:text="${navUser != null ? navUser.fullName : 'Profil'}">Profil</span>
-            <span th:if="${navUser != null}" class="nav-role" th:text="${navUser.role}">ROLE</span>
+            <span th:if="${navUser != null}" class="nav-role" th:text="${ui.label(navUser.role)}">ROLE</span>
         </a>
         <!--/* Spring Security çıkışı CSRF nedeniyle yalnızca POST ile kabul eder. */-->
         <form th:action="@{/logout}" method="post" class="nav-logout">

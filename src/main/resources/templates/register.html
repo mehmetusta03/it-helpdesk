@@ -30,7 +30,7 @@
                 <label for="role">Rol</label>
                 <select id="role" name="role" required>
                     <option value="">Seçiniz...</option>
-                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    <option th:each="r : ${roles}" th:value="${r}" th:text="${ui.label(r)}"></option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
