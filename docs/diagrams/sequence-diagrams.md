@@ -82,10 +82,16 @@ sequenceDiagram
     UI-->>U: Bildirim listesi göster
 
     U->>UI: Bildirimi okundu işaretle
-    UI->>NS: markAsRead(notificationId)
-    NS->>DB: UPDATE read=true, read_at=now()
-    NS-->>UI: success
-    UI-->>U: Bildirim okundu olarak güncellendi
+    UI->>NS: markAsRead(notificationId, authenticatedRecipient)
+    NS->>DB: SELECT WHERE id=? AND recipient_id=?
+    alt Owned notification
+        NS->>DB: UPDATE read=true, read_at=now()
+        NS-->>UI: success
+        UI-->>U: Bildirim okundu olarak güncellendi
+    else Missing or foreign notification
+        NS-->>UI: generic not-found error (no mutation)
+        UI-->>U: Bildirim bulunamadı
+    end
 ```
 
 ## 3. Yorum ve Dahili Not Akışı

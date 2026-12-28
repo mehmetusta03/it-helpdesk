@@ -31,6 +31,18 @@
                 <p th:if="${board.open().isEmpty()}" class="kanban-empty">Açık talep yok</p>
             </section>
 
+            <section class="kanban-column" aria-labelledby="col-reopened">
+                <h3 id="col-reopened">Yeniden Açıldı <span class="count" th:text="${board.reopened().size()}"></span></h3>
+                <a th:each="req : ${board.reopened()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-meta">
+                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${req.priority}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${req.slaStatus}"></span></span>
+                    </span>
+                </a>
+                <p th:if="${board.reopened().isEmpty()}" class="kanban-empty">Yeniden açılmış talep yok</p>
+            </section>
+
             <section class="kanban-column" aria-labelledby="col-progress">
                 <h3 id="col-progress">Devam Eden <span class="count" th:text="${board.inProgress().size()}"></span></h3>
                 <a th:each="req : ${board.inProgress()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">

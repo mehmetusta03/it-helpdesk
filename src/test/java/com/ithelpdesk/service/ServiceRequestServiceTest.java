@@ -186,6 +186,9 @@ class ServiceRequestServiceTest {
     @DisplayName("getKanbanBoard returns grouped requests")
     void getKanbanBoard_returnsGrouped() {
         when(requestRepository.findByStatus(RequestStatus.OPEN)).thenReturn(List.of(new ServiceRequest()));
+        ServiceRequest reopened = new ServiceRequest();
+        reopened.setStatus(RequestStatus.REOPENED);
+        when(requestRepository.findByStatus(RequestStatus.REOPENED)).thenReturn(List.of(reopened));
         when(requestRepository.findByStatus(RequestStatus.IN_PROGRESS)).thenReturn(List.of());
         when(requestRepository.findByStatus(RequestStatus.RESOLVED)).thenReturn(List.of());
         when(requestRepository.findByStatus(RequestStatus.CLOSED)).thenReturn(List.of());
@@ -193,6 +196,7 @@ class ServiceRequestServiceTest {
         ServiceRequestService.KanbanBoard board = service.getKanbanBoard();
 
         assertEquals(1, board.open().size());
+        assertEquals(List.of(reopened), board.reopened());
         assertEquals(0, board.inProgress().size());
     }
 

@@ -173,7 +173,8 @@ classDiagram
         +notifySlaWarning(request) void
         +notifySlaBreach(request) void
         +notifyPriorityEscalation(request, oldPriority) void
-        +markAsRead(notificationId) void
+        +markAsRead(notificationId, recipient) Notification
+        +deleteNotification(notificationId, recipient) void
         +markAllAsRead(user) void
         +getUnreadCount(user) long
     }
@@ -253,9 +254,9 @@ classDiagram
     class NotificationController {
         -NotificationService notificationService
         +listNotifications(model, principal) String
-        +markAsRead(id) String
+        +markAsRead(id, principal) String
         +markAllAsRead(principal) String
-        +deleteNotification(id) String
+        +deleteNotification(id, principal) String
     }
 
     class ReportController {

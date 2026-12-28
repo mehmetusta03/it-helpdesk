@@ -151,10 +151,10 @@ class NotificationServiceTest {
         notification.setId(1L);
         notification.setRead(false);
 
-        when(notificationRepository.findById(1L)).thenReturn(Optional.of(notification));
+        when(notificationRepository.findByIdAndRecipient(1L, employee)).thenReturn(Optional.of(notification));
         when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Notification result = notificationService.markAsRead(1L);
+        Notification result = notificationService.markAsRead(1L, employee);
 
         assertTrue(result.isRead());
         assertNotNull(result.getReadAt());
@@ -162,9 +162,30 @@ class NotificationServiceTest {
 
     @Test
     void markAsRead_shouldThrowIfNotFound() {
-        when(notificationRepository.findById(999L)).thenReturn(Optional.empty());
+        when(notificationRepository.findByIdAndRecipient(999L, employee)).thenReturn(Optional.empty());
 
-        assertThrows(IllegalArgumentException.class, () -> notificationService.markAsRead(999L));
+        assertThrows(IllegalArgumentException.class, () -> notificationService.markAsRead(999L, employee));
+    }
+
+    @Test
+    void deleteNotification_shouldDeleteOnlyOwnedRecord() {
+        Notification notification = new Notification();
+        notification.setId(7L);
+        notification.setRecipient(employee);
+        when(notificationRepository.findByIdAndRecipient(7L, employee)).thenReturn(Optional.of(notification));
+
+        notificationService.deleteNotification(7L, employee);
+
+        verify(notificationRepository).delete(notification);
+    }
+
+    @Test
+    void deleteNotification_shouldNotDeleteMissingOrForeignRecord() {
+        when(notificationRepository.findByIdAndRecipient(7L, technician)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> notificationService.deleteNotification(7L, technician));
+        verify(notificationRepository, never()).delete(any(Notification.class));
+        verify(notificationRepository, never()).deleteById(anyLong());
     }
 
     @Test

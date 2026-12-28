@@ -57,9 +57,16 @@ public class NotificationController {
 
     @PostMapping("/{id}/read")
     @Operation(summary = "Bildirimi okundu işaretle")
-    public String markAsRead(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        notificationService.markAsRead(id);
-        redirectAttributes.addFlashAttribute("success", "Bildirim okundu olarak işaretlendi.");
+    public String markAsRead(@PathVariable Long id,
+                             @AuthenticationPrincipal UserDetails principal,
+                             RedirectAttributes redirectAttributes) {
+        User recipient = userService.findByUsername(principal.getUsername()).orElseThrow();
+        try {
+            notificationService.markAsRead(id, recipient);
+            redirectAttributes.addFlashAttribute("success", "Bildirim okundu olarak işaretlendi.");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/notifications";
     }
 
@@ -75,9 +82,16 @@ public class NotificationController {
 
     @PostMapping("/{id}/delete")
     @Operation(summary = "Bildirimi sil")
-    public String deleteNotification(@PathVariable Long id, RedirectAttributes redirectAttributes) {
-        notificationService.deleteNotification(id);
-        redirectAttributes.addFlashAttribute("success", "Bildirim silindi.");
+    public String deleteNotification(@PathVariable Long id,
+                                     @AuthenticationPrincipal UserDetails principal,
+                                     RedirectAttributes redirectAttributes) {
+        User recipient = userService.findByUsername(principal.getUsername()).orElseThrow();
+        try {
+            notificationService.deleteNotification(id, recipient);
+            redirectAttributes.addFlashAttribute("success", "Bildirim silindi.");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("error", ex.getMessage());
+        }
         return "redirect:/notifications";
     }
 }

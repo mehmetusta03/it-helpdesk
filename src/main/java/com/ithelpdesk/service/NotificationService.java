@@ -134,9 +134,8 @@ public class NotificationService {
 
     // --- Mark as Read ---
 
-    public Notification markAsRead(Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new IllegalArgumentException("Bildirim bulunamadı: " + notificationId));
+    public Notification markAsRead(Long notificationId, User recipient) {
+        Notification notification = ownedNotification(notificationId, recipient);
         notification.setRead(true);
         notification.setReadAt(LocalDateTime.now());
         return notificationRepository.save(notification);
@@ -153,7 +152,12 @@ public class NotificationService {
 
     // --- Delete ---
 
-    public void deleteNotification(Long notificationId) {
-        notificationRepository.deleteById(notificationId);
+    public void deleteNotification(Long notificationId, User recipient) {
+        notificationRepository.delete(ownedNotification(notificationId, recipient));
+    }
+
+    private Notification ownedNotification(Long notificationId, User recipient) {
+        return notificationRepository.findByIdAndRecipient(notificationId, recipient)
+                .orElseThrow(() -> new IllegalArgumentException("Bildirim bulunamadı."));
     }
 }

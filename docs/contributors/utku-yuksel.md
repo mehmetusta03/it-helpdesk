@@ -45,10 +45,12 @@
 
 Java 17 ile `mvn -B clean verify` çalıştırıldığında 165 test geçti. Kapsama raporu `target/site/jacoco/index.html` dosyasında üretilir. Performans ölçümlerini tekrarlamak için `mvn -Dtest=ServiceRequestPerformanceTest test` komutunun çıktısındaki `PERF` satırlarına bakılabilir.
 
-### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
-- [ ] Regresyon testleri
-- [ ] Test raporu hazırlama
-- [ ] Bug fix desteği
+### Hafta 6 (30 Aralık - 5 Ocak) — Completed early on 28 December
+- [x] Regression tests — added six HTTP integration tests and two service unit tests. Final Java 17/Maven verification: all 187 passed.
+- [x] Test report — [Week 6 regression report](../week6-regression-report.md) documents actual baseline, red and green runs, coverage and limitations.
+- [x] Bug-fix support — resolved SRS issues 8 and 9: notification recipient ownership and missing REOPENED board column. Updated SRS traceability and notification diagrams.
+
+AI-assisted implementation and verification are documented in the report; individual review and explanation remain the student's responsibility.
 
 ## Commit Takvimi
 

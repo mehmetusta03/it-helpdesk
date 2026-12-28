@@ -222,6 +222,7 @@ public class ServiceRequestService {
     public KanbanBoard getKanbanBoard() {
         return new KanbanBoard(
                 requestRepository.findByStatus(RequestStatus.OPEN),
+                requestRepository.findByStatus(RequestStatus.REOPENED),
                 requestRepository.findByStatus(RequestStatus.IN_PROGRESS),
                 requestRepository.findByStatus(RequestStatus.RESOLVED),
                 requestRepository.findByStatus(RequestStatus.CLOSED)
@@ -232,6 +233,7 @@ public class ServiceRequestService {
 
     public record KanbanBoard(
             List<ServiceRequest> open,
+            List<ServiceRequest> reopened,
             List<ServiceRequest> inProgress,
             List<ServiceRequest> resolved,
             List<ServiceRequest> closed

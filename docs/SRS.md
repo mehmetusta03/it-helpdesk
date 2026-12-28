@@ -268,7 +268,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.7 Kanban Panosu
 | ID | Gereksinim |
 |---|---|
-| FR-60 | Sistem talepleri durum sütunlarına göre Kanban panosunda göstermelidir (`/dashboard`, `/kanban`). **Kısmen:** REOPENED talepler hiçbir sütunda görünmüyor (madde 9). |
+| FR-60 | Sistem talepleri durum sütunlarına göre Kanban panosunda göstermelidir (`/dashboard`, `/kanban`). All five statuses, including REOPENED, now appear in dedicated columns (issue 9 resolved; Week6RegressionTest). |
 
 ### 4.8 Raporlama (MANAGER)
 | ID | Gereksinim |
@@ -294,7 +294,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-91 | Teknisyen atamasında hem teknisyene hem talep sahibine bildirim gönderilmelidir. |
 | FR-92 | SLA uyarısı ve ihlali durumunda atanmış teknisyene bildirim gönderilmelidir. |
 | FR-93 | Öncelik yükseltildiğinde ilgili kullanıcılara bildirim gönderilmelidir. |
-| FR-94 | Kullanıcı bildirimlerini görüntüleyebilmeli, okundu işaretleyebilmeli ve silebilmelidir (`/notifications`). **Kısmen:** okundu ve silme işlemlerinde sahiplik kontrolü yok (madde 8). |
+| FR-94 | Kullanıcı bildirimlerini görüntüleyebilmeli, okundu işaretleyebilmeli ve silebilmelidir (`/notifications`). Read/delete operations are restricted to the authenticated recipient (issue 8 resolved; Week6RegressionTest). |
 | FR-95 | Menüde her sayfada okunmamış bildirim sayısı badge olarak gösterilmelidir. |
 | FR-96 | Bildirim tipleri: STATUS_CHANGED, TECHNICIAN_ASSIGNED, SLA_WARNING, SLA_BREACHED, COMMENT_ADDED, REQUEST_CREATED, PRIORITY_ESCALATED. **Kısmen:** REQUEST_CREATED tanımlı ama üretilmiyor (madde 12). |
 | FR-97 | SLA durumu AT_RISK veya BREACHED olarak değiştiğinde bildirim, zamanlanmış SLA yenilemesi sırasında otomatik üretilmelidir. |
@@ -538,6 +538,8 @@ graph LR
 
 ## 8. Test Raporu
 
+**Week 6 regression update:** the [English test report](week6-regression-report.md) records a new verified baseline (179 tests), the failing regression tests, and the final 187 passing tests as of 28 December. The following historical results retain their original scope and revision.
+
 ### 8.1 Özet
 
 | Ölçüt | Sonuç | Hedef |
@@ -631,10 +633,10 @@ Bu değerler bellek içi veritabanında yalnızca sorguyu ölçer; PostgreSQL ve
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-40 – FR-43 | SlaService, SlaNotificationScheduler | SlaServiceTest, NotificationIntegrationTest |
 | FR-50 – FR-56 | EscalationService | EscalationServiceTest |
-| FR-60 | DashboardController, `kanban.html` | UiAccessibilityTest, Playwright |
+| FR-60 | ServiceRequestService, DashboardController, `kanban.html` | UiAccessibilityTest, Playwright, Week6RegressionTest |
 | FR-70 – FR-75 | ReportingService, ReportController | ReportingServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-80 – FR-82 | AuditLogService | AuditLogServiceTest, AuditLogIntegrationTest |
-| FR-90 – FR-97 | NotificationService | NotificationServiceTest, NotificationIntegrationTest |
+| FR-90 – FR-97 | NotificationService, NotificationController | NotificationServiceTest, NotificationIntegrationTest, Week6RegressionTest |
 | FR-100 – FR-105 | CommentService | CommentServiceTest |
 | FR-110 – FR-115 | NotificationEmailService | NotificationIntegrationTest |
 | FR-120 – FR-124 | ProfileController, UserService | ProfileIntegrationTest, UserServiceTest |
@@ -648,9 +650,9 @@ Bu değerler bellek içi veritabanında yalnızca sorguyu ölçer; PostgreSQL ve
 
 Durumlar `0e5869a` commit'ine göredir. 1, 5, 6, 8, 9, 10 ve 15. maddeler 28 Aralık'ta uygulama üzerinde
 geçici testlerle doğrulanmıştır; diğerleri kod incelemesine ve tarama sonuçlarına dayanır. Madde numaraları
-önceki sürümlerle aynıdır.
+önceki sürümlerle aynıdır. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
 
-**Öncelik sırası önerisi:** Gerçek kullanımdan önce 5, 6, 1, 8, 10 ve 11. maddeler kapatılmalıdır.
+**Öncelik sırası önerisi:** Gerçek kullanımdan önce 5, 6, 1, 10 ve 11. maddeler kapatılmalıdır.
 
 | # | Konu | Durum | Açıklama |
 |---:|---|---|---|
@@ -661,8 +663,8 @@ geçici testlerle doğrulanmıştır; diğerleri kod incelemesine ve tarama sonu
 | 5 | Kayıtta rol seçimi | **Açık** | `/register` herkese açık ve MANAGER dahil her rol seçilebiliyor. Bu, rol tabanlı yetkilendirmeyi etkisiz kılar. En az 8 karakter şifre kuralı da kayıtta yalnızca tarayıcıda uygulanıyor. |
 | 6 | Talep detayına erişim | **Açık** | Giriş yapmış herhangi bir kullanıcı, başkasının talebini, işlem geçmişini ve dahili olmayan yorumlarını görebiliyor. |
 | 7 | Başlangıç verisi | Çözüldü | Demo kullanıcıları Flyway seed migration'ı ile yükleniyor. |
-| 8 | Bildirim sahipliği | **Açık** | Kullanıcı, numarasını bildiği başka bir kullanıcının bildirimini okundu işaretleyebiliyor veya silebiliyor. |
-| 9 | REOPENED talepler panoda yok | **Yeni, açık** | Kanban panosu OPEN, IN_PROGRESS, RESOLVED ve CLOSED sütunlarını dolduruyor. Yeniden açılan talep, IN_PROGRESS yapılana kadar panodan kayboluyor. |
+| 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
+| 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
 | 10 | İstek sınırı | **Yeni, açık** | `RateLimitFilter`, Spring Security'den sonra çalıştığı için `POST /login` denemelerini saymıyor; şifre deneme saldırısını yavaşlatmıyor. Ayrıca `X-Forwarded-For` başlığı değiştirilerek sınır aşılabiliyor. |
 | 11 | Güncel olmayan bağımlılıklar | **Yeni, açık** | Spring Boot 3.2.1 ile gelen kütüphanelerde bilinen CRITICAL zafiyetler var (bölüm 8.5). Sürüm yükseltilmeli. |
 | 12 | Kullanılmayan kayıt türleri | **Yeni, açık** | Çözüm notu eklenmesi ve SLA ihlali audit log'a yazılmıyor (RESOLUTION_ADDED, SLA_BREACHED). Yeni talep için bildirim üretilmiyor (REQUEST_CREATED). |
@@ -681,3 +683,4 @@ geçici testlerle doğrulanmıştır; diğerleri kod incelemesine ve tarama sonu
 | 0.3 | 17 Aralık 2026 | E-posta bildirimleri (FR-110–115) ve kullanıcı profili (FR-120–124, KAN-23) eklendi; zamanlanmış SLA yenilemesi (FR-43, FR-97); User varlığına e-posta alanları ve Flyway şema yönetimi (4.3); NFR-10, NFR-11; açık noktalar koda göre güncellendi (2 ve 7 çözüldü, 3 kısmen, 8 yeni) |
 | 0.4 | 22 Aralık 2026 | API dokümantasyonu (FR-130, FR-131, KAN-27) eklendi |
 | 1.0 | 28 Aralık 2026 | Final sürüm (KAN-32): use case modeli (bölüm 3), mimari diyagramları (bölüm 7) ve test raporu (bölüm 8) eklendi; Hafta 5 çıktıları işlendi (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); gereksinimler kodla karşılaştırılıp **Kısmen** karşılananlar işaretlendi; eski bölüm 3-8, 4-10 olarak yeniden numaralandı; açık noktalar güncellendi (4 çözüldü, 9-15 yeni) |
+| 1.1 | 28 December 2026 | Week 6 regression update: resolved issues 8 and 9, updated requirement traceability and linked actual test evidence. |
