@@ -21,6 +21,7 @@ sequenceDiagram
     C->>S: createRequest(description, category, priority, requester)
     S->>L: calculateDeadline(createdAt, priority)
     L-->>S: SLA deadline
+    S->>S: set first response deadline
     S->>S: save request (OPEN)
     S->>A: log(REQUEST_CREATED)
     S-->>C: request
@@ -36,6 +37,7 @@ sequenceDiagram
 
     T->>C: POST /requests/{id}/status (IN_PROGRESS)
     C->>S: changeStatus(...)
+    S->>S: record first response
     S->>A: log(STATUS_CHANGED)
     S->>N: notifyStatusChange(...)
     C-->>T: 302 /requests/{id}
@@ -72,13 +74,13 @@ sequenceDiagram
 
     U->>C: POST /requests/{id}/status (target)
     C->>S: changeStatus(...)
-    S->>V: check transition and permission
+    S->>V: validateTransition, validateActor, validateConditions
     alt Transition is not valid
         V-->>S: InvalidTransitionException
     else User is not the responsible person or a manager
         V-->>S: UnauthorizedActionException
     else RESOLVED without a note, or third reopening
-        S->>S: reject
+        V-->>S: InvalidTransitionException
     end
     S-->>C: exception, nothing is saved
     Note over C,S: No audit record and no notification
@@ -132,14 +134,14 @@ sequenceDiagram
 
     U->>C: POST /requests/{id}/comments (content, internal)
     alt Employee, and the request belongs to someone else
-        C-->>U: rejected, nothing is saved
+        C-->>U: 302 /dashboard with error message, nothing is saved
     else Employee sends internal=true
         C->>CS: addComment(...)
         CS-->>C: error
         C-->>U: 302 with error message
     else Allowed
         C->>CS: addComment(request, author, content, internal)
-        CS->>CS: save comment
+        CS->>CS: save comment, record first response if it is one
         CS->>A: log(COMMENT_ADDED)
         alt Public comment
             CS->>N: notify requester and technician, except the author

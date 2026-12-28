@@ -1,6 +1,6 @@
 # Entity-Relationship Diagram
 
-The columns below follow the Flyway baseline (`V1__baseline_schema.sql`).
+The columns below follow the Flyway migrations `V1` to `V3`.
 
 ```mermaid
 erDiagram
@@ -27,6 +27,9 @@ erDiagram
         timestamp updated_at
         timestamp resolved_at "nullable"
         timestamp closed_at "nullable"
+        integer reopen_count "limit 2, see FR-28"
+        timestamp response_deadline "nullable"
+        timestamp first_responded_at "nullable"
         bigint requester_id FK
         bigint assigned_technician_id FK "nullable"
     }

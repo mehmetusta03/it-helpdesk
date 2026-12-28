@@ -52,7 +52,8 @@ with the production settings and waits until the application is healthy.
 ```bash
 # Once, at the first installation:
 cp .env.example .env              # Windows: Copy-Item .env.example .env
-# In .env, change at least POSTGRES_PASSWORD to a strong password.
+# In .env, change at least POSTGRES_PASSWORD to a strong password, and enter the first manager account
+# in HELPDESK_ADMIN_USERNAME and HELPDESK_ADMIN_PASSWORD.
 
 # Linux / macOS / Git Bash
 ./scripts/deploy.sh
@@ -106,14 +107,23 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --
 | Swagger UI / OpenAPI document | On (requires sign-in) | Off |
 | Log size | Unlimited | At most 3 x 10 MB per container |
 
-Because production has no demo users, create the first user on the `/register` page with the **MANAGER** role.
-This page is open to everyone and lets the visitor choose a role; if the server is exposed to the internet, close it
-as described in section 14.
+#### First manager account
+Production has no demo users, and `/register` opens every account with the **EMPLOYEE** role. The first MANAGER account is
+created when the application starts, from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` (at least 8 characters) in
+the `.env` file:
+
+- This happens only if the database has no MANAGER. Later starts do not change the password or add an account.
+- If the user name is already taken, that account does not become a manager. The log shows a warning; choose another name.
+- If the values are empty, the application starts, but the log shows the warning `No MANAGER account exists`. If the
+  password is too short, the application does not start.
+
+After the first sign-in, change the password on the `/profile` page and delete the value of `HELPDESK_ADMIN_PASSWORD` from `.env`.
+Technicians and other managers register on `/register`; a manager then gives them their role on the `/manager/users` page.
 
 > **Do not move a development database to production.** The production settings only stop *adding* demo users; they do
 > not delete existing ones. If the same `pgdata` volume was used with the development settings before, `zeynep.kaya`
 > (MANAGER) can also sign in to production with `password123`. In addition, because of the `V1_1` record, the
-> application will not start once a migration such as `V2` is added
+> application does not start
 > (`Detected applied migration not resolved locally: 1.1`).
 > Start production with an empty volume. If you do not need the data in it: `docker compose down -v`.
 
@@ -127,6 +137,8 @@ All variables are read from the `.env` file (example: `.env.example`).
 | `POSTGRES_USER` | `helpdesk_user` | Database user |
 | `POSTGRES_PASSWORD` | `helpdesk_pass` | Database password (**always change it in production**) |
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. Use `classpath:db/migration` to leave out the demo users. Always `classpath:db/migration` in the production settings |
+| `HELPDESK_ADMIN_USERNAME` | (empty) | User name of the first MANAGER account. Used only if there is no MANAGER (section 3) |
+| `HELPDESK_ADMIN_PASSWORD` | (empty) | Password of the first MANAGER account, at least 8 characters. Delete it after the first sign-in |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI document (`/v3/api-docs`). Always `false` in the production settings |
 | `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
 | `COMPOSE_PROFILES` | (empty) | When set to `monitoring`, Prometheus and Grafana also start (section 11) |
@@ -221,7 +233,7 @@ For a clean start, use `docker compose down -v`.
 
 ### Adding a new migration (team rule)
 1. When you change an entity (new field, new table, new enum value), add a new file under `db/migration`
-   **in the same commit**, with an increasing version: `V2__add_xxx_column.sql`, `V3__...`.
+   **in the same commit**, with the next free version: `V4__add_xxx_column.sql`, `V5__...`.
 2. **Never change a migration file that has been applied**: Flyway reports a checksum error and the application does not
    start. If a correction is needed, write a new migration.
 3. Write SQL that runs on both PostgreSQL and H2 (the tests run the same migrations on H2).
@@ -287,7 +299,7 @@ replace that password or token.
 | `port is already allocated` | 8080 or 5432 is used by another process | Stop that process or change the port mapping in `docker-compose.yml` |
 | `password authentication failed for user` | The volume was created earlier with a different password | Make the password in the database match the one in `.env` (section 4, "Changing the database password"). If you do not need the data, `docker compose down -v` |
 | Dependencies cannot be downloaded during the build | Internet / proxy problem | Check the connection and try `docker compose build --no-cache` |
-| Cannot sign in | The database is empty and has no users | In development, try the demo users (`password123`); production has no demo users, so create one on the `/register` page. Check for errors with `docker compose logs app` |
+| Cannot sign in | The database is empty and has no users | In development, try the demo users (`password123`); production has no demo users, so create the first manager account through `.env` (section 3). Check for errors with `docker compose logs app` |
 | `429 - Çok Fazla İstek` (Too Many Requests) | More than 100 requests per minute came from the same IP address (CSS and JS files also count) | Wait one minute. The limit is fixed in `RateLimitFilter` and cannot be changed with an environment variable |
 | `Detected applied migration not resolved locally: 1.1` | A development database is used with the production settings and a new migration was added | Install production with an empty volume (section 3) |
 | `Schema-validation: missing column/table` | An entity changed but no migration was added | Add a new `V<n>__...sql` under `db/migration` (section 6) |
@@ -305,8 +317,8 @@ replace that password or token.
 - The default passwords and demo users (`db/seed`, password `password123`) are for development only.
   The production settings (`docker-compose.prod.yml` / the deploy script) turn them off automatically.
 - In production the PostgreSQL port is not published and `POSTGRES_PASSWORD` is required.
-- `/register` is open to everyone and lets users choose their own role, including MANAGER (`docs/SRS.md`,
-  section 9, item 5). Until the code changes, close this page on an internet-facing server as described in section 14.
+- `/register` is open to everyone but opens only EMPLOYEE accounts. Only a MANAGER changes roles, on `/manager/users`.
+  If people outside the organization should not be able to register, close the page as described in section 14.
 - The rate limit identifies the client by the `X-Forwarded-For` header. If the application port is exposed directly,
   the limit can be bypassed by forging this header; behind a reverse proxy, the proxy writes the header.
 - The application does not serve HTTPS by itself: passwords cross the network in plain text. Apply section 14 before
@@ -449,12 +461,11 @@ that points to the server, and ports 80 and 443 open to the outside.
    APP_PORT=127.0.0.1:8080
    ```
    This step is required: ports published by Docker bypass `ufw` rules on Linux.
-2. Run the deploy script and create the first MANAGER account as described in section 3 (remotely:
-   `ssh -L 8080:localhost:8080 user@server`, then `http://localhost:8080/register`).
+2. Define the first manager account in `.env` (section 3) and run the deploy script.
 3. Install Caddy on the server and write this in `/etc/caddy/Caddyfile`:
    ```
    helpdesk.example.org {
-       # The registration page lets visitors choose a role, so it is closed to the outside
+       # Optional: prevents registration from the outside
        @register path /register*
        respond @register 403
 
@@ -469,7 +480,8 @@ that points to the server, and ports 80 and 443 open to the outside.
 The `header_down` lines are required: the application does not know it is behind HTTPS, so it writes redirects with
 `http://` and does not add `Secure` to the session cookie.
 
-While `/register` is closed, the administrator creates new accounts through the SSH tunnel in step 2. In this setup the
+While `/register` is closed, new accounts are created through an SSH tunnel (`ssh -L 8080:localhost:8080 user@server`, then
+`http://localhost:8080/register`). In this setup the
 `ip=` field in the sign-in logs shows the address of the Docker network, not the user's; for the real addresses, turn on
 Caddy's access log.
 
@@ -485,9 +497,10 @@ Caddy's access log.
 **After installation**
 - [ ] The deploy script printed `Deployment başarılı` (Deployment successful); `app` and `db` are `healthy` in `docker compose ps`
 - [ ] The output of `docker compose ps` shows no published port for `5432` and `8081`
-- [ ] A MANAGER account was created, sign-in works, and a trial request was opened
+- [ ] Signed in with the first MANAGER account, changed its password, and deleted `HELPDESK_ADMIN_PASSWORD` from `.env`
+- [ ] A technician account was given its role on `/manager/users`, and a trial request was opened
 - [ ] Sign-in with `ahmet.yilmaz` / `password123` is **rejected**, and `/swagger-ui.html` returns 404
-- [ ] If exposed to the internet: HTTPS works, `/register` returns 403 from the outside, and `http://server:8080` does not open
+- [ ] If exposed to the internet: HTTPS works, `/register` returns 403 from the outside if registration was closed, and `http://server:8080` does not open
 - [ ] The first backup was taken and restored in a trial environment
 
 ## 16. Verification Record

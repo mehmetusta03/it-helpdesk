@@ -21,11 +21,13 @@ graph TB
             SRC["ServiceRequestController"]
             NC["NotificationController"]
             RC["ReportController"]
+            UC["UserController"]
         end
     end
 
     subgraph Business["Business Layer"]
         SCH["SlaNotificationScheduler"]
+        AAI["AdminAccountInitializer<br/>at startup"]
         subgraph Services["Services"]
             US["UserService"]
             SRS["ServiceRequestService"]
@@ -59,6 +61,8 @@ graph TB
     TC -->|HTML| Browser
 
     AC --> US
+    UC --> US
+    AAI --> US
     PC --> US
     PC --> NS
     DBC --> SRS
@@ -66,6 +70,7 @@ graph TB
     SRC --> SRS
     SRC --> CMS
     SRC --> ALS
+    SRC --> STS
     NC --> NS
     RC --> RS
     RC --> ES
@@ -90,12 +95,13 @@ graph TB
     ALS --> ALR
     NS --> NR
     CMS --> CR
+    CMS --> SRR
 
     Data -->|JPA / Hibernate| PG
     Data -.->|test profile| H2
 ```
 
-Every controller except `AuthController` also uses `UserService` to load the signed-in user; those arrows are left out to
+Every controller except `AuthController` and `UserController` also uses `UserService` to load the signed-in user; those arrows are left out to
 keep the diagram readable.
 
 ## Component Dependencies

@@ -30,8 +30,12 @@ classDiagram
         -LocalDateTime updatedAt
         -LocalDateTime resolvedAt
         -LocalDateTime closedAt
+        -int reopenCount
+        -LocalDateTime responseDeadline
+        -LocalDateTime firstRespondedAt
         -User requester
         -User assignedTechnician
+        +recordResponse(respondedAt) void
     }
 
     class AuditLog {
@@ -92,6 +96,7 @@ classDiagram
         HIGH
         CRITICAL
         +getSlaDuration() Duration
+        +getResponseDuration() Duration
     }
 
     class RequestCategory {
@@ -159,21 +164,29 @@ classDiagram
     class ServiceRequestService {
         +createRequest(description, category, priority, requester) ServiceRequest
         +getById(id) ServiceRequest
+        +getVisibleTo(id, viewer) ServiceRequest
         +changeStatus(requestId, newStatus, userRole, performedBy) ServiceRequest
         +assignTechnician(requestId, technicianId, managerRole, manager) ServiceRequest
-        +addResolutionNotes(requestId, notes) ServiceRequest
+        +addResolutionNotes(requestId, notes, author) ServiceRequest
+        +getResponseStatus(request) SlaStatus
         +refreshSlaStatuses() void
-        +getKanbanBoard() KanbanBoard
+        +getKanbanBoard(viewer) KanbanBoard
     }
 
     class StatusTransitionService {
         +validateTransition(current, target, userRole) void
+        +validateActor(request, target, actor) void
+        +validateConditions(request, target) void
+        +validateWorker(request, actor) void
+        +canWorkOn(request, actor) boolean
+        +allowedTargets(request, actor) List~RequestStatus~
         +validateAssignment(userRole) void
     }
 
     class SlaService {
         +calculateDeadline(createdAt, priority) LocalDateTime
         +evaluateSlaStatus(request, now) SlaStatus
+        +evaluateResponseStatus(request, now) SlaStatus
     }
 
     class EscalationService {
@@ -222,7 +235,11 @@ classDiagram
     }
 
     class UserService {
-        +register(username, password, fullName, role) User
+        +register(username, password, fullName) User
+        +createManager(username, password) User
+        +hasManager() boolean
+        +changeRole(userId, role, managerUsername) User
+        +getAll() List~User~
         +updateProfile(username, fullName, email, emailNotificationsEnabled) void
         +changePassword(username, currentPassword, newPassword, confirmPassword) void
         +getTechnicians() List~User~
@@ -230,6 +247,10 @@ classDiagram
 
     class SlaNotificationScheduler {
         +refresh() void
+    }
+
+    class AdminAccountInitializer {
+        +run(args) void
     }
 
     ServiceRequestService --> StatusTransitionService
@@ -241,6 +262,7 @@ classDiagram
     CommentService --> AuditLogService
     CommentService --> NotificationService
     SlaNotificationScheduler --> ServiceRequestService
+    AdminAccountInitializer --> UserService
     NotificationService ..> NotificationEmailService : event after commit
 ```
 
@@ -250,7 +272,7 @@ classDiagram
 classDiagram
     class AuthController {
         +loginPage() String
-        +registerPage(model) String
+        +registerPage() String
         +register(...) String
     }
 
@@ -290,11 +312,18 @@ classDiagram
         +runEscalation(user, ...) String
     }
 
+    class UserController {
+        +listUsers(principal, model) String
+        +changeRole(id, role, principal, ...) String
+    }
+
     AuthController --> UserService
+    UserController --> UserService
     DashboardController --> ServiceRequestService
     DashboardController --> NotificationService
     ServiceRequestController --> ServiceRequestService
     ServiceRequestController --> CommentService
+    ServiceRequestController --> StatusTransitionService
     ServiceRequestController --> AuditLogService
     NotificationController --> NotificationService
     ProfileController --> UserService
@@ -304,4 +333,4 @@ classDiagram
     ReportController --> AuditLogService
 ```
 
-Controllers other than `AuthController` also use `UserService` to load the signed-in user.
+Controllers other than `AuthController` and `UserController` also use `UserService` to load the signed-in user.

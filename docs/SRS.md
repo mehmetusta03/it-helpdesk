@@ -9,7 +9,8 @@
 **Jira:** KAN-32, KAN-40
 
 > Version 1.0 was written against commit `0e5869a` (25 December 2026). Version 1.2 translates the document into
-> English and describes the workflow, access and registration rules of the workflow rules change (KAN-33 – KAN-38).
+> English and describes the workflow, access and registration rules of [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) (KAN-33 – KAN-38)
+> as of commit `d64cc6c`.
 > The requirements define the intended behavior. Where the code does not fully meet a requirement, its status is
 > **Partial** and refers to an item in section 9.
 
@@ -274,8 +275,8 @@ section 4.18 records its classification, source, priority, dependencies, status,
 | FR-01 | The system shall provide form-based sign-in with a user name and password (`/login`). | Every rule below depends on knowing who acts. |
 | FR-02 | Passwords shall be stored as BCrypt hashes. | A leaked database must not reveal passwords. |
 | FR-03 | The system shall provide a registration page (`/register`). Every new account shall get the EMPLOYEE role, with no role choice, and the password shall have at least 8 characters, checked on the server. | Free role choice made every other permission rule ineffective (defect D-11). |
-| FR-08 | If no MANAGER exists at startup and `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` are set, the system shall create the first MANAGER account from them. | After FR-03, nobody can register as a manager. |
-| FR-09 | A MANAGER shall be able to change the role of other users on `/manager/users`, but not their own role. | Technician accounts must come from an accountable person; a manager must not lock themselves out. |
+| FR-08 | If no MANAGER exists at startup and `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` are set, the system shall create the first MANAGER account from them. An account that already has this name shall not be promoted, and a password shorter than 8 characters shall stop the startup. | After FR-03, nobody can register as a manager. Anyone can register a name, so a name alone must not give the role. |
+| FR-09 | A MANAGER shall be able to change the role of other users on `/manager/users`, but not their own role. The open sessions of the changed user shall end. | Technician accounts must come from an accountable person; a manager must not lock themselves out. A session keeps the role it was opened with. |
 | FR-04 | All pages except `/login`, `/register` and static resources (`/css`, `/js`, `/images`) shall require authentication. | Requests can contain internal information. |
 | FR-05 | `/manager/**` shall be open only to the MANAGER role. | Reports and the audit log cover everyone's work. |
 | FR-06 | After a successful sign-in the user shall be sent to `/dashboard`; after sign-out, to `/login?logout`. | One predictable starting point for every role. |
@@ -622,7 +623,8 @@ erDiagram
 emailNotificationsEnabled (counts as on if empty).
 
 **ServiceRequest** (`service_requests`): id, category, description (at most 255 characters), status, priority, slaStatus,
-slaDeadline, resolutionNotes, createdAt, updatedAt, resolvedAt, closedAt, requester (User), assignedTechnician (User).
+slaDeadline, resolutionNotes, createdAt, updatedAt, resolvedAt, closedAt, reopenCount, responseDeadline (optional), firstRespondedAt
+(optional), requester (User), assignedTechnician (User).
 
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details, performedBy (User), performedAt.
 It refers to a request by entityType and entityId, not by a foreign key.
@@ -643,8 +645,8 @@ serviceRequest (ServiceRequest).
 - A ServiceRequest can have many Comments.
 
 ### 5.3 Schema Management
-The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`): `V1__baseline_schema.sql` and
-`V2__workflow_rules.sql`. Hibernate does not change the schema; it only validates that the entities match it
+The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`): `V1__baseline_schema.sql`,
+`V2__add_reopen_count.sql` (the count of existing requests is taken from the audit log) and `V3__add_first_response.sql`. Hibernate does not change the schema; it only validates that the entities match it
 (`ddl-auto=validate`). Demo users are loaded from a separate location, `db/seed/V1_1__seed_demo_users.sql`; in production this
 is turned off with `FLYWAY_LOCATIONS=classpath:db/migration`. The tests build the schema with the same migrations.
 
@@ -696,7 +698,7 @@ graph TB
             C1["AuthController<br/>ProfileController"]
             C2["DashboardController<br/>ServiceRequestController"]
             C3["NotificationController"]
-            C4["ReportController"]
+            C4["ReportController<br/>UserController"]
         end
         subgraph SVC["Business logic: Service"]
             S1["UserService"]
@@ -810,7 +812,7 @@ graph LR
 |---|---|---|---|---|
 | `0e5869a` (25 December) | 173 passed, 0 failed, 0 skipped | 93.7% (990 / 1,057) | 81.8% (239 / 292) | [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/51800433649); coverage from a separate run on 28 December |
 | `eba8bbb` (28 December) | 187 passed, 0 failed, 0 skipped | 93.44% (1,025 / 1,097) | 81.13% (245 / 302) | [Week 6 regression report](week6-regression-report.md); [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52299038844) |
-
+| `d64cc6c` (28 December, [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10)) | 225 passed, 0 failed | 95.6% (1,187 / 1,241) | 84.8% | Local run reported with the PR, not a CI run |
 
 | Criterion | Result | Target |
 |---|---|---|
@@ -891,10 +893,10 @@ on 28 December 2026 from that evidence, not at the time of each defect.
 | D-07 | Unknown addresses redirected to the dashboard (302) instead of 404; CI red | CI | FR-131 | Logic | Medium | `fd59d4b`, 28 December |
 | D-08 | A user could mark as read or delete another user's notification | SRS inspection | FR-94 | Authorization | Critical | `eba8bbb`, 28 December |
 | D-09 | A reopened request disappeared from both boards | SRS inspection | FR-60 | Requirement omission | High | `eba8bbb`, 28 December |
-| D-10 | Any technician could process any request; any employee could close or reopen another person's request | SRS inspection, audit trial | FR-25, FR-26 | Authorization | Critical | the workflow rules change (KAN-33 – KAN-38) |
-| D-11 | Anyone could register as MANAGER, even with a one-character password | SRS inspection, audit trial | FR-03 | Authorization | Critical | the workflow rules change (KAN-33 – KAN-38) |
-| D-12 | Any signed-in user could read another employee's request | SRS inspection, audit trial | FR-12 | Authorization | Critical | the workflow rules change (KAN-33 – KAN-38) |
-| D-13 | A request could be resolved without a note and reopened without limit | Audit against Topic 4 | FR-27, FR-28 | Requirement omission | High | the workflow rules change (KAN-33 – KAN-38) |
+| D-10 | Any technician could process any request; any employee could close or reopen another person's request | SRS inspection, audit trial | FR-25, FR-26 | Authorization | Critical | `a25fb45` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
+| D-11 | Anyone could register as MANAGER, even with a one-character password | SRS inspection, audit trial | FR-03 | Authorization | Critical | `5890bf7` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
+| D-12 | Any signed-in user could read another employee's request | SRS inspection, audit trial | FR-12 | Authorization | Critical | `6f49109` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
+| D-13 | A request could be resolved without a note and reopened without limit | Audit against Topic 4 | FR-27, FR-28 | Requirement omission | High | `bd0f43b`, `03d8f1f` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
 
 **Analysis**
 
@@ -909,16 +911,16 @@ on 28 December 2026 from that evidence, not at the time of each defect.
 | D-07 | The new handler for all exceptions (`e4c1fdf`) also caught "page not found". | A separate handler returns 404. OpenApiDisabledTest and `Week6RegressionTest.authenticatedUnknownRouteReturns404`. Failing run: [28 December](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52293518980). | Done: a regression test for unknown addresses. The change was pushed directly to `main`; see D-03. |
 | D-08 | The notification was looked up only by its ID, without the signed-in user. | The lookup uses ID and recipient. Two tests in Week6RegressionTest failed before the fix and pass after it. | Done: tests for a foreign user and a foreign manager. Rule: every operation on a personal record checks its owner. |
 | D-09 | REOPENED was added to the lifecycle, but the boards had columns for four statuses only, and no requirement named the fifth. | A fifth column in both boards. Week6RegressionTest failed before the fix and passes after it. | Done: FR-60 now requires a column for every status. |
-| D-10 | The rule checked only the role of the user, not their relation to the request. FR-23 described only what an employee may not do. | FR-25, FR-26 and DT-1; WorkflowRulesTest. | Done: a decision table covers role and relation, and tests follow its columns. |
-| D-11 | The form and the server accepted the role as an input. The password length was checked only in the browser. | FR-03, FR-08, FR-09; RegistrationRulesTest and AdminAccountTest. | Rule: permission and validation rules are checked on the server; the browser check is only a help for the user. |
-| D-12 | The detail page required only a signed-in user. | FR-12; WorkflowRulesTest. | Same rule as D-08. |
-| D-13 | The first SRS was extracted from the existing code, so rules missing in the code were also missing in the SRS. | FR-27, FR-28; WorkflowRulesTest. | Done: requirements now record their source, so they can be compared with the course topic (section 4.18). |
+| D-10 | The rule checked only the role of the user, not their relation to the request. FR-23 described only what an employee may not do. | FR-25, FR-26 and DT-1. In WorkflowRulesTest, 6 of 11 tests failed before the fix (`90859cd`) and all pass after it. | Done: a decision table covers role and relation, and tests follow its columns. |
+| D-11 | The form and the server accepted the role as an input. The password length was checked only in the browser. | FR-03, FR-08, FR-09. RegistrationRulesTest: 4 of 4 tests failed before the fix (`72b54b0`) and pass after it. AdminAccountTest covers FR-08 and FR-09. | Rule: permission and validation rules are checked on the server; the browser check is only a help for the user. |
+| D-12 | The detail page required only a signed-in user. | FR-12, FR-60, FR-100. In WorkflowRulesTest, 3 of 15 tests failed before the fix (`055fdb1`) and all pass after it. | Same rule as D-08. |
+| D-13 | The first SRS was extracted from the existing code, so rules missing in the code were also missing in the SRS. | FR-27, FR-28. In WorkflowRulesTest, 4 of 19 tests failed before the note rule (`095fabf`) and 2 of 21 before the limit (`2a7b8a6`); all pass after them. | Done: requirements now record their source, so they can be compared with the course topic (section 4.18). |
+
+The failure counts of D-10 – D-13 are taken from the TDD table in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10); these commits have no CI run of their own.
 
 **Patterns.** Four of the 13 defects (D-08, D-10, D-11, D-12) are authorization defects with the same cause: the code checked that a
 user was signed in, or their role, but not their relation to the record. Four defects (D-01, D-03, D-04, D-07) reached `main` and
 turned CI red because they were pushed before the full test suite had run successfully.
-
-
 
 ### 8.7 Not Covered
 
@@ -931,7 +933,7 @@ turned CI red because they were pushed before the full test suite had run succes
 
 | Requirements | Implemented in | Verified by |
 |---|---|---|
-| FR-01 – FR-09 | SecurityConfig, AuthController, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, RegistrationRulesTest, AdminAccountTest, Playwright (logout) |
+| FR-01 – FR-09 | SecurityConfig, AuthController, UserController, UserService, AdminAccountInitializer | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, RegistrationRulesTest, AdminAccountTest, Playwright (logout) |
 | FR-10 – FR-15 | ServiceRequestController, DashboardController, ServiceRequestService | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest, WorkflowRulesTest |
 | FR-20 – FR-28 | RequestStatus, StatusTransitionService, ServiceRequestService | RequestStatusTest, StatusTransitionServiceTest, WorkflowRulesTest |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
@@ -976,6 +978,7 @@ running application; items 11 – 14 are based on inspection of the code and sca
 | 15 | SLA after escalation | **Open** | When the priority rises, the SLA deadline does not change, but the SLA status is calculated with the shorter duration of the new priority. Example: a LOW request opened 55 hours ago becomes BREACHED after it is raised to MEDIUM, although its deadline has not passed. |
 | 16 | Client validation | **Open** | No client or role-player has reviewed the requirements. The reopening limit, the first response times and the priorities in section 4.18 need confirmation. |
 | 17 | Simultaneous changes | **Open** | Requests have no version check. If two users change the same request at the same moment, the last save wins. |
+| 18 | Audit of role changes | **Open** | A role change (FR-09) is written only to the application log, without the manager who made it. The audit log page does not show it. |
 
 ### 9.1 Risks
 
@@ -1005,4 +1008,4 @@ Requirement changes with requester, reason, impact and decision are recorded in 
 | 0.4 | 22 December 2026 | API documentation (FR-130, FR-131, KAN-27) added |
 | 1.0 | 28 December 2026 | Final version (KAN-32): use case model (section 3), architecture diagrams (section 7) and test report (section 8) added; Week 5 results included (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); requirements compared with the code and partly met ones marked **Partial**; old sections 3-8 renumbered as 4-10; open points updated (4 resolved, 9-15 new) |
 | 1.1 | 28 December 2026 | Week 6 regression update: resolved issues 8 and 9, updated requirement traceability and linked actual test evidence. |
-| 1.2 | 28 December 2026 | Translated into English (KAN-40). Client, stakeholders, scope limits and user requirements added (2.1, 2.4); rationale and attributes for every requirement (4.18); measures for every NFR; two form-based specifications (4.16) and three decision tables (4.17); architecture decisions (7.2); defect log with severity, class, root cause and prevention (8.6); risks (9.1). New rules FR-08, FR-09, FR-25 – FR-28, FR-44, FR-45; FR-03, FR-12, FR-14, FR-60 and FR-100 changed; items 1, 5 and 6 resolved, 12 partly, 16 and 17 new. |
+| 1.2 | 28 December 2026 | Translated into English (KAN-40). Client, stakeholders, scope limits and user requirements added (2.1, 2.4); rationale and attributes for every requirement (4.18); measures for every NFR; two form-based specifications (4.16) and three decision tables (4.17); architecture decisions (7.2); defect log with severity, class, root cause and prevention (8.6); risks (9.1). New rules FR-08, FR-09, FR-25 – FR-28, FR-44, FR-45; FR-03, FR-12, FR-14, FR-60 and FR-100 changed; items 1, 5 and 6 resolved, 12 partly, 16 – 18 new. |
