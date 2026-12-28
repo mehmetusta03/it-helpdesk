@@ -14,8 +14,9 @@ This log covers changes to requirements after the first version of a rule was in
 | CR-04 | Limit on reopening a request | FR-21 | 28 Dec 2026 | Yes | Proposed, KAN-33 |
 | CR-05 | Resolution note required before RESOLVED | FR-14, FR-21 | 28 Dec 2026 | Yes | Proposed, KAN-34 |
 | CR-06 | Status changes only by the people involved | FR-14, FR-23 | 28 Dec 2026 | Yes | Proposed, KAN-35 |
-| CR-07 | Request details only for the people involved | FR-12 | 28 Dec 2026 | Yes | Proposed, KAN-36 |
+| CR-07 | Request details only for the requester and staff | FR-12 | 28 Dec 2026 | Yes | Proposed, KAN-36 |
 | CR-08 | Registration always creates an EMPLOYEE | FR-03 | 28 Dec 2026 | Yes | Proposed, KAN-37 |
+| CR-09 | Deadline for the first response | new requirement | 28 Dec 2026 | No, it adds a rule | Proposed, KAN-38 |
 
 ## CR-01: Priority escalation
 
@@ -62,21 +63,24 @@ This log covers changes to requirements after the first version of a rule was in
 | Tests | `Week6RegressionTest`, `NotificationServiceTest`; see the [regression report](../week6-regression-report.md) |
 | Regression result | 187 tests passed. [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52299038844) green |
 
-## CR-04 to CR-08: proposed on 28 December 2026
+## CR-04 to CR-09: proposed on 28 December 2026
+
+The new behavior below is what the open code change on branch `claude/project-thread-ddw6oy` is meant to do. It is not on `main` and no team member has approved it yet.
 
 | Field | Record |
 |---|---|
 | Requester | Ensar, team member, asked on 28 December to close the gaps found in the audit. Client view: none yet, KAN-45 |
-| Source | Gap audit of 28 December, course guide topic 4 (transition permissions, resolution criteria, reopening limits), SRS section 9, issues 1, 5 and 6 |
-| Reason | The audit reopened one request 11 times, resolved a request without a note, let unrelated users change and read requests, and registered a MANAGER with a one-character password. |
+| Source | Gap audit of 28 December, course guide topic 4 (transition permissions, resolution criteria, reopening limits, response deadlines), SRS section 9, issues 1, 5 and 6 |
+| Reason | The audit reopened one request 11 times, resolved a request without a note, let unrelated users change and read requests, and registered a MANAGER with a one-character password. It also found that the SLA covers only the time to resolution. |
 
 | ID | Old behavior | New behavior | Pull request, Red and Green commits | Approver and date |
 |---|---|---|---|---|
-| CR-04 | Reopening is not limited | A limit applies. Value: ____ | ____ | ____ |
-| CR-05 | RESOLVED without a note is accepted | A non-blank note is required | ____ | ____ |
-| CR-06 | Any technician can process a request, and any employee can reopen or close one | Only the people involved can | ____ | ____ |
-| CR-07 | Any signed-in user can open a request | Only the people involved can | ____ | ____ |
-| CR-08 | The role is chosen on the registration page; password length is checked only in the browser | Role is always EMPLOYEE; the server requires 8 characters | ____ | ____ |
+| CR-04 | Reopening is not limited | At most 2 reopenings. The third is rejected for everyone, including a MANAGER, and the request stays RESOLVED. | ____ | ____ |
+| CR-05 | RESOLVED without a note is accepted | A non-blank note from the assigned technician or a MANAGER is required. Reopening clears the note, so the next resolution needs a new one. | ____ | ____ |
+| CR-06 | Any technician can process a request, and any employee can reopen or close one | The assigned technician or a MANAGER sets IN_PROGRESS and RESOLVED. The requester or a MANAGER sets CLOSED and REOPENED. | ____ | ____ |
+| CR-07 | Any signed-in user can open a request | An EMPLOYEE sees only their own requests. A TECHNICIAN or a MANAGER sees all. | ____ | ____ |
+| CR-08 | The role is chosen on the registration page; password length is checked only in the browser | Role is always EMPLOYEE; the server requires 8 characters. A MANAGER gives other roles later. | ____ | ____ |
+| CR-09 | Only the time to resolution has a deadline | First response within 30 minutes (CRITICAL), 1 hour (HIGH), 4 hours (MEDIUM) or 8 hours (LOW) | ____ | ____ |
 
 Fill in the last two columns from the pull request and its review. If the client role-player disagrees with a rule, add a new row instead of editing the old one.
 
