@@ -112,7 +112,7 @@ class ServiceRequestServiceTest {
         when(slaService.evaluateSlaStatus(any(), any())).thenReturn(SlaStatus.MET);
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, technician);
 
         assertEquals(RequestStatus.RESOLVED, result.getStatus());
         assertNotNull(result.getResolvedAt());
@@ -129,7 +129,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(request));
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.CLOSED, Role.EMPLOYEE);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.CLOSED, Role.EMPLOYEE, employee);
 
         assertEquals(RequestStatus.CLOSED, result.getStatus());
         assertNotNull(result.getClosedAt());
@@ -146,7 +146,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(request));
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.REOPENED, Role.MANAGER);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.REOPENED, Role.MANAGER, manager);
 
         assertNull(result.getResolvedAt());
         assertNull(result.getClosedAt());

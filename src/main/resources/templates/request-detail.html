@@ -77,7 +77,7 @@
         <div>
             <!-- Status Change -->
             <section class="card" aria-labelledby="status-title"
-                     th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
+                     th:if="${!statuses.isEmpty()}">
                 <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
                     <div class="form-group">
@@ -85,7 +85,6 @@
                         <select id="status" name="status" required>
                             <option value="">Seçiniz...</option>
                             <option th:each="s : ${statuses}"
-                                    th:if="${request.status.canTransitionTo(s)}"
                                     th:value="${s}" th:text="${s}"></option>
                         </select>
                     </div>
@@ -110,7 +109,7 @@
             </section>
 
             <!-- Resolution Notes (Technician / Manager) -->
-            <section class="card" aria-labelledby="resolution-title" th:if="${user.role.name() != 'EMPLOYEE'}">
+            <section class="card" aria-labelledby="resolution-title" th:if="${canWork}">
                 <h2 id="resolution-title" class="section-heading">Çözüm Notu Ekle</h2>
                 <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
                     <div class="form-group">

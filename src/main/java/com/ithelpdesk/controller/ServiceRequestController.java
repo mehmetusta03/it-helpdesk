@@ -4,6 +4,7 @@ import com.ithelpdesk.model.*;
 import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.ServiceRequestService;
+import com.ithelpdesk.service.StatusTransitionService;
 import com.ithelpdesk.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,15 +25,18 @@ public class ServiceRequestController {
     private final UserService userService;
     private final AuditLogService auditLogService;
     private final CommentService commentService;
+    private final StatusTransitionService transitionService;
 
     public ServiceRequestController(ServiceRequestService requestService,
                                      UserService userService,
                                      AuditLogService auditLogService,
-                                     CommentService commentService) {
+                                     CommentService commentService,
+                                     StatusTransitionService transitionService) {
         this.requestService = requestService;
         this.userService = userService;
         this.auditLogService = auditLogService;
         this.commentService = commentService;
+        this.transitionService = transitionService;
     }
 
     // --- Create ---
@@ -76,7 +80,8 @@ public class ServiceRequestController {
 
         model.addAttribute("request", request);
         model.addAttribute("user", user);
-        model.addAttribute("statuses", RequestStatus.values());
+        model.addAttribute("statuses", transitionService.allowedTargets(request, user));
+        model.addAttribute("canWork", transitionService.canWorkOn(request, user));
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
 
@@ -92,7 +97,8 @@ public class ServiceRequestController {
     @PostMapping("/{id}/status")
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
-                    + "EMPLOYEE, talebi IN_PROGRESS veya RESOLVED yapamaz.")
+                    + "IN_PROGRESS ve RESOLVED için atanmış teknisyen, CLOSED ve REOPENED için talep sahibi olmak gerekir; "
+                    + "MANAGER hepsini yapabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -169,7 +175,7 @@ public class ServiceRequestController {
 
     @PostMapping("/{id}/resolve")
     @Operation(summary = "Çözüm notu ekle",
-            description = "Yalnızca TECHNICIAN ve MANAGER çözüm notu ekleyebilir.")
+            description = "Yalnızca talebe atanmış TECHNICIAN veya MANAGER çözüm notu ekleyebilir.")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
                                       @AuthenticationPrincipal UserDetails userDetails,
@@ -179,8 +185,12 @@ public class ServiceRequestController {
             redirectAttributes.addFlashAttribute("error", "Çözüm notu ekleme yetkiniz yok.");
             return "redirect:/requests/" + id;
         }
-        requestService.addResolutionNotes(id, resolutionNotes);
-        redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
+        try {
+            requestService.addResolutionNotes(id, resolutionNotes, user);
+            redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/requests/" + id;
     }
 }

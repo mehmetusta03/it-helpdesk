@@ -120,6 +120,7 @@ public class ServiceRequestService {
         ServiceRequest request = getById(requestId);
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
+        transitionService.validateActor(request, newStatus, performedBy);
 
         LocalDateTime now = LocalDateTime.now(clock);
         request.setStatus(newStatus);
@@ -151,12 +152,6 @@ public class ServiceRequestService {
         notificationService.notifyStatusChange(saved, oldStatus, newStatus);
 
         return saved;
-    }
-
-    /** @deprecated Use changeStatus(Long, RequestStatus, Role, User) instead */
-    @Deprecated
-    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole) {
-        return changeStatus(requestId, newStatus, userRole, null);
     }
 
     // --- Assignment ---
@@ -195,8 +190,9 @@ public class ServiceRequestService {
 
     // --- Update Resolution Notes ---
 
-    public ServiceRequest addResolutionNotes(Long requestId, String notes) {
+    public ServiceRequest addResolutionNotes(Long requestId, String notes, User author) {
         ServiceRequest request = getById(requestId);
+        transitionService.validateWorker(request, author);
         request.setResolutionNotes(notes);
         return requestRepository.save(request);
     }
