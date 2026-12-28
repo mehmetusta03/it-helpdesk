@@ -1,93 +1,93 @@
 # Contributor: Mehmet Usta
 
-| Alan | Bilgi |
+| Field | Details |
 |------|-------|
-| **Ad Soyad** | Mehmet Usta |
-| **Öğrenci No** | 220315026 |
+| **Full name** | Mehmet Usta |
+| **Student ID** | 220315026 |
 | **GitHub** | @mehmetusta03 |
 | **Jira** | mehmetustasb (mehmetustasb.atlassian.net) |
-| **Rol** | Proje Lideri / Full-Stack Developer |
+| **Role** | Project Lead / Full-Stack Developer |
 
-## Sorumluluk Alanları
+## Areas of Responsibility
 
-- Proje mimarisi ve Spring Boot yapılandırması
-- Backend geliştirme (Service layer, Repository, Security)
+- Project architecture and Spring Boot configuration
+- Backend development (Service layer, Repository, Security)
 - CI/CD pipeline (GitHub Actions, Docker)
-- Jira board yönetimi ve sprint takibi
-- Kod review ve merge işlemleri
+- Jira board management and sprint tracking
+- Code review and merging
 
-## Haftalık Katkılar
+## Weekly Contributions
 
-### Hafta 1 (25 Nov - 1 Aralık)
-- [x] Proje scaffold oluşturma (Spring Boot 3.2.1, Java 17)
-- [x] Domain modelleri: ServiceRequest, User, enums
-- [x] State machine pattern implementasyonu
-- [x] SLA servisi ve deadline hesaplama
-- [x] Repository katmanı ve TDD testleri
-- [x] CI pipeline (GitHub Actions) + Docker yapılandırması
+### Week 1 (25 Nov - 1 December)
+- [x] Creating the project scaffold (Spring Boot 3.2.1, Java 17)
+- [x] Domain models: ServiceRequest, User, enums
+- [x] State machine pattern implementation
+- [x] SLA service and deadline calculation
+- [x] Repository layer and TDD tests
+- [x] CI pipeline (GitHub Actions) + Docker configuration
 - **Commit:** e96ec2b - Initial project scaffold
 
-### Hafta 2 (2 - 8 Aralık)
-- [x] ServiceRequestService (iş mantığı katmanı)
-- [x] Controller katmanı (CRUD operasyonları)
-- [x] Thymeleaf UI - Kanban board görünümü
+### Week 2 (2 - 8 December)
+- [x] ServiceRequestService (business logic layer)
+- [x] Controller layer (CRUD operations)
+- [x] Thymeleaf UI - Kanban board view
 - [x] Spring Security (BCrypt, role-based auth)
-- [x] 43 birim testi (TDD yaklaşımı)
+- [x] 43 unit tests (TDD approach)
 - **Commit:** dec1d57 - Week 2: Service layer, controllers, Kanban UI and tests
 
-### Hafta 3 (9 - 15 Aralık)
-- [x] AuditLog modeli ve servisi
-- [x] ReportingService (Kanban flow metrikleri)
-- [x] EscalationService (öncelik yükseltme - Change Challenge)
-- [x] Manager raporlama dashboard'u
-- [x] Audit log görüntüleme sayfası
-- [x] 25 yeni test (toplam 68)
-- **Commit:** (bugün)
+### Week 3 (9 - 15 December)
+- [x] AuditLog model and service
+- [x] ReportingService (Kanban flow metrics)
+- [x] EscalationService (priority escalation - Change Challenge)
+- [x] Manager reporting dashboard
+- [x] Audit log viewing page
+- [x] 25 new tests (68 in total)
+- **Commit:** (today)
 
-### Hafta 4 (16 - 22 Aralık)
-- [x] **KAN-20** — In-app bildirim sistemi (NotificationType, Notification entity, NotificationService, NotificationController, notifications.html)
-- [x] **KAN-22** — Yorum/not sistemi (Comment entity, CommentService, dahili not desteği, rol tabanlı görünürlük)
-- [x] Bildirim entegrasyonu: ServiceRequestService'e durum değişikliği ve atama bildirimleri eklendi
-- [x] Dashboard'a bildirim badge'i eklendi
-- [x] 25 yeni test (12 bildirim + 13 yorum) — toplam 95
-- [x] Kapsamlı UML diyagramları: Use Case, Class, ER, Sequence, State Machine, Architecture, Deployment
-- [x] SRS v0.2 güncellemesi (bildirim FR-90–96, yorum FR-100–105)
+### Week 4 (16 - 22 December)
+- [x] **KAN-20** — In-app notification system (NotificationType, Notification entity, NotificationService, NotificationController, notifications.html)
+- [x] **KAN-22** — Comment/note system (Comment entity, CommentService, internal note support, role-based visibility)
+- [x] Notification integration: status change and assignment notifications added to ServiceRequestService
+- [x] Notification badge added to the dashboard
+- [x] 25 new tests (12 notification + 13 comment) — 95 in total
+- [x] Comprehensive UML diagrams: Use Case, Class, ER, Sequence, State Machine, Architecture, Deployment
+- [x] SRS v0.2 update (notifications FR-90–96, comments FR-100–105)
 - **Commit:** 0138bf8, bb1f07c
 
-### Hafta 5 (23 - 29 Aralık)
-- [x] **Pagination implementasyonu** — Repository, Service ve Controller katmanlarına Spring Data `Pageable` desteği eklendi
+### Week 5 (23 - 29 December)
+- [x] **Pagination implementation** — Spring Data `Pageable` support added to the Repository, Service and Controller layers
   - ServiceRequestRepository: `findAllByOrderByCreatedAtDesc`, `findByRequesterOrderByCreatedAtDesc`, `findByAssignedTechnicianOrderByCreatedAtDesc`, `findByFilters` (paginated)
   - NotificationRepository: `findByRecipientOrderByCreatedAtDesc` (paginated)
   - AuditLogRepository: `findAllByOrderByPerformedAtDesc`, `findByEntityTypeAndEntityIdOrderByPerformedAtDesc` (paginated)
-  - Service katmanında paginated metotlar eklendi
-  - DashboardController ve NotificationController'a `page`/`size` parametreleri eklendi
-- [x] **Güvenlik sıkılaştırma**
-  - `RateLimitFilter` — IP başına dakikada 100 istek sınırı (ConcurrentHashMap tabanlı)
-  - `XssFilter` — Request parametrelerinden `<script>` tagları, event handler'lar ve `javascript:` protokolü temizleniyor
-  - `SecurityConfig` güncellendi: X-XSS-Protection, X-Content-Type-Options, X-Frame-Options (SAMEORIGIN), HSTS, oturum yönetimi (max 3 session), CSRF koruması aktif
-- [x] **Entegrasyon testleri** — 4 yeni test sınıfı
-  - `SecurityIntegrationTest` — Auth, CSRF, güvenlik header'ları, rol tabanlı erişim (7 test)
-  - `DashboardPaginationTest` — Sayfalama testleri (5 test)
-  - `XssFilterTest` — XSS koruma testleri (3 test)
-  - `RateLimitFilterTest` — Rate limit testleri (2 test)
-- **Commit:** (Hafta 5)
+  - Paginated methods added to the Service layer
+  - `page`/`size` parameters added to DashboardController and NotificationController
+- [x] **Security hardening**
+  - `RateLimitFilter` — limit of 100 requests per minute per IP (based on ConcurrentHashMap)
+  - `XssFilter` — removes `<script>` tags, event handlers and the `javascript:` protocol from request parameters
+  - `SecurityConfig` updated: X-XSS-Protection, X-Content-Type-Options, X-Frame-Options (SAMEORIGIN), HSTS, session management (max 3 sessions), CSRF protection active
+- [x] **Integration tests** — 4 new test classes
+  - `SecurityIntegrationTest` — Auth, CSRF, security headers, role-based access (7 tests)
+  - `DashboardPaginationTest` — Pagination tests (5 tests)
+  - `XssFilterTest` — XSS protection tests (3 tests)
+  - `RateLimitFilterTest` — Rate limit tests (2 tests)
+- **Commit:** (Week 5)
 
-### Hafta 6 (30 Aralık - 5 Ocak)
-- [x] **Final hata düzeltmeleri**
-  - `GlobalExceptionHandler` — `@ControllerAdvice` ile tüm hataları yakalar; kullanıcıya Türkçe hata mesajları, stack trace sızıntısı engellendi
-  - `RateLimitFilter` bellek sızıntısı giderildi — eski IP bucket'ları periyodik olarak temizleniyor (`evictStaleBuckets`)
-  - `ServiceRequestController.createRequest` — boş açıklama doğrulaması eklendi
-  - `ServiceRequestController.addResolutionNotes` — EMPLOYEE rolü engellendi (yetki kontrolü)
-  - `DashboardController` — sayfa boyutu sınırı (max 50), negatif sayfa numarası koruması
-- [x] **Sunum hazırlığı** — Sunum taslağı ve zaman planı (docs/presentation-outline.md)
-- [x] **Hata düzeltme testleri** — `BugFixIntegrationTest` (6 test): boş açıklama, yetki kontrolü, sayfalama sınırları
-- **Commit:** (bugün)
+### Week 6 (30 December - 5 January)
+- [x] **Final bug fixes**
+  - `GlobalExceptionHandler` — catches all errors with `@ControllerAdvice`; Turkish error messages for the user, stack trace leakage prevented
+  - `RateLimitFilter` memory leak fixed — old IP buckets are cleaned up periodically (`evictStaleBuckets`)
+  - `ServiceRequestController.createRequest` — empty description validation added
+  - `ServiceRequestController.addResolutionNotes` — EMPLOYEE role blocked (authorization check)
+  - `DashboardController` — page size limit (max 50), protection against negative page numbers
+- [x] **Presentation preparation** — Presentation outline and time plan (docs/presentation-outline.md)
+- [x] **Bug fix tests** — `BugFixIntegrationTest` (6 tests): empty description, authorization check, pagination limits
+- **Commit:** (today)
 
-## Commit Takvimi
+## Commit Schedule
 
-| Gün | Planlanan İş |
+| Day | Planned work |
 |-----|-------------|
-| Pazartesi | Yeni özellik geliştirme + testler |
-| Çarşamba | Bug fix, refactoring, code review |
-| Cuma | Entegrasyon, dokümantasyon, sprint review |
-| Pazar (opsiyonel) | Haftalık özet, Jira board güncelleme |
+| Monday | New feature development + tests |
+| Wednesday | Bug fix, refactoring, code review |
+| Friday | Integration, documentation, sprint review |
+| Sunday (optional) | Weekly summary, Jira board update |

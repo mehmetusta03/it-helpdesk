@@ -1,57 +1,57 @@
 # Contributor: Ruhi Ensar Baştopçu
 
-| Alan | Bilgi |
+| Field | Details |
 |------|-------|
-| **Ad Soyad** | Ruhi Ensar Baştopçu |
-| **Öğrenci No** | 220315055 |
+| **Full name** | Ruhi Ensar Baştopçu |
+| **Student ID** | 220315055 |
 | **GitHub** | @Ensar514 |
-| **Jira** | (Jira hesabı eklenecek) |
-| **Rol** | DevOps / Documentation Engineer |
+| **Jira** | (Jira account to be added) |
+| **Role** | DevOps / Documentation Engineer |
 
-## Sorumluluk Alanları
+## Areas of Responsibility
 
-- Docker ve deployment yapılandırması
-- CI/CD pipeline bakımı
-- Proje dokümantasyonu (SRS, kullanıcı rehberi)
-- Jira board takibi ve raporlama
-- Veritabanı yönetimi ve migration
+- Docker and deployment configuration
+- CI/CD pipeline maintenance
+- Project documentation (SRS, user guide)
+- Jira board tracking and reporting
+- Database management and migration
 
-## Haftalık Katkılar
+## Weekly Contributions
 
-### Hafta 1 (25 Nov - 1 Aralık)
-- [x] Projeyi clone etme ve geliştirme ortamı kurulumu
-- [x] Docker Compose yapısını inceleme
-- [x] CI pipeline yapısını kavrama
+### Week 1 (25 Nov - 1 December)
+- [x] Cloning the project and setting up the development environment
+- [x] Studying the Docker Compose structure
+- [x] Understanding the CI pipeline structure
 
-### Hafta 2 (2 - 8 Aralık)
-- [x] Docker ortamında test çalıştırma
-- [x] PostgreSQL veritabanı yapılandırması
-- [x] Deployment dokümantasyonu başlangıcı
+### Week 2 (2 - 8 December)
+- [x] Running tests in the Docker environment
+- [x] PostgreSQL database configuration
+- [x] Start of the deployment documentation
 
-### Hafta 3 (9 - 15 Aralık)
-- [x] SRS dokümantasyonu (ilk taslak)
-- [x] Docker multi-stage build optimizasyonu
-- [x] Jira sprint raporlaması
+### Week 3 (9 - 15 December)
+- [x] SRS documentation (first draft)
+- [x] Docker multi-stage build optimization
+- [x] Jira sprint reporting
 
-### Hafta 4 (16 - 22 Aralık)
-- [x] CI pipeline iyileştirmeleri
-- [x] Otomatik deployment script
-- [x] Veritabanı migration yönetimi
+### Week 4 (16 - 22 December)
+- [x] CI pipeline improvements
+- [x] Automated deployment script
+- [x] Database migration management
 
-### Hafta 5 (23 - 29 Aralık)
-- [x] Güvenlik tarama entegrasyonu
-- [x] API dokümantasyonu (Swagger/OpenAPI)
-- [x] Monitoring ve logging yapılandırması
+### Week 5 (23 - 29 December)
+- [x] Security scanning integration
+- [x] API documentation (Swagger/OpenAPI)
+- [x] Monitoring and logging configuration
 
-### Hafta 6 (30 Aralık - 5 Ocak)
-- [x] Final deployment rehberi
-- [x] SRS dokümantasyonu (final)
-- [x] Proje sunumu hazırlığı
+### Week 6 (30 December - 5 January)
+- [x] Final deployment guide
+- [x] SRS documentation (final)
+- [x] Project presentation preparation
 
-## Commit Takvimi
+## Commit Schedule
 
-| Gün | Planlanan İş |
+| Day | Planned work |
 |-----|-------------|
-| Salı | DevOps, CI/CD düzenlemeleri |
-| Perşembe | Dokümantasyon, SRS yazımı |
-| Cumartesi | Deployment test, Jira güncelleme |
+| Tuesday | DevOps, CI/CD work |
+| Thursday | Documentation, writing the SRS |
+| Saturday | Deployment testing, Jira update |

@@ -1,73 +1,75 @@
-# Jira Sprint Raporu — Hafta 3 (9 - 15 Aralık 2026)
+# Jira Sprint Report — Week 3 (9–15 December 2026)
 
-**Proje:** IT Help Desk (Jira anahtarı: KAN)
+**Project:** IT Help Desk (Jira key: KAN)
 **Board:** https://mehmetustasb.atlassian.net
-**Rapor tarihi:** 11 Aralık 2026 (board durumu 22:56'daki görüntüye göre)
-**Hazırlayan:** Ruhi Ensar Baştopçu (Jira takibi ve raporlama)
+**Report date:** 11 December 2026 (board state as captured at 22:56)
+**Prepared by:** Ruhi Ensar Baştopçu (Jira tracking and reporting)
 
-> Bu rapor Jira board'ının ekran görüntüsünden ve `docs/jira-import.csv` dosyasından hazırlanmıştır.
-> Jira'dan alınmayan veriler (kart başına süre, hız, burndown) bu raporda yer almaz.
+> This report was prepared from a screenshot of the Jira board and from `docs/jira-import.csv`.
+> Data that was not taken from Jira (time per card, velocity, burndown) is not included.
 
 ---
 
-## 1. Board Özeti
+## 1. Board Summary
 
-| Sütun | Kart sayısı |
+| Column | Cards |
 |---|---|
 | To Do | 13 |
 | In Progress | 0 |
 | In Review | 0 |
 | Done | 16 |
-| **Toplam** | **29** |
+| **Total** | **29** |
 
-- **Tamamlanma oranı:** 16 / 29 kart, yaklaşık **%55** (Hafta 1-3'ün kartlarının tamamı Done).
-- **WIP:** Rapor anında In Progress ve In Review sütunları boş (0 kart).
-- Kalan 13 kart Hafta 4, 5 ve 6'ya aittir ve henüz başlanmamıştır.
+- **Completion rate:** 16 / 29 cards, about **55%** (all Week 1–3 cards are Done).
+- **WIP:** The In Progress and In Review columns were empty at the time of the report (0 cards).
+- The remaining 13 cards belong to Weeks 4, 5 and 6 and have not been started.
 
-## 2. Hafta 3 Kartları
+## 2. Week 3 Cards
 
-| Kart | Başlık | Tür | Durum |
+Card titles are translated; the cards on the board were in Turkish on the report date.
+
+| Card | Title | Type | Status |
 |---|---|---|---|
-| KAN-15 | AuditLog modeli ve servisi | Task | Done |
-| KAN-16 | ReportingService (Kanban flow metrikleri) | Story | Done |
+| KAN-15 | AuditLog model and service | Task | Done |
+| KAN-16 | ReportingService (Kanban flow metrics) | Story | Done |
 | KAN-17 | EscalationService (Change Challenge) | Story | Done |
-| KAN-18 | Manager raporlama dashboard'u | Story | Done |
-| KAN-19 | Hafta 3 testleri (25 yeni test) | Task | Done |
+| KAN-18 | Manager reporting dashboard | Story | Done |
+| KAN-19 | Week 3 tests (25 new tests) | Task | Done |
 
-**Hafta 3 sonucu:** 5 karttan 5'i tamamlandı (%100).
+**Week 3 result:** 5 of 5 cards completed (100%).
 
-## 3. Haftalara Göre İlerleme
+## 3. Progress by Week
 
-| Hafta | Kart sayısı | Done | To Do |
+| Week | Cards | Done | To Do |
 |---|---|---|---|
-| Hafta 1 | 6 | 6 | 0 |
-| Hafta 2 | 5 | 5 | 0 |
-| Hafta 3 | 5 | 5 | 0 |
-| Hafta 4 | 4 | 0 | 4 |
-| Hafta 5 | 5 | 0 | 5 |
-| Hafta 6 | 4 | 0 | 4 |
-| **Toplam** | **29** | **16** | **13** |
+| Week 1 | 6 | 6 | 0 |
+| Week 2 | 5 | 5 | 0 |
+| Week 3 | 5 | 5 | 0 |
+| Week 4 | 4 | 0 | 4 |
+| Week 5 | 5 | 0 | 5 |
+| Week 6 | 4 | 0 | 4 |
+| **Total** | **29** | **16** | **13** |
 
-## 4. Test Durumu
-- Jira kartı KAN-19, Hafta 3 sonunda toplam 68 test bildiriyor.
-- 10 Aralık tarihli commit'ler (`mvn -B clean verify`) 70 testin geçtiğini bildiriyor.
-- Kod kapsama hedefi %80+ (KAN-28, Hafta 5), mevcut kapsama bu raporda ölçülmemiştir.
+## 4. Test Status
+- Jira card KAN-19 reports 68 tests in total at the end of Week 3.
+- The commits dated 10 December (`mvn -B clean verify`) report 70 passing tests.
+- The code coverage target is 80%+ (KAN-28, Week 5); current coverage was not measured for this report.
 
-## 5. Gözlemler ve Riskler
-1. **Jira anahtarı:** Board anahtarı `KAN`, ancak `docs/commit-schedule.md` dosyası `ITHD-` kullanmayı
-   söylüyor. Commit mesajlarında hangisinin kullanılacağı netleştirilmeli.
-2. **Kart atamaları:** Board görüntüsünde atanan kişi bilgisi okunamıyor. Sorumluluk dağılımının
-   Jira'da güncel olduğu kontrol edilmeli (contributor dosyalarında Jira alanları hâlâ boş).
-3. **Kod incelemesinde bulunan güvenlik ve kalite konuları** SRS taslağı (`docs/SRS.md`, bölüm 7)
-   içinde listelenmiştir: kayıtta rol seçimi, talep detayı erişim kontrolü, `data.sql` yüklenmesi.
-4. **Son haftaların yoğunluğu:** Hafta 6'da 4 kart (final bug fix, deployment rehberi, sunum, final SRS)
-   birikmiştir. Deployment rehberi ve SRS için bu hafta başlanan taslaklar yükü azaltmaktadır.
+## 5. Observations and Risks
+1. **Jira key:** The board key is `KAN`, but `docs/commit-schedule.md` says to use `ITHD-`.
+   The team should settle which one is used in commit messages.
+2. **Card assignments:** The assignee is not readable in the board screenshot. The team should check that
+   responsibilities are up to date in Jira (the Jira fields in the contributor files are still empty).
+3. **Security and quality findings from the code inspection** are listed in the SRS draft (`docs/SRS.md`, section 7):
+   role selection at registration, access control on the request detail page, loading of `data.sql`.
+4. **Load in the final weeks:** Four cards (final bug fix, deployment guide, presentation, final SRS) are
+   concentrated in Week 6. The deployment guide and SRS drafts started this week reduce that load.
 
-## 6. Hafta 4 Planı (16 - 22 Aralık)
-Planlanan kartlar:
-- In-app bildirim sistemi
-- E-posta bildirim entegrasyonu
-- Yorum/not sistemi
-- Kullanıcı profil yönetimi
+## 6. Week 4 Plan (16–22 December)
+Planned cards:
+- In-app notification system
+- Email notification integration
+- Comment/note system
+- User profile management
 
-DevOps tarafında: CI pipeline iyileştirmeleri, otomatik deployment script'i, veritabanı migration yönetimi.
+On the DevOps side: CI pipeline improvements, automated deployment script, database migration management.

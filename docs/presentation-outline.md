@@ -1,74 +1,74 @@
-# IT Help Desk — Proje Sunumu Taslağı
+# IT Help Desk — Project Presentation Outline
 
-## 1. Proje Tanıtımı (2 dk)
-- **Proje Adı:** IT Help Desk and Service Request Workflow
-- **Metodoloji:** Kanban (WIP limitleri, akış metrikleri, sürekli teslimat)
-- **Teknoloji Yığını:** Java 17, Spring Boot 3.2.1, PostgreSQL 16, Thymeleaf, Docker
-- **Ekip:** Mehmet Usta (Proje Lideri), Burakhan Gültoplar (Frontend), Utku Yüksel (Test), Ruhi Ensar Baştopçu (DevOps)
+## 1. Project Introduction (2 min)
+- **Project name:** IT Help Desk and Service Request Workflow
+- **Methodology:** Kanban (WIP limits, flow metrics, continuous delivery)
+- **Technology stack:** Java 17, Spring Boot 3.2.1, PostgreSQL 16, Thymeleaf, Docker
+- **Team:** Mehmet Usta (Project Lead), Burakhan Gültoplar (Frontend), Utku Yüksel (Test), Ruhi Ensar Baştopçu (DevOps)
 
-## 2. Mimari Genel Bakış (3 dk)
-- Katmanlı mimari: Controller → Service → Repository → PostgreSQL
-- Spring Security ile rol tabanlı yetkilendirme (EMPLOYEE, TECHNICIAN, MANAGER)
-- State machine pattern ile talep yaşam döngüsü (OPEN → IN_PROGRESS → RESOLVED → CLOSED/REOPENED)
-- SLA servisi: Önceliğe göre otomatik deadline hesaplama (CRITICAL: 4s, HIGH: 8s, MEDIUM: 24s, LOW: 72s)
-- Diyagramlar: Use Case, Class, ER, Sequence, State Machine, Architecture, Deployment
+## 2. Architecture Overview (3 min)
+- Layered architecture: Controller → Service → Repository → PostgreSQL
+- Role-based authorization with Spring Security (EMPLOYEE, TECHNICIAN, MANAGER)
+- Request lifecycle with the state machine pattern (OPEN → IN_PROGRESS → RESOLVED → CLOSED/REOPENED)
+- SLA service: automatic deadline calculation by priority (CRITICAL: 4h, HIGH: 8h, MEDIUM: 24h, LOW: 72h)
+- Diagrams: Use Case, Class, ER, Sequence, State Machine, Architecture, Deployment
 
-## 3. Özellikler ve Demo (5 dk)
-### Temel Özellikler
-- Talep oluşturma, durum değiştirme, teknisyen atama
-- Kanban board görünümü (sütunlara göre talep dağılımı)
-- Bildirim sistemi (in-app + opsiyonel e-posta)
-- Yorum ve dahili not sistemi (rol tabanlı görünürlük)
-- Kullanıcı profili ve şifre değiştirme
+## 3. Features and Demo (5 min)
+### Core Features
+- Creating requests, changing status, assigning technicians
+- Kanban board view (requests distributed by column)
+- Notification system (in-app + optional email)
+- Comment and internal note system (role-based visibility)
+- User profile and password change
 
-### Gelişmiş Özellikler
-- SLA takibi ve otomatik eskalasyon (Change Challenge)
-- Yönetici raporlama dashboard'u (KPI kartları, akış metrikleri)
-- Audit log — tüm işlemlerin izlenebilirliği
-- Sayfalama (pagination) tüm listelerde
-- Güvenlik: XSS filtresi, rate limiter, CSRF, güvenlik header'ları
-- API dokümantasyonu (Swagger/OpenAPI)
+### Advanced Features
+- SLA tracking and automatic escalation (Change Challenge)
+- Manager reporting dashboard (KPI cards, flow metrics)
+- Audit log — traceability of all operations
+- Pagination in all lists
+- Security: XSS filter, rate limiter, CSRF, security headers
+- API documentation (Swagger/OpenAPI)
 - Monitoring (Prometheus + Grafana)
 
-## 4. Kalite Güvence (2 dk)
-- **TDD yaklaşımı:** Red-Green-Refactor döngüsü
-- **Test sayısı:** 170+ birim ve entegrasyon testi
-- **Kod kapsamı:** JaCoCo — satır %93, dal %81
-- **CI/CD:** GitHub Actions — her push'ta otomatik build + test
-- **Güvenlik tarama:** Otomatik dependency ve kod güvenlik analizi
-- **Performans testi:** 1.000 kayıt ile sayfalama doğrulaması (<500ms p95)
+## 4. Quality Assurance (2 min)
+- **TDD approach:** Red-Green-Refactor cycle
+- **Number of tests:** 170+ unit and integration tests
+- **Code coverage:** JaCoCo — 93% line, 81% branch
+- **CI/CD:** GitHub Actions — automatic build + test on every push
+- **Security scanning:** Automatic dependency and code security analysis
+- **Performance test:** Pagination verified with 1,000 records (<500 ms p95)
 
-## 5. Kanban Metrikleri (2 dk)
-- Jira board: 6 haftalık sprint takibi
-- Haftalık commit dağılımı (ekip üyesi başına 2-3 gün)
-- WIP limitleri ve akış verimliliği
-- Sprint report sonuçları
+## 5. Kanban Metrics (2 min)
+- Jira board: 6-week sprint tracking
+- Weekly commit distribution (2-3 days per team member)
+- WIP limits and flow efficiency
+- Sprint report results
 
-## 6. Deployment (1 dk)
-- Docker Compose ile tek komutla kurulum
+## 6. Deployment (1 min)
+- One-command setup with Docker Compose
 - Production overlay (docker-compose.prod.yml)
-- Flyway ile veritabanı migration
-- Çevre değişkenleri ile yapılandırma
+- Database migration with Flyway
+- Configuration through environment variables
 
-## 7. Öğrenilen Dersler ve Sonuç (1 dk)
-- Kanban ile sürekli teslimat avantajları
-- State machine pattern'in karmaşık iş akışlarını yönetimdeki faydası
-- TDD'nin kaliteli kod üretmedeki etkisi
-- Ekip çalışması ve görev dağılımı deneyimi
+## 7. Lessons Learned and Conclusion (1 min)
+- Advantages of continuous delivery with Kanban
+- Benefit of the state machine pattern in managing complex workflows
+- Effect of TDD on producing quality code
+- Experience of teamwork and task distribution
 
 ---
 
-## Sunum Notları
+## Presentation Notes
 
-| Slayt | İçerik | Süre |
+| Slide | Content | Duration |
 |-------|--------|------|
-| 1 | Kapak: Proje adı, ekip, tarih | — |
-| 2-3 | Proje tanıtımı ve teknoloji yığını | 2 dk |
-| 4-5 | Mimari diyagramlar (Architecture + Deployment) | 3 dk |
-| 6-9 | Canlı demo / ekran görüntüleri | 5 dk |
-| 10-11 | Test ve CI/CD sonuçları | 2 dk |
-| 12 | Jira Kanban metrikleri | 2 dk |
-| 13 | Deployment | 1 dk |
-| 14 | Sonuç ve sorular | 1 dk |
+| 1 | Cover: project name, team, date | — |
+| 2-3 | Project introduction and technology stack | 2 min |
+| 4-5 | Architecture diagrams (Architecture + Deployment) | 3 min |
+| 6-9 | Live demo / screenshots | 5 min |
+| 10-11 | Test and CI/CD results | 2 min |
+| 12 | Jira Kanban metrics | 2 min |
+| 13 | Deployment | 1 min |
+| 14 | Conclusion and questions | 1 min |
 
-**Toplam:** ~16 dakika (soru-cevap hariç)
+**Total:** ~16 minutes (excluding Q&A)

@@ -1,128 +1,128 @@
-# Jira Kanban Board Kurulum Rehberi
+# Jira Kanban Board Setup Guide
 
-## 1. Proje Oluşturma
+## 1. Creating the Project
 
-1. [Jira](https://www.atlassian.com/software/jira/free) ücretsiz plan ile hesap aç
-2. **Create Project** → **Kanban** board seç
-3. Proje adı: `IT Help Desk` | Key: `ITHD`
-4. Hocaya davet: **Project Settings → People → Add people** ile hocanın mail adresini ekle (Viewer rolü)
+1. Open an account on the free [Jira](https://www.atlassian.com/software/jira/free) plan
+2. **Create Project** → select a **Kanban** board
+3. Project name: `IT Help Desk` | Key: `ITHD`
+4. Invite the instructor: add the instructor's email address under **Project Settings → People → Add people** (Viewer role)
 
-## 2. Workflow Tanımlama
+## 2. Defining the Workflow
 
 Board Settings → Columns:
 
-| Sütun | WIP Limit | Açıklama |
+| Column | WIP limit | Description |
 |-------|-----------|----------|
-| Backlog | - | Planlanmış ama başlanmamış işler |
-| Ready | 4 | Gereksinim ve kabul kriterleri tanımlanmış, geliştirmeye hazır |
-| In Progress | 3 | Aktif geliştirme + TDD (Red-Green-Refactor) |
-| Code Review | 2 | PR açılmış, review bekliyor |
-| Testing | 2 | CI geçmiş, test ediliyor |
-| Done | - | Tamamlanmış, merge edilmiş |
+| Backlog | - | Planned work that has not started |
+| Ready | 4 | Requirements and acceptance criteria defined, ready for development |
+| In Progress | 3 | Active development + TDD (Red-Green-Refactor) |
+| Code Review | 2 | PR opened, waiting for review |
+| Testing | 2 | CI passed, being tested |
+| Done | - | Completed and merged |
 
-### WIP Limit Politikası
-- **WIP = 3** (In Progress): Ekipte 4 kişi, aynı anda max 3 iş paralel
-- **WIP = 2** (Code Review): Review birikmesini önlemek için
-- **WIP = 2** (Testing): Test darboğazını engellemek için
-- WIP ihlali olduğunda: Yeni iş çekmeden önce mevcut işi bitir
-- Pull politikası: "Sağdan çek" — Done'a en yakın işi önce bitir
+### WIP Limit Policy
+- **WIP = 3** (In Progress): 4 people in the team, at most 3 items in parallel
+- **WIP = 2** (Code Review): To prevent reviews from piling up
+- **WIP = 2** (Testing): To prevent a testing bottleneck
+- When a WIP limit is breached: finish existing work before pulling new work
+- Pull policy: "Pull from the right" — finish the item closest to Done first
 
 ## 3. Issue Types
 
-| Tip | Açıklama | Örnek |
+| Type | Description | Example |
 |-----|----------|-------|
-| Story | Kullanıcı hikayesi | "Çalışan olarak yeni servis talebi oluşturabilmeliyim" |
-| Task | Teknik görev | "Docker Compose konfigürasyonu" |
-| Bug | Hata | "SLA hesaplaması hafta sonu saatleri sayıyor" |
-| Improvement | İyileştirme | "Dashboard yükleme süresi optimizasyonu" |
+| Story | User story | "As an employee, I want to create a new service request" |
+| Task | Technical task | "Docker Compose configuration" |
+| Bug | Defect | "SLA calculation counts weekend hours" |
+| Improvement | Improvement | "Dashboard load time optimization" |
 
-## 4. Eklenecek Kartlar (Hafta bazlı)
+## 4. Cards to Add (by week)
 
-### Hafta 1 (Tamamlandı ✅)
-- ITHD-1: Proje scaffold ve Maven konfigürasyonu [Task] ✅
-- ITHD-2: Domain modelleri (User, ServiceRequest, Enums) [Task] ✅
-- ITHD-3: Status geçiş makinesi (State Machine) [Story] ✅
-- ITHD-4: SLA hesaplama servisi [Story] ✅
-- ITHD-5: Repository katmanı [Task] ✅
-- ITHD-6: TDD — Transition ve SLA testleri [Task] ✅
+### Week 1 (Completed ✅)
+- ITHD-1: Project scaffold and Maven configuration [Task] ✅
+- ITHD-2: Domain models (User, ServiceRequest, Enums) [Task] ✅
+- ITHD-3: Status transition machine (State Machine) [Story] ✅
+- ITHD-4: SLA calculation service [Story] ✅
+- ITHD-5: Repository layer [Task] ✅
+- ITHD-6: TDD — Transition and SLA tests [Task] ✅
 - ITHD-7: CI pipeline (GitHub Actions) [Task] ✅
-- ITHD-8: Docker ve docker-compose konfigürasyonu [Task] ✅
-- ITHD-9: Seed data (kullanıcılar) [Task] ✅
+- ITHD-8: Docker and docker-compose configuration [Task] ✅
+- ITHD-9: Seed data (users) [Task] ✅
 
-### Hafta 2 (Tamamlandı ✅)
-- ITHD-10: ServiceRequestService — iş mantığı katmanı [Story] ✅
-- ITHD-11: UserService ve CustomUserDetailsService [Story] ✅
-- ITHD-12: Spring Security konfigürasyonu [Task] ✅
-- ITHD-13: AuthController — giriş/kayıt [Story] ✅
-- ITHD-14: DashboardController — rol bazlı dashboard [Story] ✅
-- ITHD-15: ServiceRequestController — CRUD işlemleri [Story] ✅
-- ITHD-16: Thymeleaf UI — Kanban board görünümü [Story] ✅
-- ITHD-17: CSS ve responsive tasarım [Task] ✅
-- ITHD-18: TDD — Service ve Controller testleri [Task] ✅
+### Week 2 (Completed ✅)
+- ITHD-10: ServiceRequestService — business logic layer [Story] ✅
+- ITHD-11: UserService and CustomUserDetailsService [Story] ✅
+- ITHD-12: Spring Security configuration [Task] ✅
+- ITHD-13: AuthController — login/registration [Story] ✅
+- ITHD-14: DashboardController — role-based dashboard [Story] ✅
+- ITHD-15: ServiceRequestController — CRUD operations [Story] ✅
+- ITHD-16: Thymeleaf UI — Kanban board view [Story] ✅
+- ITHD-17: CSS and responsive design [Task] ✅
+- ITHD-18: TDD — Service and Controller tests [Task] ✅
 
-### Hafta 3 (Şu an)
-- ITHD-19: Raporlama servisi — flow metrikleri [Story]
-- ITHD-20: Filtreleme ve arama API'si [Story]
-- ITHD-21: SLA Dashboard ve istatistikler [Story]
-- ITHD-22: AuditLog modeli ve servisi [Story]
-- ITHD-23: Priority Escalation (öncelik yükseltme) [Story]
-- ITHD-24: Kanban flow metrik hesaplama [Task]
-- ITHD-25: TDD — Report ve Escalation testleri [Task]
+### Week 3 (Current)
+- ITHD-19: Reporting service — flow metrics [Story]
+- ITHD-20: Filtering and search API [Story]
+- ITHD-21: SLA dashboard and statistics [Story]
+- ITHD-22: AuditLog model and service [Story]
+- ITHD-23: Priority Escalation [Story]
+- ITHD-24: Kanban flow metric calculation [Task]
+- ITHD-25: TDD — Report and Escalation tests [Task]
 
-### Hafta 4
-- ITHD-26: Bildirim sistemi (in-app) [Story]
-- ITHD-27: Email bildirim entegrasyonu [Story]
-- ITHD-28: Yorum/not sistemi [Story]
-- ITHD-29: Kullanıcı profil yönetimi [Story]
-- ITHD-30: TDD — Notification testleri [Task]
+### Week 4
+- ITHD-26: Notification system (in-app) [Story]
+- ITHD-27: Email notification integration [Story]
+- ITHD-28: Comment/note system [Story]
+- ITHD-29: User profile management [Story]
+- ITHD-30: TDD — Notification tests [Task]
 
-### Hafta 5
-- ITHD-31: Performans optimizasyonu (pagination, caching) [Improvement]
+### Week 5
+- ITHD-31: Performance optimization (pagination, caching) [Improvement]
 - ITHD-32: Security hardening (CSRF, XSS, rate limiting) [Improvement]
-- ITHD-33: Integration testleri [Task]
-- ITHD-34: API dokümantasyonu [Task]
-- ITHD-35: Code coverage %80+ hedefi [Task]
+- ITHD-33: Integration tests [Task]
+- ITHD-34: API documentation [Task]
+- ITHD-35: Code coverage 80%+ target [Task]
 
-### Hafta 6
-- ITHD-36: Final bug fix ve polish [Task]
-- ITHD-37: Deployment guide ve kullanım kılavuzu [Task]
-- ITHD-38: Sunum hazırlığı [Task]
-- ITHD-39: SRS dokümantasyonu (final) [Task]
+### Week 6
+- ITHD-36: Final bug fix and polish [Task]
+- ITHD-37: Deployment guide and user manual [Task]
+- ITHD-38: Presentation preparation [Task]
+- ITHD-39: SRS documentation (final) [Task]
 
-## 5. Kanban Flow Metrikleri (Hocaya göstermek için)
+## 5. Kanban Flow Metrics (to show the instructor)
 
-Her kartın şu bilgileri içermesi lazım:
-- **Created date**: Kartın oluşturulduğu tarih
-- **Started date**: "In Progress"a alındığı tarih
-- **Completed date**: "Done"a taşındığı tarih
-- **Cycle Time** = Completed - Started (gün)
-- **Lead Time** = Completed - Created (gün)
+Each card must contain the following information:
+- **Created date**: The date the card was created
+- **Started date**: The date it was moved to "In Progress"
+- **Completed date**: The date it was moved to "Done"
+- **Cycle Time** = Completed - Started (days)
+- **Lead Time** = Completed - Created (days)
 
-### Jira'da Rapor Oluşturma
-1. **Board → Reports → Cumulative Flow Diagram** — Darboğaz analizi
-2. **Board → Reports → Control Chart** — Cycle time dağılımı
-3. **Dashboard widget** → "Average Cycle Time" ekle
+### Creating a Report in Jira
+1. **Board → Reports → Cumulative Flow Diagram** — Bottleneck analysis
+2. **Board → Reports → Control Chart** — Cycle time distribution
+3. **Dashboard widget** → add "Average Cycle Time"
 
-### Darboğaz Analizi (Raporda yazmak için)
-- Code Review'da birikim varsa → "Review darboğazı tespit ettik, pair review uyguladık"
-- Testing'de birikim varsa → "Test otomasyonunu artırdık"
+### Bottleneck Analysis (to write in the report)
+- If work piles up in Code Review → "We identified a review bottleneck and applied pair review"
+- If work piles up in Testing → "We increased test automation"
 
-## 6. Label'lar
+## 6. Labels
 
-| Label | Renk | Kullanım |
+| Label | Color | Use |
 |-------|------|----------|
-| `tdd` | Yeşil | TDD ile geliştirilen kartlar |
-| `security` | Kırmızı | Güvenlik ile ilgili |
-| `performance` | Mavi | Performans iyileştirme |
-| `ui` | Mor | Arayüz geliştirme |
-| `backend` | Turuncu | Backend geliştirme |
-| `documentation` | Gri | Dokümantasyon |
-| `change-challenge` | Sarı | Hocanın istediği değişiklik |
+| `tdd` | Green | Cards developed with TDD |
+| `security` | Red | Related to security |
+| `performance` | Blue | Performance improvement |
+| `ui` | Purple | Interface development |
+| `backend` | Orange | Backend development |
+| `documentation` | Gray | Documentation |
+| `change-challenge` | Yellow | Change requested by the instructor |
 
-## 7. Önemli Notlar
+## 7. Important Notes
 
-- Her commit mesajında Jira kartı referansı ver: `ITHD-19: Add reporting service`
-- Her PR açıldığında kart numarası yaz
-- Haftada en az 1 kez board'u güncelle
-- Retrospective notlarını Jira'da veya Confluence'da kaydet
-- **Flow metrikleri**: Throughput (haftalık kaç kart Done'a taşındı), ortalama cycle time
+- Reference the Jira card in every commit message: `ITHD-19: Add reporting service`
+- Write the card number in every PR
+- Update the board at least once a week
+- Keep retrospective notes in Jira or Confluence
+- **Flow metrics**: Throughput (cards moved to Done per week), average cycle time
