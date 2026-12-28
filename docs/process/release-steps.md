@@ -4,7 +4,7 @@
 
 ## 1. Before the tag
 
-- [ ] Every pull request for the release is reviewed by another member and merged.
+- [ ] Every pull request for the release is reviewed by another member and merged. Pull request 10 is merged with a merge commit, not squashed, so that its Red and Green commits stay in the history.
 - [ ] CI Pipeline and Security Scan are green on the last commit of `main`.
 - [ ] The version in `pom.xml` is `1.0.0` instead of `0.1.0-SNAPSHOT`, changed through a pull request.
 - [ ] Cards that are not finished stay open, and the final report lists them.

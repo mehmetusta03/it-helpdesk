@@ -26,14 +26,14 @@
 | SRS | [SRS.md](../SRS.md) | Partial. English text and missing fields: KAN-40, open in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
 | Client profile, stakeholders, product risks | SRS sections 2.1 and 9.1 in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8) | Partial. Not merged yet, and no client has confirmed them (KAN-45). |
 | Diagrams | [diagrams](../diagrams) | Partial. Some differ from the code: KAN-40. |
-| Requirement changes | [change-log.md](change-log.md) | Partial. Three implemented changes; their requesters and approvers are not recorded. |
+| Requirement changes | [change-log.md](change-log.md) | Partial. Three changes are on `main`; their requesters and approvers are not recorded. Six more are in review. |
 | Client meetings and feedback | Templates: [meeting](templates/client-meeting.md), [feedback](templates/client-feedback.md) | Missing (KAN-45) |
 
 ## Development and tests
 
 | Evidence | Where | Status |
 |---|---|---|
-| TDD cycles | [Template](templates/tdd-cycle.md). Closest record: [Week 6 report](../week6-regression-report.md) | Missing (KAN-46). The Week 6 report describes a failing run, but the tests and the fix share one commit (`eba8bbb`). |
+| TDD cycles | [Pull request 10](https://github.com/mehmetusta03/it-helpdesk/pull/10): eight cycles with separate Red and Green commits. [Template](templates/tdd-cycle.md) for the members | Partial (KAN-46). Claude wrote these cycles at Ensar's request, so they do not count as a member's own cycle. No member has a recorded cycle of their own yet. In the [Week 6 report](../week6-regression-report.md) the tests and the fix share one commit (`eba8bbb`). |
 | Fault injection | [Template](templates/fault-injection.md) | Missing (KAN-46) |
 | Test results and coverage | [Week 6 report](../week6-regression-report.md): 187 tests passed, 93.4% line coverage | Ready |
 | Defect log | [SRS](../SRS.md), section 8.6 | Partial. The full log with severity, class and prevention is in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
@@ -57,7 +57,7 @@ The course asks teams to record AI assistance. This is what the commits on `main
 
 - Ten commits name Claude as co-author: `ae61bb1`, `23f1b4c`, `b84ca3b`, `92b6614`, `1054c3f`, `9fbcf59`, `2b31ce6`, `e676bbd`, `6b90b44`, `baeb82e`.
 - `eba8bbb` names OpenAI ChatGPT. The [Week 6 report](../week6-regression-report.md) explains its use.
-- Pull requests 2, 4 and 5 say that they were made with Claude Code.
+- Pull requests 2, 4 and 5 say that they were made with Claude Code. So do the open pull requests 6 to 10.
 - The files in this directory were prepared with Claude Code from the data named in them. The team must check them.
 
 Assistance that was not marked in a commit or a report cannot be listed here. Each member adds their own: ____
