@@ -7,10 +7,10 @@
 | **Team** | Group 4 / Team 37 |
 | **Topic** | Topic 4: IT Help Desk and Service Request Workflow |
 | **Method** | Kanban |
-| **Revision described** | `eba8bbb` on `main`, 28 December 2026 |
+| **Revision described** | `d64cc6c`, 28 December 2026: `main` at `eba8bbb` plus pull request 10, which is not merged yet |
 | **Release tag** | **[TEAM TO COMPLETE: no tag exists yet; add the tag and commit that will be assessed]** |
 
-**How to read this report.** Statements about the product were checked against the source code at the revision above. Test and coverage figures come from a full `mvn -B clean verify` run of that revision. Process statements come from the Git history, GitHub Actions and the Jira board. Where no record exists, the report says so. Text marked **[TEAM TO COMPLETE]** or **[TEAM TO CONFIRM]** must be resolved by the team before submission.
+**How to read this report.** Statements about the product were checked against the source code at the revision above. They become true for `main` only when pull request 10 is merged. Test and coverage figures come from a full `mvn -B clean verify` run of that revision. Process statements come from the Git history, GitHub Actions and the Jira board. Where no record exists, the report says so. Text marked **[TEAM TO COMPLETE]** or **[TEAM TO CONFIRM]** must be resolved by the team before submission.
 
 ## 1. Product scope
 
@@ -23,8 +23,8 @@ Support requests that arrive by phone, e-mail or in person are hard to prioritis
 | # | Capability | What it does |
 |---:|---|---|
 | 1 | Request intake and classification | An employee submits a description, a category (HARDWARE, SOFTWARE, ACCESS, NETWORK) and a priority |
-| 2 | Assignment and status workflow | A manager assigns a technician; the request moves through a controlled set of states |
-| 3 | SLA tracking and escalation | Each priority has a resolution deadline; requests at risk can be raised to a higher priority |
+| 2 | Assignment and status workflow | A manager assigns a technician; the request moves through a controlled set of states, each open only to the people involved |
+| 3 | SLA tracking and escalation | Each priority has a first-response and a resolution deadline; requests at risk can be raised to a higher priority |
 | 4 | Dashboard, Kanban board and reports | Role-based lists, a board by status, and flow and SLA figures for managers |
 | 5 | Communication | Comments, internal notes and in-app notifications |
 | 6 | Audit history | A record of who changed what, and when |
@@ -64,36 +64,49 @@ The full requirements are in the SRS (`docs/SRS.md`). This section describes wha
 
 | Role | Main permissions |
 |---|---|
-| EMPLOYEE | Open requests, see own requests on the dashboard, comment, close or reopen resolved requests |
-| TECHNICIAN | See assigned requests, start and resolve work, write resolution notes and internal notes |
-| MANAGER | See all requests, assign technicians, view reports and the audit log, run the escalation check |
+| EMPLOYEE | Open requests; see, comment on, close and reopen only their own requests |
+| TECHNICIAN | See all requests; start and resolve requests assigned to them; write resolution notes on those and internal notes |
+| MANAGER | See and process all requests, assign technicians, change user roles, view reports and the audit log, run the escalation check |
 
-Pages under `/manager/**` require the MANAGER role. Other role rules are checked in the controllers and services. There is no user administration screen: a manager cannot create, edit or remove accounts.
+Pages under `/manager/**` require the MANAGER role. Other rules are checked in the controllers and services.
+
+**Accounts.** Registration always creates an EMPLOYEE, whatever role is sent, and the server requires a password of at least eight characters. If no manager exists, the application creates the first one at startup from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. A manager then gives other users their roles on `/manager/users`, but cannot change their own role. A role change ends the open sessions of that user. A manager cannot create, edit or remove accounts in other ways.
 
 ### 2.2 Request lifecycle
 
 A request starts as OPEN. It has a description of up to 255 characters, but no separate title field. The code accepts only these transitions:
 
-| From | To | Roles accepted by the code at `eba8bbb` |
+| From | To | Who may do it |
 |---|---|---|
-| OPEN | IN_PROGRESS | TECHNICIAN, MANAGER |
-| IN_PROGRESS | RESOLVED | TECHNICIAN, MANAGER |
-| RESOLVED | CLOSED | Any signed-in user |
-| RESOLVED | REOPENED | Any signed-in user |
-| REOPENED | IN_PROGRESS | TECHNICIAN, MANAGER |
+| OPEN | IN_PROGRESS | Assigned technician or a manager |
+| IN_PROGRESS | RESOLVED | Assigned technician or a manager |
+| RESOLVED | CLOSED | Requester or a manager |
+| RESOLVED | REOPENED | Requester or a manager |
+| REOPENED | IN_PROGRESS | Assigned technician or a manager |
 
-CLOSED is final. There is no cancellation from OPEN to CLOSED and no return from IN_PROGRESS to OPEN. Assigning a technician does not change the status; the technician starts the work as a separate step. The checks in this table look only at the role and not at ownership or assignment. Section 9 describes the effect.
+CLOSED is final. There is no cancellation from OPEN to CLOSED and no return from IN_PROGRESS to OPEN. Assigning a technician does not change the status; the technician starts the work as a separate step.
+
+Two further conditions apply to every role, including managers:
+
+- **Resolution note.** A request cannot become RESOLVED without a note that is not blank. Reopening clears the note, so the next solution needs a new one. The old note stays in the audit log.
+- **Reopening limit.** A request can be reopened at most twice. A third attempt is rejected, the request stays RESOLVED, and a new request is needed.
+
+The course names these kinds of rules but gives no values. The limit of two and the response times in section 2.3 are choices that the team and the client role-player still have to confirm.
 
 ### 2.3 SLA tracking
 
-| Priority | Resolution deadline |
-|---|---:|
-| CRITICAL | 4 hours |
-| HIGH | 8 hours |
-| MEDIUM | 24 hours |
-| LOW | 72 hours |
+| Priority | First response | Resolution |
+|---|---:|---:|
+| CRITICAL | 30 minutes | 4 hours |
+| HIGH | 1 hour | 8 hours |
+| MEDIUM | 4 hours | 24 hours |
+| LOW | 8 hours | 72 hours |
 
-The deadline is the creation time plus the duration above, in calendar hours. Nights, weekends and holidays are counted. The SLA covers resolution only; there is no separate first-response deadline.
+Each deadline is the creation time plus the duration above, in calendar hours. Nights, weekends and holidays are counted.
+
+**First response.** Starting work counts as the response, and so does a public comment by a technician or manager who is not the requester. A response exactly at the deadline is MET; a later one is BREACHED. The request page shows the result. Requests opened before this rule existed have no response deadline.
+
+**Resolution.** The SLA status follows the time to resolution:
 
 | SLA status | Condition |
 |---|---|
@@ -117,11 +130,11 @@ CRITICAL stays CRITICAL. A manager starts the check from the reports page. It do
 
 - **Notifications.** The application creates in-app notifications for status changes, assignment, SLA risk and breach, priority escalation and comments. Users can read, mark as read and delete only their own notifications.
 - **Comments.** Comments form a chronological list, not nested threads. Technicians and managers can mark a comment as an internal note, which employees do not see. The author or a manager can delete a comment.
-- **Audit log.** The application records REQUEST_CREATED, STATUS_CHANGED, REQUEST_REOPENED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED and COMMENT_ADDED. Two further types, RESOLUTION_ADDED and SLA_BREACHED, are defined but never written. Logins and registrations are not audit records; logins appear in the application log.
+- **Audit log.** The application records REQUEST_CREATED, STATUS_CHANGED, REQUEST_REOPENED, TECHNICIAN_ASSIGNED, RESOLUTION_ADDED, PRIORITY_ESCALATED and COMMENT_ADDED. One further type, SLA_BREACHED, is defined but never written. Logins, registrations and role changes are not audit records; logins and role changes appear in the application log.
 
 ### 2.6 Dashboard and reports
 
-The dashboard shows a paginated list for the user's role and the board with five status columns. The reports page shows request counts by status, priority and category, average cycle and lead time, work in progress, SLA compliance and technician workload. These figures describe support requests in the product. They do not measure the team's own process, which is covered in section 7.
+The dashboard shows a paginated list for the user's role and the board with five status columns. Employees see only their own requests on both. The reports page shows request counts by status, priority and category, average cycle and lead time, work in progress, SLA compliance and technician workload. These figures describe support requests in the product. They do not measure the team's own process, which is covered in section 7.
 
 ## 3. Architecture and design decisions
 
@@ -177,14 +190,15 @@ The application serves HTML pages and accepts form posts. It is not a REST API, 
 | Versioned Flyway migrations replace automatic Hibernate schema updates (`daa5f2d`) | Schema changes become reviewable and repeatable. Tests build their schema from the same scripts. The earlier `data.sql` seed did not run on PostgreSQL | Every entity change needs a new migration. Returning to an older version does not undo a migration |
 | E-mail is sent only after the database transaction commits (`5da89c5`) | A rolled-back change never sends a message, and an SMTP failure does not undo the user's work | A failed message is logged but not sent again |
 | Health and metrics use a separate, unpublished port, 8081 (`f490c46`) | Monitoring works without a user account, while the port stays closed to the outside | Operators must never publish this port |
-| `SlaService` receives the current time as a parameter | Tests can check exact limits such as 75% and 100% | `ServiceRequestService` still reads the system clock directly, so its time-dependent paths are harder to test |
+| Request and comment rules read the time from an injected `Clock` (`42068c4`) | Tests can set the time and check exact limits, such as a response at the deadline and one second later | Audit records, notifications and reports still read the system clock directly |
+| Rules about people and conditions are in one class, `StatusTransitionService` | The service enforces the rule and the page offers only the allowed next states, from the same code | The class now depends on the request and user entities |
 
 ### 3.4 Security measures
 
 | Measure | What is implemented |
 |---|---|
 | Authentication | Form login with server-side sessions; passwords stored with BCrypt |
-| Authorization | URL rules plus role checks in controllers and services. `@PreAuthorize` is not used |
+| Authorization | URL rules, role checks, and checks of the relation to the request (requester or assigned technician) in the services. `@PreAuthorize` is not used |
 | Input validation | Bean Validation constraints on entities and on profile methods, plus explicit checks. `@Valid` form objects are not used |
 | CSRF | Tokens are required for every form post |
 | XSS | Thymeleaf escapes output; a filter also removes script tags, quoted event handlers and `javascript:` text |
@@ -194,13 +208,13 @@ The application serves HTML pages and accepts form posts. It is not a REST API, 
 
 ## 4. UML models
 
-Text versions of the models are kept in `docs/diagrams/`; pull request 8 corrects them and describes the rules of section 8.3. The figures below follow the code at the revision on page 1.
+Text versions of the models are kept in `docs/diagrams/`; pull request 8 updates them to the same rules. The figures below follow the code at the revision on page 1.
 
 ### 4.1 Use case diagram
 
-![Use case diagram: six actors and seventeen use cases inside the system boundary](images/use-case.png)
+![Use case diagram: six actors and eighteen use cases inside the system boundary](images/use-case.png)
 
-*Figure 2. Actors and use cases. An actor with a hollow arrow inherits all use cases of the actor it points to.*
+*Figure 2. Actors and use cases. An actor with a hollow arrow inherits all use cases of the actor it points to. Employees act only on their own requests; technicians start and resolve only requests assigned to them.*
 
 ### 4.2 Class diagram
 
@@ -221,6 +235,9 @@ classDiagram
         status : RequestStatus
         slaStatus : SlaStatus
         slaDeadline
+        responseDeadline
+        firstRespondedAt
+        reopenCount
         resolutionNotes
         createdAt
         resolvedAt
@@ -287,6 +304,9 @@ erDiagram
         varchar status
         varchar priority
         timestamp sla_deadline
+        timestamp response_deadline
+        timestamp first_responded_at
+        integer reopen_count
         bigint requester_id FK
         bigint assigned_technician_id FK
     }
@@ -313,7 +333,7 @@ erDiagram
     }
 ```
 
-*Figure 4. The five tables created by migration V1, with their main columns.*
+*Figure 4. The five tables with their main columns. Migration V1 creates them; V2 adds `reopen_count` and V3 the two response columns.*
 
 ### 4.4 Sequence: create and assign a request
 
@@ -329,8 +349,8 @@ sequenceDiagram
     E->>C: POST /requests/new
     C->>S: createRequest(...)
     S->>H: calculateDeadline
-    H-->>S: deadline
-    S->>S: save (OPEN, ON_TRACK)
+    H-->>S: resolution deadline
+    S->>S: set response deadline,<br/>save (OPEN, ON_TRACK)
     S->>A: REQUEST_CREATED
     S-->>C: saved request
     C-->>E: 302 to /dashboard
@@ -360,8 +380,8 @@ sequenceDiagram
     T->>C: POST /requests/{id}<br/>/status (RESOLVED)
     C->>S: changeStatus(...)
     S->>S: load request
-    S->>V: validateTransition
-    alt Not allowed or role not authorised
+    S->>V: validateTransition, validateActor,<br/>validateConditions
+    alt Transition, person or missing note rejected
         V-->>S: exception
         S-->>C: nothing saved
         C-->>T: 302 with an<br/>error message
@@ -376,7 +396,7 @@ sequenceDiagram
     end
 ```
 
-*Figure 6. The failure path keeps the stored request unchanged.*
+*Figure 6. The checks run in this order: is the transition allowed, may this person do it, and are the note and the reopening limit in order. The failure path keeps the stored request unchanged.*
 
 ### 4.6 Sequence: notification and optional e-mail
 
@@ -424,6 +444,7 @@ sequenceDiagram
         C-->>U: 302 with an error message
     else Allowed
         K->>DB: save comment
+        K->>DB: record first response,<br/>if staff and public
         K->>A: log COMMENT_ADDED
         K->>N: notify others
         C-->>U: 302 with a success message
@@ -434,7 +455,7 @@ sequenceDiagram
     C-->>U: request page
 ```
 
-*Figure 8. A public comment notifies the requester and the technician; an internal note notifies only the technician. The author is never notified about their own comment.*
+*Figure 8. A public comment notifies the requester and the technician; an internal note notifies only the technician. The author is never notified about their own comment. An employee who asks for another person's request is refused before these steps.*
 
 ### 4.8 Sequence: sign in
 
@@ -466,9 +487,9 @@ stateDiagram-v2
     direction TB
     [*] --> OPEN : request created
     OPEN --> IN_PROGRESS : work started
-    IN_PROGRESS --> RESOLVED : work resolved
+    IN_PROGRESS --> RESOLVED : resolved, with a note
     RESOLVED --> CLOSED : closed
-    RESOLVED --> REOPENED : reopened
+    RESOLVED --> REOPENED : reopened, at most twice
     REOPENED --> IN_PROGRESS : work resumed
     CLOSED --> [*]
 ```
@@ -514,35 +535,35 @@ flowchart TB
 
 | Model | Requirements | What changed as the design evolved |
 |---|---|---|
-| Use cases | All FR groups | Profile and notification use cases were added in Week 4 |
-| Class and database model | FR-10 to FR-15, FR-80 to FR-124 | Notification and Comment were added in Week 4, then the e-mail preferences on User |
-| Create and change-status sequences | FR-10, FR-11, FR-20 to FR-31, FR-40 to FR-42 | An earlier version showed cancellation and an automatic status change on assignment. The code never had either, so both were removed |
+| Use cases | All FR groups | Profile and notification use cases were added in Week 4, role management with pull request 10 |
+| Class and database model | FR-10 to FR-15, FR-28, FR-44, FR-45, FR-80 to FR-124 | Notification and Comment were added in Week 4, then the e-mail preferences on User. The reopening counter and response times came with pull request 10 |
+| Create and change-status sequences | FR-10, FR-11, FR-20 to FR-31, FR-40 to FR-45 | An earlier version showed cancellation and an automatic status change on assignment. The code never had either, so both were removed |
 | Notification sequence | FR-90 to FR-97, FR-110 to FR-115 | The ownership check was added after the Week 6 defect |
-| State diagrams | FR-20 to FR-23, FR-42 | Two transitions that the code rejects were removed |
+| State diagrams | FR-20 to FR-28, FR-42 | Two transitions that the code rejects were removed; the note and the reopening limit were added |
 
 ## 5. Testing
 
 ### 5.1 Results
 
-A complete run of `mvn -B clean verify` at `eba8bbb` on 28 December 2026 gave:
+A complete run of `mvn -B clean verify` at `d64cc6c` on 28 December 2026 gave:
 
 | Measure | Result | Target |
 |---|---:|---:|
-| Tests passed | 187 of 187 | All |
-| Test classes | 27 | |
-| Line coverage | 93.4% (1,025 of 1,097) | 80% |
-| Branch coverage | 81.1% (245 of 302) | None set |
+| Tests passed | 225 of 225 | All |
+| Test classes | 30 | |
+| Line coverage | 95.2% (1,182 of 1,241) | 80% |
+| Branch coverage | 84.3% (334 of 396) | None set |
 
-Coverage was measured with JaCoCo over the whole application, with no exclusions configured. The earlier Week 5 figures, 93.10% of lines and 81.34% of branches, belong to an older revision with 165 tests.
+Coverage was measured with JaCoCo over the whole application, with no exclusions configured. The run recorded in pull request 10 gave 95.6%. Such small differences can come from code that depends on elapsed time, such as the one-minute window of the rate limit filter. CI run 48 for this revision passed. For comparison, `main` at `eba8bbb` has 187 tests and 93.4% line coverage.
 
 | Package | Line coverage |
 |---|---:|
-| `controller` | 98.9% |
-| `model` | 94.3% |
-| `service` | 94.0% |
-| `monitoring` | 92.6% |
-| `config` | 90.8% |
-| `exception` | 43.8% |
+| `controller` | 99.1% |
+| `monitoring` | 98.1% |
+| `service` | 96.3% |
+| `model` | 94.7% |
+| `config` | 91.9% |
+| `exception` | 56.2% |
 
 The `exception` package contains only 16 lines. Several handlers in it are not reached by tests, because controllers catch most rule violations themselves.
 
@@ -551,7 +572,7 @@ The `exception` package contains only 16 lines. Several handlers in it are not r
 | Type | Tests | Examples |
 |---|---:|---|
 | Unit tests without a Spring context | 108 | State transitions, SLA limits, escalation, comments, reports |
-| Full application tests | 70 | Complete request workflow, security, pagination, notifications, monitoring |
+| Full application tests | 108 | Complete request workflow, the rules of sections 2.1 to 2.3, security, pagination, notifications, monitoring |
 | Persistence tests | 5 | Repository queries, stored audit history, two query performance tests |
 | Web layer tests | 4 | Registration form binding and error handling |
 
@@ -563,20 +584,33 @@ The performance tests load 1,000 synthetic requests into H2 and measure two page
 
 | Query | p95 in the Week 6 report | p95 in the run for this report | Limit |
 |---|---:|---:|---:|
-| Filtered request list | 0.99 ms | 4.41 ms | 500 ms |
-| Technician queue | 1.58 ms | 7.17 ms | 500 ms |
+| Filtered request list | 0.99 ms | 3.87 ms | 500 ms |
+| Technician queue | 1.58 ms | 7.71 ms | 500 ms |
 
 The figure 1,000 is the number of stored records, not the number of simultaneous users. No concurrency, load or PostgreSQL performance test was carried out.
 
 ### 5.4 Test-driven development
 
-The team planned to use Red-Green-Refactor cycles for the business rules. At `eba8bbb`, the Git history does not contain separate Red and Green commits, so a TDD cycle cannot be reproduced from it. A large test suite does not replace that evidence.
+The team planned to use Red-Green-Refactor cycles for the business rules. On `main`, the Git history does not contain separate Red and Green commits, so no cycle can be reproduced from it. The closest record there is the Week 6 regression report: three of six new tests first failed because of two real defects, but tests and fixes share one commit (`eba8bbb`).
 
-The closest record is the Week 6 regression report. It describes six new tests, of which three first failed because of two real defects, and a passing run after the fixes. The tests and fixes were committed together in `eba8bbb`.
+Pull request 10 contains eight cycles with a failing-test commit followed by its fix. For this report, each Red commit was checked out again and its test class was run. The failures are failed assertions, not compilation errors.
+
+| Rule | Red commit | Failed tests | Green commit |
+|---|---|---:|---|
+| Controlled clock | `97ee061` | 4 of 4 | `42068c4` |
+| Who may change a status (KAN-35) | `90859cd` | 6 of 11 | `a25fb45` |
+| Who may see a request (KAN-36) | `055fdb1` | 3 of 15 | `6f49109` |
+| Resolution note (KAN-34) | `095fabf` | 4 of 19 | `bd0f43b` |
+| Reopening limit (KAN-33) | `2a7b8a6` | 2 of 21 | `03d8f1f` |
+| First response (KAN-38) | `8efedc0` | 5 of 26 | `9831caf` |
+| Registration (KAN-37) | `72b54b0` | 4 of 4 | `5890bf7` |
+| First manager and roles (KAN-37) | `cd8cd69` | 6 of 8 | `d64cc6c` |
+
+**These cycles were written by Claude at the request of Ruhi Ensar Baştopçu. They are not the individual TDD work of any team member.** The Red commits were run locally and have no CI run of their own. There are no separate Refactor commits. The history stays visible only if the pull request is merged with a merge commit and not squashed.
 
 | Required evidence | Status |
 |---|---|
-| At least five cycles, one or more per member, with Red and Green revisions and output | **[TEAM TO COMPLETE: list the work item, Red commit, Green commit, output and author of each cycle]** |
+| At least one cycle written by each member, with Red and Green revisions and output | **[TEAM TO COMPLETE: list the work item, Red commit, Green commit, output and author of each cycle]** |
 | Controlled fault injection for one important rule | **[TEAM TO COMPLETE: rule, fault introduced, test that failed, passing run after the fault was removed]** |
 
 ## 6. Delivery and operation
@@ -590,7 +624,7 @@ The closest record is the Week 6 regression report. It describes six new tests, 
 
 The Docker job runs only if the tests pass. Reports are uploaded even after a failed test run. The image is built as a check but is not published, and deployment to a test environment is manual. The JAR artifact is kept for 14 days.
 
-By the end of 28 December the CI Pipeline had run 42 times: **32 runs passed and 10 failed**. All ten failures were on `main`. They came from four causes:
+When `main` was last updated on 28 December, the CI Pipeline had run 42 times: **32 runs passed and 10 failed**. All ten failures were on `main`. They came from four causes:
 
 | Runs | Date | Cause | Correction |
 |---|---|---|---|
@@ -605,7 +639,7 @@ By the end of 28 December the CI Pipeline had run 42 times: **32 runs passed and
 
 The Docker image is built in two stages, with Maven for the build and an Alpine-based Java 17 runtime. The application runs as a non-root user. Docker Compose starts PostgreSQL and the application. A production override requires a database password, closes the database port, disables the API documentation and skips the demo accounts. The scripts `deploy.sh` and `deploy.ps1` run the deployment and wait for the health check.
 
-The deployment guide records a trial on 28 December 2026 with Linux and Docker. It covered installation, sign-in, request creation, backup and restore, and a return to the previous commit followed by an update. The rollback had no database migration between the two versions; if one exists, the backup must be restored as well. Not tried: `deploy.ps1`, a real SMTP server and a certificate for a real domain.
+The deployment guide records a trial on 28 December 2026 with Linux and Docker. It covered installation, sign-in, request creation, backup and restore, and a return to the previous commit followed by an update. The rollback had no database migration between the two versions; if one exists, the backup must be restored as well. This applies to pull request 10, which adds migrations V2 and V3. According to that pull request, an existing demo database on PostgreSQL 16 was upgraded with its data kept. Not tried: `deploy.ps1`, a real SMTP server and a certificate for a real domain.
 
 | Required evidence | Status |
 |---|---|
@@ -616,8 +650,8 @@ The deployment guide records a trial on 28 December 2026 with Linux and Docker. 
 
 1. Install Docker with Docker Compose, then clone the repository.
 2. Run `docker compose up --build` and open `http://localhost:8080`.
-3. Register an account or use a demo account described in `docs/deployment.md`.
-4. As an employee, open a request. As a manager, assign it. As a technician, start and resolve it.
+3. Use the demo accounts described in `docs/deployment.md`, or register an employee account. In production, set `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` in `.env` before the first start; that manager gives other users their roles.
+4. As an employee, open a request. As a manager, assign it. As the assigned technician, start it, add a resolution note and resolve it.
 
 ## 7. Process and learning
 
@@ -656,7 +690,7 @@ Cards were moved in groups, so these values describe card handling more than dev
 
 ### 7.4 Integration and code review
 
-`main` contains 53 commits. Of these, 39 were pushed directly and 14 arrived through five merged pull requests. The five pull requests have no review and no review comment, and each was merged by the person who opened it. `main` has no branch protection. Pull requests 6 (Week 6 interface polish and user guide), 7 (process evidence) and 8 (English documents and SRS 1.2) were open at the time of writing.
+`main` contains 53 commits. Of these, 39 were pushed directly and 14 arrived through five merged pull requests. The five pull requests have no review and no review comment, and each was merged by the person who opened it. `main` has no branch protection. Pull requests 6 (Week 6 interface polish and user guide), 7 (process evidence), 8 (English documents and SRS 1.2), 9 (this report) and 10 (workflow rules) were open at the time of writing.
 
 Peer review was planned but there is no evidence that it took place. **[TEAM TO COMPLETE: once reviews exist, list the pull request, reviewer and main finding.]**
 
@@ -668,6 +702,9 @@ Peer review was planned but there is no evidence that it took place. **[TEAM TO 
 | Reopened requests disappeared from the board | Logic | Inspection while preparing SRS 1.0 | The board had no column for REOPENED | Fifth column added (`eba8bbb`); regression test |
 | Signing out failed and the session stayed open | Integration | Week 5 interface review | The menu used a GET link although CSRF protection requires POST | Sign-out is now a form (`e676bbd`); accessibility and browser tests |
 | Unknown pages redirected to the dashboard | Logic | Failed CI run 39 | A general handler caught the "not found" case | Separate 404 handler (`fd59d4b`); an existing test detected it |
+| Any technician could process any request; any employee could close or reopen another person's request | Authorization | Review against the course topic | The rule checked the role, not the relation to the request | Checks for requester and assigned technician (`a25fb45`, PR 10) |
+| Any signed-in user could read another person's request | Authorization | Review against the course topic | The page required only a signed-in user | Visibility check (`6f49109`, PR 10) |
+| Anyone could register as a manager, with a password of any length | Authorization | Review against the course topic | The server trusted the submitted role; length was checked only in the browser | Fixed role and server check (`5890bf7`, PR 10) |
 | CI stayed red for four runs | Test configuration | Failed CI runs 25 to 28 | New tests depended on a missing account, and work continued on a red `main` | Test account setup (`2e1415d`) |
 
 ### 7.6 Improvements
@@ -693,7 +730,7 @@ The main lessons are that tests and tools do not replace a visible process, that
 | Search and filtering | The query exists, but no page uses it | Users can only browse paginated lists |
 | E-mail deferred by the course guide | Delivered as an optional extension, off by default | More code to maintain; not needed for the core workflow |
 | Work tracked in Jira | Flyway, deployment scripts, security scans and monitoring have no cards | The board understates the work done |
-| Week 6 from 30 December to 5 January | Most Week 6 work was committed on 28 December | Time remains for review, the missing evidence and the rules in section 9 |
+| Week 6 from 30 December to 5 January | Most Week 6 work was committed on 28 December | Time remains for review and the missing evidence |
 
 ### 8.2 Requirement changes
 
@@ -713,48 +750,49 @@ CR-03 changes a rule that was already implemented:
 | Revised criterion | The operation succeeds only for the recipient. A foreign number and a missing number give the same error, and nothing changes |
 | Failing tests | The Week 6 report records two failures: reading and deleting another user's notification |
 | Tests changed on purpose | `NotificationServiceTest` was updated to pass the recipient, because the old call without an owner is no longer allowed |
-| Regression result | 187 of 187 tests passed; CI run 41 passed |
+| Regression result | 187 of 187 tests passed at `eba8bbb`; CI run 41 passed |
 
 **[TEAM TO COMPLETE: requester, approver and date for each change, and the client's view.]**
 
-### 8.3 Rule changes in progress
+### 8.3 Rule changes in pull request 10
 
-A review of the product on 28 December found gaps in the rules required for this topic. The changes below are being developed on a separate branch. They are not part of revision `eba8bbb`, and no team member has approved them yet.
+A review of the product on 28 December found gaps in the rules required for this topic. Ruhi Ensar Baştopçu asked for them to be closed. The changes are implemented in pull request 10. No other member and no client has approved them yet.
 
-| ID | Card | Proposed rule |
-|---|---|---|
-| CR-04 | KAN-33 | A request can be reopened at most twice |
-| CR-05 | KAN-34 | A resolution note is required before RESOLVED |
-| CR-06 | KAN-35 | The assigned technician or a manager starts and resolves work; the requester or a manager closes or reopens |
-| CR-07 | KAN-36 | An employee can open only their own requests |
-| CR-08 | KAN-37 | Registration always creates an EMPLOYEE and needs a password of at least eight characters |
-| CR-09 | KAN-38 | Each priority has a deadline for the first response |
+| ID | Card | Before | Now |
+|---|---|---|---|
+| CR-04 | KAN-33 | Reopening was not limited | At most two reopenings, for every role |
+| CR-05 | KAN-34 | A request could be resolved without a note | A note is required; reopening asks for a new one |
+| CR-06 | KAN-35 | Status changes depended only on the role | The assigned technician or a manager starts and resolves; the requester or a manager closes and reopens |
+| CR-07 | KAN-36 | Any signed-in user could open any request | An employee sees only their own requests |
+| CR-08 | KAN-37 | The role was chosen at registration; password length was checked only in the browser | Always EMPLOYEE, at least eight characters; a manager gives roles later |
+| CR-09 | KAN-38 | Only resolution had a deadline | Each priority also has a first-response deadline |
 
+**Tests changed on purpose.** Seven existing test classes were adapted because the old calls no longer describe allowed behaviour: for example, tests now assign the technician, add a note before resolving, and register without a role. One more class also checks the new user page. The full suite then passed (section 5.1).
+
+**Effect on existing data.** The number of earlier reopenings is taken from the audit log. A request without an assigned technician can no longer be started by a technician; a manager must assign it first.
 
 ## 9. Known limitations
 
-The list describes revision `eba8bbb`. The first four points should be closed before any real use.
+The list describes revision `d64cc6c`. Until pull request 10 is merged, `main` also has the gaps in the "Before" column of section 8.3. The first two points should be closed before any real use.
 
 | # | Limitation | Practical effect |
 |---:|---|---|
-| 1 | Anyone can register as a manager, and the server does not check password length at registration | Role-based access control can be bypassed |
-| 2 | Any signed-in user can open another person's request | Descriptions, public comments and history are not private |
-| 3 | Status changes check the role but not ownership or assignment | A technician can process a request assigned to someone else; an employee can close or reopen another person's request |
-| 4 | The rate limit does not count login attempts, and a changed `X-Forwarded-For` header avoids it | It does not slow down password guessing |
-| 5 | A request can be reopened without limit | A request may never reach a final state |
-| 6 | A request can be resolved without a resolution note | The requester may not learn what was done |
-| 7 | There is no first-response deadline | A late first reaction is not visible |
-| 8 | Escalation changes the priority but not the stored deadline, while the SLA status uses the new, shorter duration | A request can appear as BREACHED before its displayed deadline |
-| 9 | Cycle time in the product reports starts at creation, not at the start of work | The value includes waiting time and is higher than the usual Kanban measure |
-| 10 | Resolution notes and SLA breaches are not written to the audit log | The history of these events is incomplete |
-| 11 | Trivy reported 21 critical vulnerabilities in the Java libraries of Spring Boot 3.2.1 on 28 December | The dependencies must be upgraded before production use; the scan reports them but does not stop the pipeline |
-| 12 | The interface is in Turkish only | Users who do not read Turkish cannot use it without help |
+| 1 | The rate limit does not count login attempts, and a changed `X-Forwarded-For` header avoids it (KAN-49) | It does not slow down password guessing |
+| 2 | Trivy reported 21 critical vulnerabilities in the Java libraries of Spring Boot 3.2.1 on 28 December (KAN-48) | The dependencies must be upgraded before production use; the scan reports them but does not stop the pipeline |
+| 3 | Escalation changes the priority but not the stored deadline, while the SLA status uses the new, shorter duration | A request can appear as BREACHED before its displayed deadline |
+| 4 | A missed first response is shown only on the request page | Nobody is notified, and the reports do not count it |
+| 5 | Role changes are written only to the application log, without the manager who made them; SLA breaches are not in the audit log | The audit history of these events is incomplete |
+| 6 | Requests have no version check | If two people change the same request at the same moment, the last save wins |
+| 7 | Cycle time in the product reports starts at creation, not at the start of work | The value includes waiting time and is higher than the usual Kanban measure |
+| 8 | Caching is not implemented (KAN-39), and the filter query is not connected to a page | No measured need for caching at the tested size; users can only browse the lists |
+| 9 | The reopening limit and the response times were not confirmed by a client | They may need to change after a real review |
+| 10 | The interface is in Turkish only | Users who do not read Turkish cannot use it without help |
 
-Not tested: simultaneous changes to the same request, load with many users, PostgreSQL performance and real e-mail delivery.
+Not tested: simultaneous changes to the same request, load with many users, PostgreSQL performance and real e-mail delivery. The browser tests were not run again after pull request 10.
 
 ## 10. Team contributions
 
-This section lists only work that can be linked to a commit or pull request. Commit counts are given for traceability and are not a measure of performance. They include merge commits and add up to 53.
+This section lists only work that can be linked to a commit or pull request. Commit counts are given for traceability and are not a measure of performance. They include merge commits and add up to 53. The 16 commits of pull request 10 are not on `main` and are not counted for any member, because Claude wrote them.
 
 | Member | Commits on `main` | Main evidence |
 |---|---:|---|
@@ -777,6 +815,7 @@ The course guide requires the purpose and the adopted outputs to be recorded. Th
 
 - Ten commits on `main` name Claude as co-author.
 - Pull requests 2, 4 and 5 state that they were made with Claude Code.
+- The open pull requests 6 to 10 also state that they were made with Claude Code. Claude wrote the rules and tests of pull request 10 at the request of Ruhi Ensar Baştopçu.
 - The Week 6 regression report states that ChatGPT helped to find the two defects, draft the tests, implement the fixes and write the report.
 - Claude was used to check this report against the code and to rewrite it in English.
 
@@ -791,9 +830,9 @@ Co-author lines are not a complete record, because AI assistance can be used wit
 
 ## 12. Conclusion
 
-The team delivered a working request workflow: an employee can open a request, a manager can assign it, a technician can resolve it, and the requester can close or reopen it. SLA tracking, escalation, notifications, an audit log and manager reports support this workflow. All 187 automated tests pass, and line coverage is above the course target.
+The team delivered a working request workflow: an employee can open a request, a manager can assign it, a technician can resolve it, and the requester can close or reopen it. With pull request 10, the rules for permissions, resolution, reopening and response deadlines are enforced on the server. SLA tracking, escalation, notifications, an audit log and manager reports support this workflow. All 225 automated tests pass, and line coverage is above the course target.
 
-The product is suitable for a demonstration with synthetic data. It is not ready for real use until the access-control gaps in section 9 are closed. The process evidence is weaker than the product: reviews, client feedback and reproducible TDD cycles are not recorded at this revision.
+The product is suitable for a demonstration with synthetic data. It is not ready for real use until login attempts are limited and the vulnerable libraries are upgraded (section 9). The process evidence is weaker than the product: reviews, client feedback and TDD cycles by the members are not recorded.
 
 ## Appendix A. Evidence locations
 
