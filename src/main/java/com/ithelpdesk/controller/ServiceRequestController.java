@@ -98,7 +98,7 @@ public class ServiceRequestController {
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
                     + "IN_PROGRESS ve RESOLVED için atanmış teknisyen, CLOSED ve REOPENED için talep sahibi olmak gerekir; "
-                    + "MANAGER hepsini yapabilir.")
+                    + "MANAGER hepsini yapabilir. Çözüm notu olmadan RESOLVED yapılamaz.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -175,7 +175,7 @@ public class ServiceRequestController {
 
     @PostMapping("/{id}/resolve")
     @Operation(summary = "Çözüm notu ekle",
-            description = "Yalnızca talebe atanmış TECHNICIAN veya MANAGER çözüm notu ekleyebilir.")
+            description = "Yalnızca talebe atanmış TECHNICIAN veya MANAGER çözüm notu ekleyebilir; not boş olamaz.")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
                                       @AuthenticationPrincipal UserDetails userDetails,

@@ -98,6 +98,7 @@ class Week6RegressionTest {
         long id = requestService.createRequest("Regression reboot", RequestCategory.SOFTWARE, Priority.MEDIUM, owner).getId();
         requestService.assignTechnician(id, technician.getId(), Role.MANAGER, manager);
         change(id, technician, RequestStatus.IN_PROGRESS);
+        requestService.addResolutionNotes(id, "Reinstalled the driver", technician);
         change(id, technician, RequestStatus.RESOLVED);
         change(id, owner, RequestStatus.REOPENED);
         em.flush(); em.clear();

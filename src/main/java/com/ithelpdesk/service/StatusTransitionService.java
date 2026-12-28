@@ -49,6 +49,17 @@ public class StatusTransitionService {
         }
     }
 
+    /** Conditions on the request itself, which apply to every role. */
+    public void validateConditions(ServiceRequest request, RequestStatus target) {
+        if (target == RequestStatus.RESOLVED && isBlank(request.getResolutionNotes())) {
+            throw new InvalidTransitionException("Talebi çözüldü yapmadan önce çözüm notu ekleyin.");
+        }
+    }
+
+    private boolean isBlank(String text) {
+        return text == null || text.isBlank();
+    }
+
     private boolean isAuthorized(ServiceRequest request, RequestStatus target, User actor) {
         return TECHNICIAN_ALLOWED_TARGETS.contains(target)
                 ? canWorkOn(request, actor)

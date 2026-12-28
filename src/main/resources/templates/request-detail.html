@@ -114,9 +114,11 @@
                 <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
                     <div class="form-group">
                         <label for="resolutionNotes">Çözüm notu</label>
-                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3"
+                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3" required
+                                  aria-describedby="resolution-help"
                                   placeholder="Çözüm notunu yazınız..."
                                   th:text="${request.resolutionNotes}"></textarea>
+                        <small id="resolution-help" class="form-help">Talep, çözüm notu olmadan RESOLVED yapılamaz.</small>
                     </div>
                     <button type="submit" class="btn btn-warning btn-sm">Kaydet</button>
                 </form>

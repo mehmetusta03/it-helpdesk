@@ -135,8 +135,10 @@ public class ServiceRequestService {
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
         transitionService.validateActor(request, newStatus, performedBy);
+        transitionService.validateConditions(request, newStatus);
 
         LocalDateTime now = LocalDateTime.now(clock);
+        String details = "Status changed from " + oldStatus + " to " + newStatus;
         request.setStatus(newStatus);
 
         if (newStatus == RequestStatus.RESOLVED) {
@@ -149,6 +151,11 @@ public class ServiceRequestService {
         }
 
         if (newStatus == RequestStatus.REOPENED) {
+            // The next solution needs its own note; the rejected one is kept in the audit log.
+            if (request.getResolutionNotes() != null) {
+                details += ". Previous resolution: " + request.getResolutionNotes();
+            }
+            request.setResolutionNotes(null);
             request.setResolvedAt(null);
             request.setClosedAt(null);
             request.setSlaStatus(SlaStatus.ON_TRACK);
@@ -160,7 +167,7 @@ public class ServiceRequestService {
                 ? AuditAction.REQUEST_REOPENED : AuditAction.STATUS_CHANGED;
         auditLogService.log(action, "ServiceRequest", saved.getId(),
                 oldStatus.name(), newStatus.name(),
-                "Status changed from " + oldStatus + " to " + newStatus, performedBy);
+                details, performedBy);
 
         // Send notifications for status change
         notificationService.notifyStatusChange(saved, oldStatus, newStatus);
@@ -207,8 +214,16 @@ public class ServiceRequestService {
     public ServiceRequest addResolutionNotes(Long requestId, String notes, User author) {
         ServiceRequest request = getById(requestId);
         transitionService.validateWorker(request, author);
-        request.setResolutionNotes(notes);
-        return requestRepository.save(request);
+        if (notes == null || notes.isBlank()) {
+            throw new IllegalArgumentException("Çözüm notu boş olamaz.");
+        }
+        request.setResolutionNotes(notes.strip());
+        ServiceRequest saved = requestRepository.save(request);
+
+        auditLogService.log(AuditAction.RESOLUTION_ADDED, "ServiceRequest", saved.getId(),
+                null, null, saved.getResolutionNotes(), author);
+
+        return saved;
     }
 
     // --- SLA Refresh ---
