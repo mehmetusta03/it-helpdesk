@@ -74,6 +74,20 @@ public class ServiceRequestService {
                 .orElseThrow(() -> new IllegalArgumentException("Service request not found: " + id));
     }
 
+    /** Employees may open only their own requests; technicians and managers may open all of them. */
+    public ServiceRequest getVisibleTo(Long id, User viewer) {
+        ServiceRequest request = getById(id);
+        if (!isVisibleTo(request, viewer)) {
+            throw new UnauthorizedActionException("Bu talebi görüntüleme yetkiniz yok.");
+        }
+        return request;
+    }
+
+    private boolean isVisibleTo(ServiceRequest request, User viewer) {
+        return viewer.getRole() != Role.EMPLOYEE
+                || (request.getRequester() != null && request.getRequester().getId().equals(viewer.getId()));
+    }
+
     public List<ServiceRequest> getAll() {
         return requestRepository.findAll();
     }
@@ -221,14 +235,20 @@ public class ServiceRequestService {
 
     // --- Kanban Board Data ---
 
-    public KanbanBoard getKanbanBoard() {
+    public KanbanBoard getKanbanBoard(User viewer) {
         return new KanbanBoard(
-                requestRepository.findByStatus(RequestStatus.OPEN),
-                requestRepository.findByStatus(RequestStatus.REOPENED),
-                requestRepository.findByStatus(RequestStatus.IN_PROGRESS),
-                requestRepository.findByStatus(RequestStatus.RESOLVED),
-                requestRepository.findByStatus(RequestStatus.CLOSED)
+                column(RequestStatus.OPEN, viewer),
+                column(RequestStatus.REOPENED, viewer),
+                column(RequestStatus.IN_PROGRESS, viewer),
+                column(RequestStatus.RESOLVED, viewer),
+                column(RequestStatus.CLOSED, viewer)
         );
+    }
+
+    private List<ServiceRequest> column(RequestStatus status, User viewer) {
+        return requestRepository.findByStatus(status).stream()
+                .filter(request -> isVisibleTo(request, viewer))
+                .toList();
     }
 
     // --- Inner class for Kanban view ---

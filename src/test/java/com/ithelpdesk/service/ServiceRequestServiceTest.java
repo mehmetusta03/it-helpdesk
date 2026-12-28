@@ -196,7 +196,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findByStatus(RequestStatus.RESOLVED)).thenReturn(List.of());
         when(requestRepository.findByStatus(RequestStatus.CLOSED)).thenReturn(List.of());
 
-        ServiceRequestService.KanbanBoard board = service.getKanbanBoard();
+        ServiceRequestService.KanbanBoard board = service.getKanbanBoard(manager);
 
         assertEquals(1, board.open().size());
         assertEquals(List.of(reopened), board.reopened());

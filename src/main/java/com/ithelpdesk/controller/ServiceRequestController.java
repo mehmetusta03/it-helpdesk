@@ -71,12 +71,12 @@ public class ServiceRequestController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Talep detayı",
-            description = "Dahili notlar EMPLOYEE rolüne gösterilmez.")
+            description = "EMPLOYEE yalnızca kendi talebini açabilir ve dahili notları görmez.")
     public String requestDetail(@PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
 
         model.addAttribute("request", request);
         model.addAttribute("user", user);
@@ -143,7 +143,7 @@ public class ServiceRequestController {
                               @AuthenticationPrincipal UserDetails userDetails,
                               RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
         try {
             commentService.addComment(request, user, content, internal);
             redirectAttributes.addFlashAttribute("success",
