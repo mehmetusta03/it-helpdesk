@@ -26,10 +26,13 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
  * Core business rules of the request workflow, checked against the real services and database
@@ -219,5 +222,52 @@ class WorkflowRulesTest {
 
     private RequestPostProcessor as(User actor) {
         return user(actor.getUsername()).roles(actor.getRole().name());
+    }
+
+    // --- Who can see a request ---
+
+    @Test
+    void employeeCannotOpenAnotherEmployeesRequest() throws Exception {
+        Long id = assignedRequest();
+
+        mvc.perform(get("/requests/{id}", id).with(as(otherEmployee)))
+                .andExpect(redirectedUrl("/dashboard"))
+                .andExpect(flash().attributeExists("error"))
+                .andExpect(content().string(not(containsString("Secret printer problem"))));
+    }
+
+    @Test
+    void requesterTechniciansAndManagersCanOpenTheRequest() throws Exception {
+        Long id = assignedRequest();
+
+        for (User viewer : List.of(owner, technician, otherTechnician, manager)) {
+            mvc.perform(get("/requests/{id}", id).with(as(viewer)))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Secret printer problem")));
+        }
+    }
+
+    @Test
+    void employeeCannotCommentOnAnotherEmployeesRequest() throws Exception {
+        Long id = assignedRequest();
+
+        mvc.perform(post("/requests/{id}/comments", id).with(as(otherEmployee)).with(csrf())
+                        .param("content", "I should not be here"))
+                .andExpect(flash().attributeExists("error"));
+        assertThat(commentService.getCommentCount(requests.findById(id).orElseThrow())).isZero();
+    }
+
+    @Test
+    void boardsShowEmployeesOnlyTheirOwnRequests() throws Exception {
+        String link = "href=\"/requests/" + assignedRequest() + "\"";
+
+        for (String board : List.of("/kanban", "/dashboard")) {
+            mvc.perform(get(board).with(as(otherEmployee))).andExpect(status().isOk())
+                    .andExpect(content().string(not(containsString(link))));
+            for (User viewer : List.of(owner, otherTechnician, manager)) {
+                mvc.perform(get(board).with(as(viewer))).andExpect(status().isOk())
+                        .andExpect(content().string(containsString(link)));
+            }
+        }
     }
 }
