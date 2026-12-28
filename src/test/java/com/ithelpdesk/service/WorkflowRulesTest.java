@@ -322,4 +322,40 @@ class WorkflowRulesTest {
                     assertThat(entry.getPerformedBy()).isEqualTo(technician);
                 });
     }
+
+    // --- Reopening limit ---
+
+    private void reopenAndResolveAgain(Long id) throws Exception {
+        change(id, RequestStatus.REOPENED, owner);
+        change(id, RequestStatus.IN_PROGRESS, technician);
+        postNotes(id, technician);
+        change(id, RequestStatus.RESOLVED, technician);
+    }
+
+    @Test
+    void requestCanBeReopenedTwiceButNotAThirdTime() throws Exception {
+        Long id = resolvedRequest();
+        reopenAndResolveAgain(id);
+        reopenAndResolveAgain(id);
+
+        for (User actor : List.of(owner, manager)) {
+            assertThatThrownBy(() -> change(id, RequestStatus.REOPENED, actor))
+                    .as(actor.getUsername()).isInstanceOf(InvalidTransitionException.class);
+        }
+        assertThat(reload(id).getStatus()).isEqualTo(RequestStatus.RESOLVED);
+        assertThat(change(id, RequestStatus.CLOSED, owner).getStatus()).isEqualTo(RequestStatus.CLOSED);
+    }
+
+    @Test
+    void detailPageStopsOfferingReopenedAtTheLimit() throws Exception {
+        String option = "<option value=\"REOPENED\"";
+        Long id = resolvedRequest();
+        reopenAndResolveAgain(id);
+        mvc.perform(get("/requests/{id}", id).with(as(owner)))
+                .andExpect(content().string(containsString(option)));
+
+        reopenAndResolveAgain(id);
+        mvc.perform(get("/requests/{id}", id).with(as(owner)))
+                .andExpect(content().string(not(containsString(option))));
+    }
 }
