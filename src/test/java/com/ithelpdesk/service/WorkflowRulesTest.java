@@ -1,7 +1,9 @@
 package com.ithelpdesk.service;
 
+import com.ithelpdesk.exception.InvalidTransitionException;
 import com.ithelpdesk.exception.UnauthorizedActionException;
 import com.ithelpdesk.model.*;
+import com.ithelpdesk.repository.AuditLogRepository;
 import com.ithelpdesk.repository.ServiceRequestRepository;
 import com.ithelpdesk.repository.UserRepository;
 import com.ithelpdesk.support.MutableClock;
@@ -57,6 +59,7 @@ class WorkflowRulesTest {
     @Autowired ServiceRequestRepository requests;
     @Autowired ServiceRequestService service;
     @Autowired CommentService commentService;
+    @Autowired AuditLogRepository audit;
     @Autowired EntityManager em;
 
     private User owner, otherEmployee, technician, otherTechnician, manager;
@@ -269,5 +272,54 @@ class WorkflowRulesTest {
                         .andExpect(content().string(containsString(link)));
             }
         }
+    }
+
+    // --- Resolution criteria ---
+
+    @Test
+    void requestCannotBeResolvedWithoutAResolutionNote() {
+        Long id = inProgressRequest();
+
+        for (User actor : List.of(technician, manager)) {
+            assertThatThrownBy(() -> change(id, RequestStatus.RESOLVED, actor))
+                    .as(actor.getUsername()).isInstanceOf(InvalidTransitionException.class);
+        }
+        ServiceRequest request = reload(id);
+        assertThat(request.getStatus()).isEqualTo(RequestStatus.IN_PROGRESS);
+        assertThat(request.getResolvedAt()).isNull();
+    }
+
+    @Test
+    void blankResolutionNoteIsRejected() throws Exception {
+        Long id = inProgressRequest();
+
+        mvc.perform(post("/requests/{id}/resolve", id).with(as(technician)).with(csrf())
+                        .param("resolutionNotes", "   "))
+                .andExpect(flash().attributeExists("error"));
+        assertThat(reload(id).getResolutionNotes()).isNull();
+    }
+
+    @Test
+    void reopenedRequestNeedsANewResolutionNoteAndTheOldOneStaysInTheAuditLog() throws Exception {
+        Long id = resolvedRequest();
+        change(id, RequestStatus.REOPENED, owner);
+        change(id, RequestStatus.IN_PROGRESS, technician);
+
+        assertThatThrownBy(() -> change(id, RequestStatus.RESOLVED, technician))
+                .isInstanceOf(InvalidTransitionException.class);
+        assertThat(audit.findByActionOrderByPerformedAtDesc(AuditAction.REQUEST_REOPENED))
+                .singleElement().satisfies(entry -> assertThat(entry.getDetails()).contains("Note by rule.tech"));
+    }
+
+    @Test
+    void savingAResolutionNoteIsAudited() throws Exception {
+        Long id = inProgressRequest();
+        postNotes(id, technician);
+
+        assertThat(audit.findByActionOrderByPerformedAtDesc(AuditAction.RESOLUTION_ADDED))
+                .singleElement().satisfies(entry -> {
+                    assertThat(entry.getEntityId()).isEqualTo(id);
+                    assertThat(entry.getPerformedBy()).isEqualTo(technician);
+                });
     }
 }
