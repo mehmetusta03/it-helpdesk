@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,19 +24,22 @@ public class ServiceRequestService {
     private final StatusTransitionService transitionService;
     private final AuditLogService auditLogService;
     private final NotificationService notificationService;
+    private final Clock clock;
 
     public ServiceRequestService(ServiceRequestRepository requestRepository,
                                   UserRepository userRepository,
                                   SlaService slaService,
                                   StatusTransitionService transitionService,
                                   AuditLogService auditLogService,
-                                  NotificationService notificationService) {
+                                  NotificationService notificationService,
+                                  Clock clock) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.slaService = slaService;
         this.transitionService = transitionService;
         this.auditLogService = auditLogService;
         this.notificationService = notificationService;
+        this.clock = clock;
     }
 
     // --- Create ---
@@ -50,7 +54,8 @@ public class ServiceRequestService {
         request.setStatus(RequestStatus.OPEN);
         request.setSlaStatus(SlaStatus.ON_TRACK);
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
+        request.setCreatedAt(now);
         request.setSlaDeadline(slaService.calculateDeadline(now, priority));
 
         ServiceRequest saved = requestRepository.save(request);
@@ -116,15 +121,16 @@ public class ServiceRequestService {
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
 
+        LocalDateTime now = LocalDateTime.now(clock);
         request.setStatus(newStatus);
 
         if (newStatus == RequestStatus.RESOLVED) {
-            request.setResolvedAt(LocalDateTime.now());
-            request.setSlaStatus(slaService.evaluateSlaStatus(request, LocalDateTime.now()));
+            request.setResolvedAt(now);
+            request.setSlaStatus(slaService.evaluateSlaStatus(request, now));
         }
 
         if (newStatus == RequestStatus.CLOSED) {
-            request.setClosedAt(LocalDateTime.now());
+            request.setClosedAt(now);
         }
 
         if (newStatus == RequestStatus.REOPENED) {
@@ -198,7 +204,7 @@ public class ServiceRequestService {
     // --- SLA Refresh ---
 
     public void refreshSlaStatuses() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         List<ServiceRequest> activeRequests = requestRepository.findByStatus(RequestStatus.OPEN);
         activeRequests.addAll(requestRepository.findByStatus(RequestStatus.IN_PROGRESS));
         activeRequests.addAll(requestRepository.findByStatus(RequestStatus.REOPENED));

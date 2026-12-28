@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,7 @@ class ServiceRequestServiceTest {
     @Mock private StatusTransitionService transitionService;
     @Mock private AuditLogService auditLogService;
     @Mock private NotificationService notificationService;
+    @Spy private Clock clock = Clock.systemDefaultZone();
 
     @InjectMocks
     private ServiceRequestService service;

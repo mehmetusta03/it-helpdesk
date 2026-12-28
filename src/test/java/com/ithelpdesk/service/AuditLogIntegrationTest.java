@@ -1,5 +1,6 @@
 package com.ithelpdesk.service;
 
+import com.ithelpdesk.config.ClockConfig;
 import com.ithelpdesk.model.AuditAction;
 import com.ithelpdesk.model.AuditLog;
 import com.ithelpdesk.model.Priority;
@@ -21,7 +22,7 @@ import static org.assertj.core.api.Assertions.tuple;
 @DataJpaTest(properties = "spring.sql.init.mode=never")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class, NotificationService.class})
+@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class, NotificationService.class, ClockConfig.class})
 class AuditLogIntegrationTest {
 
     @Autowired
