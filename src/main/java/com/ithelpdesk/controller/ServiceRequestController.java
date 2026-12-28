@@ -82,6 +82,7 @@ public class ServiceRequestController {
         model.addAttribute("user", user);
         model.addAttribute("statuses", transitionService.allowedTargets(request, user));
         model.addAttribute("canWork", transitionService.canWorkOn(request, user));
+        model.addAttribute("maxReopenings", StatusTransitionService.MAX_REOPENINGS);
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
 
@@ -98,7 +99,8 @@ public class ServiceRequestController {
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
                     + "IN_PROGRESS ve RESOLVED için atanmış teknisyen, CLOSED ve REOPENED için talep sahibi olmak gerekir; "
-                    + "MANAGER hepsini yapabilir. Çözüm notu olmadan RESOLVED yapılamaz.")
+                    + "MANAGER hepsini yapabilir. Çözüm notu olmadan RESOLVED yapılamaz; "
+                    + "bir talep en fazla 2 kez yeniden açılabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,

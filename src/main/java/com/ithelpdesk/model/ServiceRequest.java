@@ -40,6 +40,8 @@ public class ServiceRequest {
     private LocalDateTime resolvedAt;
     private LocalDateTime closedAt;
 
+    private int reopenCount;
+
     @ManyToOne
     @JoinColumn(name = "requester_id")
     private User requester;
@@ -98,6 +100,9 @@ public class ServiceRequest {
 
     public LocalDateTime getClosedAt() { return closedAt; }
     public void setClosedAt(LocalDateTime closedAt) { this.closedAt = closedAt; }
+
+    public int getReopenCount() { return reopenCount; }
+    public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
 
     public User getRequester() { return requester; }
     public void setRequester(User requester) { this.requester = requester; }

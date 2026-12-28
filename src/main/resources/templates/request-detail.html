@@ -65,6 +65,10 @@
                         <dt class="detail-label">Çözüm Tarihi</dt>
                         <dd th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></dd>
                     </div>
+                    <div th:if="${request.reopenCount > 0}" class="detail-row">
+                        <dt class="detail-label">Yeniden Açılma</dt>
+                        <dd th:text="${request.reopenCount + ' / ' + maxReopenings}"></dd>
+                    </div>
                     <div th:if="${request.resolutionNotes != null}" class="detail-row">
                         <dt class="detail-label">Çözüm Notu</dt>
                         <dd th:text="${request.resolutionNotes}"></dd>

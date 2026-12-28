@@ -151,6 +151,7 @@ public class ServiceRequestService {
         }
 
         if (newStatus == RequestStatus.REOPENED) {
+            request.setReopenCount(request.getReopenCount() + 1);
             // The next solution needs its own note; the rejected one is kept in the audit log.
             if (request.getResolutionNotes() != null) {
                 details += ". Previous resolution: " + request.getResolutionNotes();

@@ -15,6 +15,9 @@ import java.util.Set;
 @Service
 public class StatusTransitionService {
 
+    /** After this many reopenings the problem needs a new request. */
+    public static final int MAX_REOPENINGS = 2;
+
     private static final Set<RequestStatus> TECHNICIAN_ALLOWED_TARGETS = Set.of(
             RequestStatus.IN_PROGRESS, RequestStatus.RESOLVED
     );
@@ -54,6 +57,14 @@ public class StatusTransitionService {
         if (target == RequestStatus.RESOLVED && isBlank(request.getResolutionNotes())) {
             throw new InvalidTransitionException("Talebi çözüldü yapmadan önce çözüm notu ekleyin.");
         }
+        if (target == RequestStatus.REOPENED && isReopenLimitReached(request)) {
+            throw new InvalidTransitionException("Bir talep en fazla " + MAX_REOPENINGS
+                    + " kez yeniden açılabilir. Sorun sürüyorsa yeni bir talep oluşturun.");
+        }
+    }
+
+    public boolean isReopenLimitReached(ServiceRequest request) {
+        return request.getReopenCount() >= MAX_REOPENINGS;
     }
 
     private boolean isBlank(String text) {
@@ -77,6 +88,7 @@ public class StatusTransitionService {
         return Arrays.stream(RequestStatus.values())
                 .filter(request.getStatus()::canTransitionTo)
                 .filter(target -> isAuthorized(request, target, actor))
+                .filter(target -> target != RequestStatus.REOPENED || !isReopenLimitReached(request))
                 .toList();
     }
 
