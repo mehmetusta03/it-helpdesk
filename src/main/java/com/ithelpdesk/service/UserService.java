@@ -6,6 +6,8 @@ import com.ithelpdesk.repository.UserRepository;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,8 @@ import java.util.Optional;
 @Validated
 @Transactional
 public class UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
 
     public static final int MIN_PASSWORD_LENGTH = 8;
 
@@ -32,6 +36,25 @@ public class UserService {
     /** Self-registration never grants a privileged role; a manager changes roles afterwards. */
     public User register(String username, String password, String fullName) {
         return createUser(username, password, fullName, Role.EMPLOYEE);
+    }
+
+    public User createManager(String username, String password) {
+        return createUser(username, password, username, Role.MANAGER);
+    }
+
+    public boolean hasManager() {
+        return !userRepository.findByRole(Role.MANAGER).isEmpty();
+    }
+
+    /** Managers cannot change their own role, so at least one manager always remains. */
+    public User changeRole(Long userId, Role role, String managerUsername) {
+        User user = getById(userId);
+        if (user.getUsername().equals(managerUsername)) {
+            throw new IllegalArgumentException("Kendi rolünüzü değiştiremezsiniz.");
+        }
+        log.info("role changed userId={} from={} to={}", userId, user.getRole(), role);
+        user.setRole(role);
+        return user;
     }
 
     private User createUser(String username, String password, String fullName, Role role) {

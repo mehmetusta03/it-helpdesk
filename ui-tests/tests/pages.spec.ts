@@ -10,6 +10,7 @@ const PAGES: { role: Role; path: string; heading: RegExp }[] = [
   { role: 'employee', path: '/profile', heading: /Ahmet Yılmaz/ },
   { role: 'manager', path: '/manager/reports', heading: /Raporlar ve Metrikler/ },
   { role: 'manager', path: '/manager/reports/audit', heading: /Denetim Kayıtları/ },
+  { role: 'manager', path: '/manager/users', heading: /Kullanıcılar/ },
 ];
 
 test.describe('Herkese açık sayfalar', () => {

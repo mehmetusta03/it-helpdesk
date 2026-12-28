@@ -51,7 +51,8 @@ ayarlarıyla başlatır ve uygulama sağlıklı (healthy) olana kadar bekler.
 ```bash
 # İlk kurulumda bir kez:
 cp .env.example .env              # Windows: Copy-Item .env.example .env
-# .env içinde en az POSTGRES_PASSWORD'ü güçlü bir şifreyle değiştirin.
+# .env içinde en az POSTGRES_PASSWORD'ü güçlü bir şifreyle değiştirin ve
+# HELPDESK_ADMIN_USERNAME ile HELPDESK_ADMIN_PASSWORD'e ilk yönetici hesabını yazın.
 
 # Linux / macOS / Git Bash
 ./scripts/deploy.sh
@@ -105,13 +106,21 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --
 | Swagger UI / OpenAPI dokümanı | Açık (giriş ister) | Kapalı |
 | Log boyutu | Sınırsız | Konteyner başına en fazla 3 x 10 MB |
 
-Üretimde demo kullanıcıları olmadığı için ilk kullanıcıyı `/register` sayfasından, **MANAGER** rolüyle oluşturun.
-Bu sayfa herkese açıktır ve rol seçtirir; sunucu internete açıksa bölüm 14'teki gibi kapatın.
+#### İlk yönetici hesabı
+Üretimde demo kullanıcısı yoktur ve `/register` her hesabı **EMPLOYEE** rolüyle açar. İlk MANAGER hesabı `.env` dosyasındaki
+`HELPDESK_ADMIN_USERNAME` ve `HELPDESK_ADMIN_PASSWORD` (en az 8 karakter) değerleriyle uygulama açılırken oluşturulur:
+
+- Yalnızca veritabanında hiç MANAGER yoksa çalışır. Sonraki açılışlarda şifreyi değiştirmez, yeni hesap eklemez.
+- Kullanıcı adı daha önce alınmışsa o hesap yönetici yapılmaz; logda uyarı görünür, başka bir ad seçin.
+- Değerler boşsa uygulama açılır ama logda `No MANAGER account exists` uyarısı görünür. Şifre kısaysa uygulama açılmaz.
+
+İlk girişten sonra şifreyi `/profile` sayfasından değiştirin ve `HELPDESK_ADMIN_PASSWORD` değerini `.env` dosyasından silin.
+Teknisyenler ve diğer yöneticiler `/register` ile kayıt olur, ardından yönetici rollerini `/manager/users` sayfasından verir.
 
 > **Geliştirme veritabanını üretime taşımayın.** Üretim ayarları demo kullanıcılarını yalnızca *eklemez*, var
 > olanları silmez: aynı `pgdata` volume'u daha önce geliştirme ayarlarıyla kullanıldıysa `zeynep.kaya` (MANAGER)
-> `password123` ile üretimde de giriş yapabilir. Ayrıca `V1_1` kaydı yüzünden ileride `V2` gibi bir migration
-> eklendiğinde uygulama açılmaz (`Detected applied migration not resolved locally: 1.1`).
+> `password123` ile üretimde de giriş yapabilir. Ayrıca `V1_1` kaydı yüzünden uygulama açılmaz
+> (`Detected applied migration not resolved locally: 1.1`).
 > Üretime boş bir volume ile başlayın. İçindeki veriler gerekmiyorsa: `docker compose down -v`.
 
 ## 4. Ortam Değişkenleri
@@ -124,6 +133,8 @@ Tüm değişkenler `.env` dosyasından okunur (örnek: `.env.example`).
 | `POSTGRES_USER` | `helpdesk_user` | Veritabanı kullanıcısı |
 | `POSTGRES_PASSWORD` | `helpdesk_pass` | Veritabanı şifresi (**üretimde mutlaka değiştirin**) |
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration klasörleri. Demo kullanıcılarını kapatmak için `classpath:db/migration`. Üretim ayarlarında her zaman `classpath:db/migration` |
+| `HELPDESK_ADMIN_USERNAME` | (boş) | İlk MANAGER hesabının kullanıcı adı. Yalnızca hiç MANAGER yoksa kullanılır (bölüm 3) |
+| `HELPDESK_ADMIN_PASSWORD` | (boş) | İlk MANAGER hesabının şifresi, en az 8 karakter. İlk girişten sonra silin |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) ve OpenAPI dokümanı (`/v3/api-docs`). Üretim ayarlarında her zaman `false` |
 | `LOG_LEVEL` | `INFO` | Uygulama log seviyesi (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
 | `COMPOSE_PROFILES` | (boş) | `monitoring` olunca Prometheus ve Grafana da başlar (bölüm 11) |
@@ -283,7 +294,7 @@ Gitleaks bir değer bulursa dosyadan silmek yetmez, geçmişte kalır: önce o �
 | `port is already allocated` | 8080 veya 5432 başka bir süreçte kullanılıyor | O süreci durdurun veya `docker-compose.yml` içindeki port eşleşmesini değiştirin |
 | `password authentication failed for user` | Volume daha önce farklı bir şifreyle oluşturulmuş | Veritabanındaki şifreyi `.env`'dekiyle eşitleyin (bölüm 4, "Veritabanı şifresini değiştirme"). Veriler gerekmiyorsa `docker compose down -v` |
 | Build sırasında bağımlılık indirilemiyor | İnternet / proxy sorunu | Bağlantıyı kontrol edip `docker compose build --no-cache` deneyin |
-| Giriş yapılamıyor | Veritabanı boş, hiç kullanıcı yok | Geliştirmede demo kullanıcılarıyla (`password123`) deneyin; üretimde demo kullanıcısı yoktur, `/register` sayfasından oluşturun. `docker compose logs app` ile hatalara bakın |
+| Giriş yapılamıyor | Veritabanı boş, hiç kullanıcı yok | Geliştirmede demo kullanıcılarıyla (`password123`) deneyin; üretimde demo kullanıcısı yoktur, ilk yönetici hesabını `.env` ile oluşturun (bölüm 3). `docker compose logs app` ile hatalara bakın |
 | `429 - Çok Fazla İstek` | Aynı IP adresinden dakikada 100'den fazla istek geldi (CSS ve JS dosyaları da sayılır) | Bir dakika bekleyin. Sınır `RateLimitFilter` içinde sabittir, ortam değişkeniyle değişmez |
 | `Detected applied migration not resolved locally: 1.1` | Geliştirme veritabanı üretim ayarlarıyla kullanılıyor ve yeni bir migration eklendi | Üretimi boş bir volume ile kurun (bölüm 3) |
 | `Schema-validation: missing column/table` | Entity değişti ama migration eklenmedi | `db/migration` altına yeni `V<n>__...sql` ekleyin (bölüm 6) |
@@ -301,8 +312,8 @@ Gitleaks bir değer bulursa dosyadan silmek yetmez, geçmişte kalır: önce o �
 - Varsayılan şifreler ve demo kullanıcıları (`db/seed`, şifre `password123`) yalnızca geliştirme içindir.
   Üretim ayarları (`docker-compose.prod.yml` / deploy script'i) bunları otomatik olarak kapatır.
 - Üretimde PostgreSQL portu dışarı açılmaz ve `POSTGRES_PASSWORD` zorunludur.
-- `/register` herkese açıktır ve kullanıcının kendi rolünü (MANAGER dahil) seçmesine izin verir (`docs/SRS.md`,
-  "Açık Noktalar" bölümü, madde 5). Kod değişene kadar internete açık bir sunucuda bu sayfayı bölüm 14'teki gibi kapatın.
+- `/register` herkese açıktır ama yalnızca EMPLOYEE hesabı açar. Rolleri yalnızca MANAGER, `/manager/users` sayfasından değiştirir.
+  Kuruma dışarıdan kimsenin kayıt olmasını istemiyorsanız sayfayı bölüm 14'teki gibi kapatın.
 - İstek sınırı istemciyi `X-Forwarded-For` başlığından tanır. Uygulama portu doğrudan dışarı açıksa bu başlık
   uydurularak sınır aşılabilir; ters vekil (reverse proxy) arkasında başlığı vekil yazar.
 - Uygulama kendi başına HTTPS sunmaz: şifreler ağdan düz metin geçer. İnternete açmadan önce bölüm 14'ü uygulayın.
@@ -442,12 +453,11 @@ Uygulama HTTP konuşur; HTTPS için önüne bir ters vekil konur. Aşağıdaki �
    APP_PORT=127.0.0.1:8080
    ```
    Bu adım gereklidir: Docker'ın yayınladığı portlar Linux'ta `ufw` kurallarını atlar.
-2. Deploy script'ini çalıştırın ve bölüm 3'teki gibi ilk MANAGER hesabını oluşturun (uzaktan:
-   `ssh -L 8080:localhost:8080 kullanici@sunucu`, sonra `http://localhost:8080/register`).
+2. `.env` içinde ilk yönetici hesabını tanımlayın (bölüm 3) ve deploy script'ini çalıştırın.
 3. Sunucuya Caddy kurun ve `/etc/caddy/Caddyfile` dosyasına yazın:
    ```
    helpdesk.example.org {
-       # Kayıt sayfası rol seçtirdiği için dışarıya kapalı
+       # İsteğe bağlı: dışarıdan kayıt olunmasını engeller
        @kayit path /register*
        respond @kayit 403
 
@@ -462,7 +472,8 @@ Uygulama HTTP konuşur; HTTPS için önüne bir ters vekil konur. Aşağıdaki �
 `header_down` satırları gereklidir: uygulama HTTPS arkasında olduğunu bilmediği için yönlendirmeleri `http://` ile
 yazar ve oturum çerezine `Secure` eklemez.
 
-`/register` kapalıyken yeni hesapları 2. adımdaki SSH tüneliyle yönetici açar. Bu kurulumda giriş loglarındaki `ip=`
+`/register` kapalıyken yeni hesaplar SSH tüneliyle açılır (`ssh -L 8080:localhost:8080 kullanici@sunucu`, sonra
+`http://localhost:8080/register`). Bu kurulumda giriş loglarındaki `ip=`
 alanı kullanıcının değil, Docker ağının adresini gösterir; gerçek adresler için Caddy'nin erişim logunu açın.
 
 ## 15. Canlıya Alma Kontrol Listesi
@@ -477,9 +488,10 @@ alanı kullanıcının değil, Docker ağının adresini gösterir; gerçek adre
 **Kurulumdan sonra**
 - [ ] Deploy script'i `Deployment başarılı` yazdı; `docker compose ps` içinde `app` ve `db` `healthy`
 - [ ] `docker compose ps` çıktısında `5432` ve `8081` için yayınlanmış port yok
-- [ ] MANAGER hesabı oluşturuldu, giriş yapıldı, deneme talebi açıldı
+- [ ] İlk MANAGER hesabıyla giriş yapıldı, şifresi değiştirildi, `HELPDESK_ADMIN_PASSWORD` `.env`'den silindi
+- [ ] Bir teknisyen hesabına `/manager/users` sayfasından rol verildi, deneme talebi açıldı
 - [ ] `ahmet.yilmaz` / `password123` ile giriş **reddediliyor**, `/swagger-ui.html` 404 veriyor
-- [ ] İnternete açıksa: HTTPS çalışıyor, dışarıdan `/register` 403 veriyor, `http://sunucu:8080` açılmıyor
+- [ ] İnternete açıksa: HTTPS çalışıyor, kayıt kapatıldıysa dışarıdan `/register` 403 veriyor, `http://sunucu:8080` açılmıyor
 - [ ] İlk yedek alındı ve bir deneme ortamında geri yüklendi
 
 ## 16. Doğrulama Kaydı
