@@ -21,10 +21,15 @@ public class RateLimitFilter implements Filter {
     private static final long WINDOW_MS = 60_000; // 1 minute
 
     private final Map<String, RateBucket> buckets = new ConcurrentHashMap<>();
+    private volatile long lastCleanup = System.currentTimeMillis();
+    private static final long CLEANUP_INTERVAL_MS = 300_000; // 5 minutes
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
+
+        // Periodically remove stale buckets to prevent memory leak
+        evictStaleBuckets();
 
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         String clientIp = getClientIp(httpRequest);
@@ -41,6 +46,21 @@ public class RateLimitFilter implements Filter {
                     "<html><body><h1>429 - Çok Fazla İstek</h1>" +
                     "<p>Lütfen bir dakika bekleyip tekrar deneyin.</p></body></html>");
         }
+    }
+
+    /**
+     * Removes rate-limit buckets that have been idle for more than
+     * two window periods.  Runs at most once every CLEANUP_INTERVAL_MS
+     * to avoid lock contention.
+     */
+    private void evictStaleBuckets() {
+        long now = System.currentTimeMillis();
+        if (now - lastCleanup < CLEANUP_INTERVAL_MS) {
+            return;
+        }
+        lastCleanup = now;
+        long cutoff = now - (WINDOW_MS * 2);
+        buckets.entrySet().removeIf(e -> e.getValue().windowStart < cutoff);
     }
 
     private String getClientIp(HttpServletRequest request) {

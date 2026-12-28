@@ -70,13 +70,18 @@
   - `DashboardPaginationTest` — Sayfalama testleri (5 test)
   - `XssFilterTest` — XSS koruma testleri (3 test)
   - `RateLimitFilterTest` — Rate limit testleri (2 test)
-- **Commit:** (bugün)
+- **Commit:** (Hafta 5)
 
-### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
-- [ ] Final hata düzeltmeleri
-- [ ] Deployment rehberi
-- [ ] Sunum hazırlığı
-- [ ] SRS dokümantasyonu (final)
+### Hafta 6 (30 Aralık - 5 Ocak)
+- [x] **Final hata düzeltmeleri**
+  - `GlobalExceptionHandler` — `@ControllerAdvice` ile tüm hataları yakalar; kullanıcıya Türkçe hata mesajları, stack trace sızıntısı engellendi
+  - `RateLimitFilter` bellek sızıntısı giderildi — eski IP bucket'ları periyodik olarak temizleniyor (`evictStaleBuckets`)
+  - `ServiceRequestController.createRequest` — boş açıklama doğrulaması eklendi
+  - `ServiceRequestController.addResolutionNotes` — EMPLOYEE rolü engellendi (yetki kontrolü)
+  - `DashboardController` — sayfa boyutu sınırı (max 50), negatif sayfa numarası koruması
+- [x] **Sunum hazırlığı** — Sunum taslağı ve zaman planı (docs/presentation-outline.md)
+- [x] **Hata düzeltme testleri** — `BugFixIntegrationTest` (6 test): boş açıklama, yetki kontrolü, sayfalama sınırları
+- **Commit:** (bugün)
 
 ## Commit Takvimi
 

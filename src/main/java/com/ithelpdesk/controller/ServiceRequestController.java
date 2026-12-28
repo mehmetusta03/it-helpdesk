@@ -53,8 +53,12 @@ public class ServiceRequestController {
                                  @RequestParam Priority priority,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  RedirectAttributes redirectAttributes) {
+        if (description == null || description.isBlank()) {
+            redirectAttributes.addFlashAttribute("error", "Talep açıklaması boş olamaz.");
+            return "redirect:/requests/new";
+        }
         User requester = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        requestService.createRequest(description, category, priority, requester);
+        requestService.createRequest(description.strip(), category, priority, requester);
         redirectAttributes.addFlashAttribute("success", "Talep başarıyla oluşturuldu.");
         return "redirect:/dashboard";
     }
@@ -164,10 +168,17 @@ public class ServiceRequestController {
     // --- Resolution Notes ---
 
     @PostMapping("/{id}/resolve")
-    @Operation(summary = "Çözüm notu ekle")
+    @Operation(summary = "Çözüm notu ekle",
+            description = "Yalnızca TECHNICIAN ve MANAGER çözüm notu ekleyebilir.")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
+                                      @AuthenticationPrincipal UserDetails userDetails,
                                       RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        if (user.getRole() == Role.EMPLOYEE) {
+            redirectAttributes.addFlashAttribute("error", "Çözüm notu ekleme yetkiniz yok.");
+            return "redirect:/requests/" + id;
+        }
         requestService.addResolutionNotes(id, resolutionNotes);
         redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
         return "redirect:/requests/" + id;

@@ -31,6 +31,8 @@ public class DashboardController {
         this.notificationService = notificationService;
     }
 
+    private static final int MAX_PAGE_SIZE = 50;
+
     @GetMapping("/dashboard")
     @Operation(summary = "Role göre ana sayfa",
             description = "EMPLOYEE kendi taleplerini, TECHNICIAN kendisine atananları, MANAGER tüm talepleri görür.")
@@ -45,7 +47,9 @@ public class DashboardController {
         model.addAttribute("board", requestService.getKanbanBoard());
         model.addAttribute("unreadNotificationCount", notificationService.getUnreadCount(user));
 
-        PageRequest pageRequest = PageRequest.of(page, size);
+        int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
+        int safePage = Math.max(0, page);
+        PageRequest pageRequest = PageRequest.of(safePage, safeSize);
 
         if (user.getRole() == Role.EMPLOYEE) {
             model.addAttribute("myRequests", requestService.getByRequesterPaged(user, pageRequest));
