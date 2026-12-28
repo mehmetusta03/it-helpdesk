@@ -1,5 +1,6 @@
 package com.ithelpdesk.service;
 
+import com.ithelpdesk.exception.UnauthorizedActionException;
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.ServiceRequestRepository;
 import com.ithelpdesk.repository.UserRepository;
@@ -15,12 +16,20 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 
 /**
  * Core business rules of the request workflow, checked against the real services and database
@@ -82,9 +91,9 @@ class WorkflowRulesTest {
         return id;
     }
 
-    private Long resolvedRequest() {
+    private Long resolvedRequest() throws Exception {
         Long id = inProgressRequest();
-        service.addResolutionNotes(id, "Replaced the cable");
+        postNotes(id, technician);
         change(id, RequestStatus.RESOLVED, technician);
         return id;
     }
@@ -100,9 +109,9 @@ class WorkflowRulesTest {
     }
 
     @Test
-    void resolvingExactlyAtTheDeadlineMeetsTheSla() {
+    void resolvingExactlyAtTheDeadlineMeetsTheSla() throws Exception {
         Long id = inProgressRequest();
-        service.addResolutionNotes(id, "Replaced the cable");
+        postNotes(id, technician);
         clock.advance(Duration.ofHours(8));
         change(id, RequestStatus.RESOLVED, technician);
 
@@ -112,9 +121,9 @@ class WorkflowRulesTest {
     }
 
     @Test
-    void resolvingOneSecondAfterTheDeadlineBreachesTheSla() {
+    void resolvingOneSecondAfterTheDeadlineBreachesTheSla() throws Exception {
         Long id = inProgressRequest();
-        service.addResolutionNotes(id, "Replaced the cable");
+        postNotes(id, technician);
         clock.advance(Duration.ofHours(8).plusSeconds(1));
         change(id, RequestStatus.RESOLVED, technician);
 
@@ -131,5 +140,84 @@ class WorkflowRulesTest {
         clock.advance(Duration.ofMinutes(1));
         service.refreshSlaStatuses();
         assertThat(reload(id).getSlaStatus()).isEqualTo(SlaStatus.AT_RISK);
+    }
+
+    // --- Transition permissions ---
+
+    @Test
+    void technicianCannotStartARequestAssignedToSomeoneElse() {
+        Long id = assignedRequest();
+
+        assertThatThrownBy(() -> change(id, RequestStatus.IN_PROGRESS, otherTechnician))
+                .isInstanceOf(UnauthorizedActionException.class);
+        assertThat(reload(id).getStatus()).isEqualTo(RequestStatus.OPEN);
+    }
+
+    @Test
+    void technicianCannotStartAnUnassignedRequest() {
+        Long id = service.createRequest("No owner yet", RequestCategory.ACCESS, Priority.LOW, owner).getId();
+
+        assertThatThrownBy(() -> change(id, RequestStatus.IN_PROGRESS, technician))
+                .isInstanceOf(UnauthorizedActionException.class);
+    }
+
+    @Test
+    void technicianCannotResolveARequestAssignedToSomeoneElse() throws Exception {
+        Long id = inProgressRequest();
+        postNotes(id, technician);
+
+        assertThatThrownBy(() -> change(id, RequestStatus.RESOLVED, otherTechnician))
+                .isInstanceOf(UnauthorizedActionException.class);
+        assertThat(reload(id).getStatus()).isEqualTo(RequestStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void onlyTheRequesterOrAManagerCanCloseAResolvedRequest() throws Exception {
+        Long id = resolvedRequest();
+
+        for (User actor : List.of(otherEmployee, technician, otherTechnician)) {
+            assertThatThrownBy(() -> change(id, RequestStatus.CLOSED, actor))
+                    .as(actor.getUsername()).isInstanceOf(UnauthorizedActionException.class);
+        }
+        assertThat(change(id, RequestStatus.CLOSED, owner).getStatus()).isEqualTo(RequestStatus.CLOSED);
+        assertThat(change(resolvedRequest(), RequestStatus.CLOSED, manager).getStatus()).isEqualTo(RequestStatus.CLOSED);
+    }
+
+    @Test
+    void onlyTheRequesterOrAManagerCanReopenAResolvedRequest() throws Exception {
+        Long id = resolvedRequest();
+
+        for (User actor : List.of(otherEmployee, technician, otherTechnician)) {
+            assertThatThrownBy(() -> change(id, RequestStatus.REOPENED, actor))
+                    .as(actor.getUsername()).isInstanceOf(UnauthorizedActionException.class);
+        }
+        assertThat(change(id, RequestStatus.REOPENED, owner).getStatus()).isEqualTo(RequestStatus.REOPENED);
+        assertThat(change(resolvedRequest(), RequestStatus.REOPENED, manager).getStatus()).isEqualTo(RequestStatus.REOPENED);
+    }
+
+    @Test
+    void managerCanStartWorkOnAnyRequest() {
+        assertThat(change(assignedRequest(), RequestStatus.IN_PROGRESS, manager).getStatus())
+                .isEqualTo(RequestStatus.IN_PROGRESS);
+    }
+
+    @Test
+    void onlyTheAssignedTechnicianOrAManagerCanWriteResolutionNotes() throws Exception {
+        Long id = inProgressRequest();
+
+        postNotes(id, otherTechnician).andExpect(flash().attributeExists("error"));
+        assertThat(reload(id).getResolutionNotes()).isNull();
+        postNotes(id, technician).andExpect(flash().attributeExists("success"));
+        postNotes(id, manager).andExpect(flash().attributeExists("success"));
+        assertThat(reload(id).getResolutionNotes()).isEqualTo("Note by rule.manager");
+    }
+
+    private ResultActions postNotes(Long id, User actor) throws Exception {
+        return mvc.perform(post("/requests/{id}/resolve", id).with(as(actor)).with(csrf())
+                .param("resolutionNotes", "Note by " + actor.getUsername()));
+    }
+
+    private RequestPostProcessor as(User actor) {
+        return user(actor.getUsername()).roles(actor.getRole().name());
     }
 }
