@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Üretim ayarı: API_DOCS_ENABLED=false. */
-@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:openapi-off", "API_DOCS_ENABLED=false"})
+@SpringBootTest(properties = {"spring.sql.init.mode=never", "API_DOCS_ENABLED=false"})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class OpenApiDisabledTest {
