@@ -43,10 +43,10 @@
 - [x] API dokümantasyonu (Swagger/OpenAPI)
 - [x] Monitoring ve logging yapılandırması
 
-### Hafta 6 (30 Aralık - 5 Ocak) - Planlanan
-- [ ] Final deployment rehberi
-- [ ] SRS dokümantasyonu (final)
-- [ ] Proje sunumu hazırlığı
+### Hafta 6 (30 Aralık - 5 Ocak)
+- [x] Final deployment rehberi
+- [x] SRS dokümantasyonu (final)
+- [x] Proje sunumu hazırlığı
 
 ## Commit Takvimi
 
