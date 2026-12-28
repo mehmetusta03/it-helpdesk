@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -357,5 +358,77 @@ class WorkflowRulesTest {
         reopenAndResolveAgain(id);
         mvc.perform(get("/requests/{id}", id).with(as(owner)))
                 .andExpect(content().string(not(containsString(option))));
+    }
+
+    // --- First response deadline ---
+
+    private void assertResponseStatus(Long id, SlaStatus expected) throws Exception {
+        mvc.perform(get("/requests/{id}", id).with(as(manager)))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("responseStatus", expected));
+    }
+
+    private void comment(Long id, User author, boolean internal) {
+        commentService.addComment(requests.findById(id).orElseThrow(), author, "Looking into it", internal);
+    }
+
+    @Test
+    void unansweredRequestBreachesItsResponseDeadlineOneSecondAfterIt() throws Exception {
+        Map<Priority, Duration> limits = Map.of(
+                Priority.CRITICAL, Duration.ofMinutes(30),
+                Priority.HIGH, Duration.ofHours(1),
+                Priority.MEDIUM, Duration.ofHours(4),
+                Priority.LOW, Duration.ofHours(8));
+
+        for (var limit : limits.entrySet()) {
+            clock.set(START);
+            Long id = service.createRequest("Waiting", RequestCategory.NETWORK, limit.getKey(), owner).getId();
+            clock.advance(limit.getValue());
+            assertResponseStatus(id, SlaStatus.ON_TRACK);
+            clock.advance(Duration.ofSeconds(1));
+            assertResponseStatus(id, SlaStatus.BREACHED);
+        }
+    }
+
+    @Test
+    void startingWorkExactlyAtTheResponseDeadlineMeetsIt() throws Exception {
+        Long id = assignedRequest();
+        clock.advance(Duration.ofHours(1));
+        change(id, RequestStatus.IN_PROGRESS, technician);
+        clock.advance(Duration.ofHours(5));
+
+        assertResponseStatus(id, SlaStatus.MET);
+    }
+
+    @Test
+    void startingWorkAfterTheResponseDeadlineStaysBreached() throws Exception {
+        Long id = assignedRequest();
+        clock.advance(Duration.ofHours(1).plusSeconds(1));
+        change(id, RequestStatus.IN_PROGRESS, technician);
+
+        assertResponseStatus(id, SlaStatus.BREACHED);
+    }
+
+    @Test
+    void onlyAPublicCommentFromSupportStaffCountsAsTheFirstResponse() throws Exception {
+        Long id = assignedRequest();
+        comment(id, owner, false);
+        comment(id, technician, true);
+        assertResponseStatus(id, SlaStatus.ON_TRACK);
+
+        comment(id, technician, false);
+        assertResponseStatus(id, SlaStatus.MET);
+
+        clock.advance(Duration.ofHours(2));
+        comment(id, manager, false);
+        assertResponseStatus(id, SlaStatus.MET);
+    }
+
+    @Test
+    void aTechnicianCannotAnswerTheirOwnRequest() throws Exception {
+        Long id = service.createRequest("My own laptop", RequestCategory.HARDWARE, Priority.HIGH, technician).getId();
+        comment(id, technician, false);
+
+        assertResponseStatus(id, SlaStatus.ON_TRACK);
     }
 }
