@@ -1,21 +1,23 @@
-# ER Diyagramı (Entity-Relationship Diagram)
+# Entity-Relationship Diagram
 
-## Veritabanı Varlık-İlişki Modeli
+The columns below follow the Flyway baseline (`V1__baseline_schema.sql`).
 
 ```mermaid
 erDiagram
     USERS {
         bigint id PK
-        varchar username UK "Benzersiz kullanıcı adı"
+        varchar username UK "unique user name"
         varchar password "BCrypt hash"
         varchar full_name
         varchar role "EMPLOYEE | TECHNICIAN | MANAGER"
+        varchar notification_email "nullable"
+        boolean email_notifications_enabled "null counts as enabled"
     }
 
     SERVICE_REQUESTS {
         bigint id PK
         varchar category "HARDWARE | SOFTWARE | ACCESS | NETWORK"
-        text description
+        varchar description "max 255 characters"
         varchar status "OPEN | IN_PROGRESS | RESOLVED | CLOSED | REOPENED"
         varchar priority "LOW | MEDIUM | HIGH | CRITICAL"
         varchar sla_status "ON_TRACK | AT_RISK | BREACHED | MET"
@@ -23,8 +25,8 @@ erDiagram
         text resolution_notes
         timestamp created_at
         timestamp updated_at
-        timestamp resolved_at
-        timestamp closed_at
+        timestamp resolved_at "nullable"
+        timestamp closed_at "nullable"
         bigint requester_id FK
         bigint assigned_technician_id FK "nullable"
     }
@@ -33,12 +35,12 @@ erDiagram
         bigint id PK
         varchar action "REQUEST_CREATED | STATUS_CHANGED | ..."
         varchar entity_type
-        bigint entity_id
+        bigint entity_id "no foreign key"
         varchar old_value
         varchar new_value
         text details
         timestamp performed_at
-        bigint performed_by_id FK
+        bigint performed_by_id FK "nullable"
     }
 
     NOTIFICATIONS {
@@ -46,7 +48,7 @@ erDiagram
         varchar type "STATUS_CHANGED | TECHNICIAN_ASSIGNED | ..."
         varchar title
         text message
-        boolean read "default false"
+        boolean read
         timestamp created_at
         timestamp read_at "nullable"
         bigint recipient_id FK
@@ -56,19 +58,21 @@ erDiagram
     COMMENTS {
         bigint id PK
         text content
-        boolean internal "default false — dahili not"
+        boolean internal "true for an internal note"
         timestamp created_at
         timestamp updated_at
         bigint author_id FK
         bigint service_request_id FK
     }
 
-    USERS ||--o{ SERVICE_REQUESTS : "oluşturur (requester)"
-    USERS ||--o{ SERVICE_REQUESTS : "atanır (technician)"
-    USERS ||--o{ AUDIT_LOGS : "gerçekleştirir"
-    USERS ||--o{ NOTIFICATIONS : "alır (recipient)"
-    USERS ||--o{ COMMENTS : "yazar (author)"
-    SERVICE_REQUESTS ||--o{ NOTIFICATIONS : "ilişkili talep"
-    SERVICE_REQUESTS ||--o{ COMMENTS : "yorumlar"
-    SERVICE_REQUESTS ||--o{ AUDIT_LOGS : "denetim kaydı"
+    USERS ||--o{ SERVICE_REQUESTS : "opens (requester)"
+    USERS |o--o{ SERVICE_REQUESTS : "is assigned (technician)"
+    USERS |o--o{ AUDIT_LOGS : "performs"
+    USERS ||--o{ NOTIFICATIONS : "receives (recipient)"
+    USERS ||--o{ COMMENTS : "writes (author)"
+    SERVICE_REQUESTS |o--o{ NOTIFICATIONS : "related request"
+    SERVICE_REQUESTS ||--o{ COMMENTS : "has"
 ```
+
+An audit record refers to a request through `entity_type` and `entity_id`. There is no foreign key between the two
+tables, so the diagram shows no relationship line.

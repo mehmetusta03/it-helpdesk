@@ -1,87 +1,81 @@
-# Durum Makinesi Diyagramı (State Machine Diagram)
+# State Machine Diagram
 
-## Servis Talebi Durum Geçişleri
+The transitions are those of FR-21, and the conditions those of FR-25 – FR-28 in the [SRS](../SRS.md).
+
+## Service Request Status
 
 ```mermaid
 stateDiagram-v2
-    [*] --> OPEN : Talep oluşturuldu
+    [*] --> OPEN : request created
 
-    OPEN --> IN_PROGRESS : Teknisyen atandı
-    OPEN --> CLOSED : İptal edildi (Yönetici)
-
-    IN_PROGRESS --> RESOLVED : Teknisyen çözüm bildirdi
-    IN_PROGRESS --> OPEN : Teknisyen atanması kaldırıldı
-
-    RESOLVED --> CLOSED : Çalışan onayladı / otomatik kapandı
-    RESOLVED --> REOPENED : Çalışan yeniden açtı
-
-    REOPENED --> IN_PROGRESS : Teknisyen yeniden atandı
+    OPEN --> IN_PROGRESS : assigned technician or manager starts work
+    IN_PROGRESS --> RESOLVED : assigned technician or manager [resolution note exists]
+    RESOLVED --> CLOSED : requester or manager confirms
+    RESOLVED --> REOPENED : requester or manager [reopened fewer than 2 times]
+    REOPENED --> IN_PROGRESS : assigned technician or manager resumes work
 
     CLOSED --> [*]
 
-    state OPEN {
-        direction LR
-        [*] --> SLA_Hesaplandı
-        SLA_Hesaplandı --> Bildirim_Gönderildi
-    }
-
-    state IN_PROGRESS {
-        direction LR
-        [*] --> Üzerinde_Çalışılıyor
-        Üzerinde_Çalışılıyor --> SLA_Kontrolü
-    }
-
     note right of OPEN
-        SLA süresi başlar
-        Önceliğe göre deadline:
-        CRITICAL: 4 saat
-        HIGH: 8 saat
-        MEDIUM: 24 saat
-        LOW: 72 saat
+        SLA and first response deadlines start.
+        Assigning a technician does not change the status.
     end note
 
     note right of RESOLVED
-        SLA durumu belirlenir:
-        MET veya BREACHED
+        SLA result is set: MET or BREACHED
+    end note
+
+    note right of REOPENED
+        Resolution time and note are cleared
     end note
 ```
 
-## SLA Durum Geçişleri
+## Valid Status Transitions
+
+| Current status | Target status | Who | Condition |
+|---|---|---|---|
+| OPEN | IN_PROGRESS | Assigned technician, MANAGER | – |
+| IN_PROGRESS | RESOLVED | Assigned technician, MANAGER | A resolution note exists |
+| RESOLVED | CLOSED | Requester, MANAGER | – |
+| RESOLVED | REOPENED | Requester, MANAGER | Reopened fewer than 2 times |
+| REOPENED | IN_PROGRESS | Assigned technician, MANAGER | – |
+
+Every other transition is rejected. In particular, an OPEN request cannot be closed directly, and an IN_PROGRESS request
+cannot return to OPEN. CLOSED is final.
+
+| Priority | SLA (resolution) | First response |
+|---|---|---|
+| CRITICAL | 4 hours | 30 minutes |
+| HIGH | 8 hours | 1 hour |
+| MEDIUM | 24 hours | 4 hours |
+| LOW | 72 hours | 8 hours |
+
+## SLA Status
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ON_TRACK : Talep oluşturuldu
+    [*] --> ON_TRACK : request created
 
-    ON_TRACK --> AT_RISK : Deadline'a yaklaşıldı (%75)
-    ON_TRACK --> MET : Zamanında çözüldü
+    ON_TRACK --> AT_RISK : 75% of the SLA time used
+    AT_RISK --> BREACHED : 100% of the SLA time used
 
-    AT_RISK --> BREACHED : Deadline aşıldı
-    AT_RISK --> MET : Son anda çözüldü
-
-    BREACHED --> BREACHED : Çözüm bekleniyor
-    
+    ON_TRACK --> MET : resolved by the deadline
+    AT_RISK --> MET : resolved by the deadline
+    BREACHED --> [*] : resolved late, stays BREACHED
     MET --> [*]
-    BREACHED --> [*] : Çözüldü (gecikmeli)
 
-    note right of ON_TRACK
-        Talep oluşturulduğunda
-        başlangıç durumu
+    MET --> ON_TRACK : request reopened
+    BREACHED --> ON_TRACK : request reopened
+
+    note right of AT_RISK
+        The assigned technician gets a warning
     end note
 
     note right of BREACHED
-        Yöneticiye acil
-        bildirim gönderilir
+        The assigned technician is notified.
+        CRITICAL requests appear as a manager alert.
     end note
 ```
 
-## Geçerli Durum Geçişleri Tablosu
-
-| Mevcut Durum | Hedef Durum | Tetikleyen | Yetki |
-|---|---|---|---|
-| OPEN | IN_PROGRESS | Teknisyen ataması | MANAGER |
-| OPEN | CLOSED | Talep iptali | MANAGER |
-| IN_PROGRESS | RESOLVED | Çözüm bildirimi | TECHNICIAN |
-| IN_PROGRESS | OPEN | Atama kaldırma | MANAGER |
-| RESOLVED | CLOSED | Çözüm onayı | EMPLOYEE, MANAGER |
-| RESOLVED | REOPENED | Yeniden açma | EMPLOYEE |
-| REOPENED | IN_PROGRESS | Teknisyen yeniden ataması | MANAGER |
+A scheduled task evaluates unresolved requests every 60 seconds by default. After a reopening, it evaluates the request again
+from the original creation time.
