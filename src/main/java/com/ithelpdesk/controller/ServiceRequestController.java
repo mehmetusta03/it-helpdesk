@@ -51,7 +51,7 @@ public class ServiceRequestController {
 
     @PostMapping("/new")
     @Operation(summary = "Talep oluştur",
-            description = "Talep OPEN durumunda açılır; SLA son tarihi önceliğe göre hesaplanır.")
+            description = "Talep OPEN durumunda açılır; çözüm (SLA) ve ilk yanıt son tarihleri önceliğe göre hesaplanır.")
     public String createRequest(@RequestParam String description,
                                  @RequestParam RequestCategory category,
                                  @RequestParam Priority priority,
@@ -82,6 +82,7 @@ public class ServiceRequestController {
         model.addAttribute("user", user);
         model.addAttribute("statuses", transitionService.allowedTargets(request, user));
         model.addAttribute("canWork", transitionService.canWorkOn(request, user));
+        model.addAttribute("responseStatus", requestService.getResponseStatus(request));
         model.addAttribute("maxReopenings", StatusTransitionService.MAX_REOPENINGS);
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));

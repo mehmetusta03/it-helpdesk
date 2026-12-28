@@ -57,6 +57,7 @@ public class ServiceRequestService {
         LocalDateTime now = LocalDateTime.now(clock);
         request.setCreatedAt(now);
         request.setSlaDeadline(slaService.calculateDeadline(now, priority));
+        request.setResponseDeadline(now.plus(priority.getResponseDuration()));
 
         ServiceRequest saved = requestRepository.save(request);
 
@@ -140,6 +141,10 @@ public class ServiceRequestService {
         LocalDateTime now = LocalDateTime.now(clock);
         String details = "Status changed from " + oldStatus + " to " + newStatus;
         request.setStatus(newStatus);
+
+        if (newStatus == RequestStatus.IN_PROGRESS) {
+            request.recordResponse(now);
+        }
 
         if (newStatus == RequestStatus.RESOLVED) {
             request.setResolvedAt(now);
@@ -225,6 +230,12 @@ public class ServiceRequestService {
                 null, null, saved.getResolutionNotes(), author);
 
         return saved;
+    }
+
+    // --- First Response ---
+
+    public SlaStatus getResponseStatus(ServiceRequest request) {
+        return slaService.evaluateResponseStatus(request, LocalDateTime.now(clock));
     }
 
     // --- SLA Refresh ---

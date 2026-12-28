@@ -2,9 +2,11 @@ package com.ithelpdesk.service;
 
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.CommentRepository;
+import com.ithelpdesk.repository.ServiceRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,15 +15,21 @@ import java.util.List;
 public class CommentService {
 
     private final CommentRepository commentRepository;
+    private final ServiceRequestRepository requestRepository;
     private final AuditLogService auditLogService;
     private final NotificationService notificationService;
+    private final Clock clock;
 
     public CommentService(CommentRepository commentRepository,
+                          ServiceRequestRepository requestRepository,
                           AuditLogService auditLogService,
-                          NotificationService notificationService) {
+                          NotificationService notificationService,
+                          Clock clock) {
         this.commentRepository = commentRepository;
+        this.requestRepository = requestRepository;
         this.auditLogService = auditLogService;
         this.notificationService = notificationService;
+        this.clock = clock;
     }
 
     // --- Create ---
@@ -32,14 +40,20 @@ public class CommentService {
             throw new IllegalArgumentException("Çalışanlar dahili not ekleyemez.");
         }
 
+        LocalDateTime now = LocalDateTime.now(clock);
         Comment comment = new Comment();
         comment.setContent(content);
         comment.setInternal(internal);
         comment.setAuthor(author);
         comment.setServiceRequest(request);
-        comment.setCreatedAt(LocalDateTime.now());
+        comment.setCreatedAt(now);
 
         Comment saved = commentRepository.save(comment);
+
+        if (!internal && isSupportResponse(request, author)) {
+            request.recordResponse(now);
+            requestRepository.save(request);
+        }
 
         // Audit log
         auditLogService.log(
@@ -54,6 +68,12 @@ public class CommentService {
         notifyAboutComment(saved);
 
         return saved;
+    }
+
+    /** Staff commenting on their own request is not a response from support. */
+    private boolean isSupportResponse(ServiceRequest request, User author) {
+        return author.getRole() != Role.EMPLOYEE
+                && (request.getRequester() == null || !request.getRequester().getId().equals(author.getId()));
     }
 
     private void notifyAboutComment(Comment comment) {

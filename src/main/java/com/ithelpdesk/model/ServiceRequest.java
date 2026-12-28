@@ -42,6 +42,9 @@ public class ServiceRequest {
 
     private int reopenCount;
 
+    private LocalDateTime responseDeadline;
+    private LocalDateTime firstRespondedAt;
+
     @ManyToOne
     @JoinColumn(name = "requester_id")
     private User requester;
@@ -103,6 +106,18 @@ public class ServiceRequest {
 
     public int getReopenCount() { return reopenCount; }
     public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
+
+    public LocalDateTime getResponseDeadline() { return responseDeadline; }
+    public void setResponseDeadline(LocalDateTime responseDeadline) { this.responseDeadline = responseDeadline; }
+
+    public LocalDateTime getFirstRespondedAt() { return firstRespondedAt; }
+
+    /** Later responses do not move the time of the first one. */
+    public void recordResponse(LocalDateTime respondedAt) {
+        if (firstRespondedAt == null) {
+            firstRespondedAt = respondedAt;
+        }
+    }
 
     public User getRequester() { return requester; }
     public void setRequester(User requester) { this.requester = requester; }
