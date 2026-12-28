@@ -29,7 +29,13 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User register(String username, String password, String fullName, Role role) {
+    /** Self-registration never grants a privileged role; a manager changes roles afterwards. */
+    public User register(String username, String password, String fullName) {
+        return createUser(username, password, fullName, Role.EMPLOYEE);
+    }
+
+    private User createUser(String username, String password, String fullName, Role role) {
+        requireLongEnough(password, "Şifre");
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Username already exists: " + username);
         }
@@ -61,9 +67,7 @@ public class UserService {
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IllegalArgumentException("Mevcut şifre hatalı.");
         }
-        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
-            throw new IllegalArgumentException("Yeni şifre en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
-        }
+        requireLongEnough(newPassword, "Yeni şifre");
         if (!newPassword.equals(confirmPassword)) {
             throw new IllegalArgumentException("Yeni şifreler eşleşmiyor.");
         }
@@ -71,6 +75,12 @@ public class UserService {
             throw new IllegalArgumentException("Yeni şifre mevcut şifreden farklı olmalıdır.");
         }
         user.setPassword(passwordEncoder.encode(newPassword));
+    }
+
+    private void requireLongEnough(String password, String label) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException(label + " en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
+        }
     }
 
     public Optional<User> findByUsername(String username) {

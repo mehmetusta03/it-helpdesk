@@ -1,11 +1,9 @@
 package com.ithelpdesk.controller;
 
-import com.ithelpdesk.model.Role;
 import com.ithelpdesk.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -29,21 +27,20 @@ public class AuthController {
 
     @GetMapping("/register")
     @Operation(summary = "Kayıt sayfası")
-    public String registerPage(Model model) {
-        model.addAttribute("roles", Role.values());
+    public String registerPage() {
         return "register";
     }
 
     @PostMapping("/register")
     @Operation(summary = "Yeni kullanıcı kaydet",
-            description = "Başarılıysa `/login`, kullanıcı adı alınmışsa hata mesajıyla `/register` sayfasına yönlendirir.")
+            description = "Hesap her zaman EMPLOYEE rolüyle açılır; şifre en az 8 karakter olmalıdır. Başarılıysa `/login`, "
+                    + "değilse hata mesajıyla `/register` sayfasına yönlendirir.")
     public String register(@RequestParam String username,
                            @RequestParam String password,
                            @RequestParam String fullName,
-                           @RequestParam Role role,
                            RedirectAttributes redirectAttributes) {
         try {
-            userService.register(username, password, fullName, role);
+            userService.register(username, password, fullName);
             redirectAttributes.addFlashAttribute("success", "Kayıt başarılı! Giriş yapabilirsiniz.");
             return "redirect:/login";
         } catch (IllegalArgumentException e) {
