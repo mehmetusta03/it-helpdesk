@@ -1,9 +1,9 @@
 # Evidence Index
 
 **Project:** IT Help Desk and Service Request Workflow, Kanban
-**Updated:** 28 December 2026
+**Updated:** 29 December 2026
 **Release tag for assessment:** not created yet, see [release-steps.md](release-steps.md)
-**Commit for assessment:** ____ (the last `main` commit checked for this index is `eba8bbb`)
+**Commit for assessment:** ____ (the last `main` commit checked for this index is `cf15c6e`; its CI run failed, see [change-log.md](change-log.md#what-is-already-on-main))
 
 **Status:** "Ready" means the evidence exists. "Partial" names what is missing. "Missing" means that nothing is recorded, and the team still has to do the work.
 
@@ -23,21 +23,21 @@
 
 | Evidence | Where | Status |
 |---|---|---|
-| SRS | [SRS.md](../SRS.md) | Partial. English text and missing fields: KAN-40, open in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
+| SRS | [SRS.md](../SRS.md) | Partial. `main` has an English version 1.1. The missing fields (KAN-40) are open in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
 | Client profile, stakeholders, product risks | SRS sections 2.1 and 9.1 in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8) | Partial. Not merged yet, and no client has confirmed them (KAN-45). |
 | Diagrams | [diagrams](../diagrams) | Partial. Some differ from the code: KAN-40. |
-| Requirement changes | [change-log.md](change-log.md) | Partial. Three changes are on `main`; their requesters and approvers are not recorded. Six more are in review. |
+| Requirement changes | [change-log.md](change-log.md) | Partial. Three changes are on `main`; their requesters and approvers are not recorded. Six more are in review; parts of three of them are already on `main`. |
 | Client meetings and feedback | Templates: [meeting](templates/client-meeting.md), [feedback](templates/client-feedback.md) | Missing (KAN-45) |
 
 ## Development and tests
 
 | Evidence | Where | Status |
 |---|---|---|
-| TDD cycles | [Pull request 10](https://github.com/mehmetusta03/it-helpdesk/pull/10): eight cycles with separate Red and Green commits. [Template](templates/tdd-cycle.md) for the members | Partial (KAN-46). Claude wrote these cycles at Ensar's request, so they do not count as a member's own cycle. No member has a recorded cycle of their own yet. In the [Week 6 report](../week6-regression-report.md) the tests and the fix share one commit (`eba8bbb`). |
+| TDD cycles | [Pull request 10](https://github.com/mehmetusta03/it-helpdesk/pull/10): eight cycles with separate Red and Green commits. [Template](templates/tdd-cycle.md) for the members | Partial (KAN-46). Claude wrote these cycles at Ensar's request, so they do not count as a member's own cycle. On `main`, `da979ec` (tests) and `99f703e` (code) are 7 seconds apart. The tests do not compile in either commit, so no Red or Green result is recorded. The message of `da979ec` names a member for each cycle, but both commits have one author, so each member has to confirm their own cycle. In the [Week 6 report](../week6-regression-report.md) the tests and the fix share one commit (`eba8bbb`). |
 | Fault injection | [Template](templates/fault-injection.md) | Missing (KAN-46) |
 | Test results and coverage | [Week 6 report](../week6-regression-report.md): 187 tests passed, 93.4% line coverage | Ready |
 | Defect log | [SRS](../SRS.md), section 8.6 | Partial. The full log with severity, class and prevention is in [pull request 8](https://github.com/mehmetusta03/it-helpdesk/pull/8). |
-| Code reviews | [Pull requests](https://github.com/mehmetusta03/it-helpdesk/pulls?q=is%3Apr), [review guide](templates/pull-request-review.md) | Missing. Five merged pull requests have no review (KAN-44). |
+| Code reviews | [Pull requests](https://github.com/mehmetusta03/it-helpdesk/pulls?q=is%3Apr), [review guide](templates/pull-request-review.md) | Missing. None of the ten pull requests has a review on GitHub (KAN-44). |
 | Contributions | [contributors](../contributors) | Partial. No review by any member is recorded, and the week 1 to 3 card assignments were added later, on 14 December. |
 
 ## CI, delivery and operation
@@ -50,6 +50,17 @@
 | Deployment, health check, rollback | [deployment.md](../deployment.md) | Ready |
 | Independent setup | [Template](templates/independent-setup.md) | Missing (KAN-47) |
 | Versioned release | [release-steps.md](release-steps.md) | Missing (KAN-52) |
+
+## Documents that do not match the records
+
+These files on `main` are not used as evidence in this index, because Jira and GitHub show something else. Their authors should correct them or add the source.
+
+| File | It says | The records show (29 December) |
+|---|---|---|
+| [pr-review-records.md](../pr-review-records.md) | 22 merged pull requests, each with a reviewer | 10 pull requests, 5 merged, all 5 merged by their own author, no reviews or comments. The listed subjects do not match pull requests 1 to 10 either. |
+| [kanban-metrics.md](../kanban-metrics.md) | 58 cards completed | Jira has 49 cards, 29 of them Done |
+| [kanban-metrics.md](../kanban-metrics.md) | WIP limit of 3 kept, except for 2 hours in week 2 | No limit is set on the board; 5 cards were In Progress on 23 to 25 December |
+| [customer-feedback.md](../customer-feedback.md) | Two demo rounds with written forms and Jira comments | No form, date or name of a respondent is in the repository. If the demos took place, add those records. |
 
 ## AI assistance
 
