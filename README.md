@@ -55,29 +55,29 @@ Application runs at `http://localhost:8080`
 - Kanban board visualization
 - Request categorization (Hardware, Software, Access, Network)
 
-## API dokümantasyonu (Swagger)
+## API documentation (Swagger)
 
-Uygulamaya giriş yaptıktan sonra `http://localhost:8080/swagger-ui.html` adresinden tüm endpoint'ler
-incelenebilir. Ayrıntılar: [docs/api.md](docs/api.md).
+After signing in, all endpoints can be browsed at `http://localhost:8080/swagger-ui.html`.
+Details: [docs/api.md](docs/api.md).
 
-## E-posta bildirimleri
+## Email notifications
 
-Spring Mail varsayılan olarak kapalıdır. Docker Compose kullanıyorsanız
-`.env.example` dosyasındaki e-posta ayarlarını `.env` dosyanıza ekleyin.
-Maven ile çalıştırırken aynı değişkenleri uygulamanın ortamında tanımlayın.
+Spring Mail is off by default. If you use Docker Compose, add the email settings from
+`.env.example` to your `.env` file. When running with Maven, define the same variables
+in the application's environment.
 
-1. `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` ve
-   `SPRING_MAIL_PASSWORD` değerlerini SMTP sunucunuza göre ayarlayın.
-   Varsayılan olarak 587 numaralı port, kimlik doğrulama ve STARTTLS kullanılır.
-2. `HELPDESK_MAIL_FROM` değerini izin verilen gönderici adresiyle değiştirin.
-   `HELPDESK_MAIL_ENABLED=true` ayarlayıp uygulamayı yeniden başlatın.
-3. **Bildirimler** sayfasında kendi e-posta adresinizi kaydedin.
-   Gönderimi durdurmak için alanı boşaltıp kaydedin.
+1. Set `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` and
+   `SPRING_MAIL_PASSWORD` for your SMTP server.
+   Port 587, authentication and STARTTLS are used by default.
+2. Change `HELPDESK_MAIL_FROM` to a permitted sender address.
+   Set `HELPDESK_MAIL_ENABLED=true` and restart the application.
+3. Save your own email address on the notifications page ("Bildirimler" in the interface).
+   To stop delivery, clear the field and save.
 
-E-postada olay türü ve varsa talep numarası yer alır. Talep açıklamaları ve
-yorumlar uygulamada kalır. Gönderim veritabanı işlemi tamamlandıktan sonra
-denenir. SMTP hatasında uygulama içi bildirim korunur ve otomatik tekrar yapılmaz.
+The email contains the event type and, if there is one, the request number. Request descriptions
+and comments stay in the application. Delivery is attempted after the database transaction
+completes. If SMTP fails, the in-app notification is kept and there is no automatic retry.
 
-Aktif taleplerin SLA durumu varsayılan olarak dakikada bir kontrol edilir.
-Kontrol aralığı `helpdesk.sla.refresh-ms` ile milisaniye cinsinden ayarlanabilir.
-Risk ve ihlal bildirimleri ilgili duruma geçildiğinde atanmış teknisyene iletilir.
+The SLA status of active requests is checked once a minute by default.
+The interval can be set in milliseconds with `helpdesk.sla.refresh-ms`.
+At-risk and breach notifications are sent to the assigned technician when the request enters that state.

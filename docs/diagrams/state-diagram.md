@@ -1,87 +1,81 @@
 # State Machine Diagram
 
-## Service Request State Transitions
+The transitions are those of FR-21, and the conditions those of FR-25 – FR-28 in the [SRS](../SRS.md).
+
+## Service Request Status
 
 ```mermaid
 stateDiagram-v2
-    [*] --> OPEN : Request created
+    [*] --> OPEN : request created
 
-    OPEN --> IN_PROGRESS : Technician assigned
-    OPEN --> CLOSED : Cancelled (Manager)
-
-    IN_PROGRESS --> RESOLVED : Technician reported resolution
-    IN_PROGRESS --> OPEN : Technician assignment removed
-
-    RESOLVED --> CLOSED : Employee approved / auto-closed
-    RESOLVED --> REOPENED : Employee reopened
-
-    REOPENED --> IN_PROGRESS : Technician reassigned
+    OPEN --> IN_PROGRESS : assigned technician or manager starts work
+    IN_PROGRESS --> RESOLVED : assigned technician or manager [resolution note exists]
+    RESOLVED --> CLOSED : requester or manager confirms
+    RESOLVED --> REOPENED : requester or manager [reopened fewer than 3 times]
+    REOPENED --> IN_PROGRESS : assigned technician or manager resumes work
 
     CLOSED --> [*]
 
-    state OPEN {
-        direction LR
-        [*] --> SLA_Calculated
-        SLA_Calculated --> Notification_Sent
-    }
-
-    state IN_PROGRESS {
-        direction LR
-        [*] --> Being_Worked_On
-        Being_Worked_On --> SLA_Check
-    }
-
     note right of OPEN
-        SLA timer starts
-        Deadline by priority:
-        CRITICAL: 4 hours
-        HIGH: 8 hours
-        MEDIUM: 24 hours
-        LOW: 72 hours
+        SLA and first response deadlines start.
+        Assigning a technician does not change the status.
     end note
 
     note right of RESOLVED
-        SLA status determined:
-        MET or BREACHED
+        SLA result is set: MET or BREACHED
+    end note
+
+    note right of REOPENED
+        Resolution time and note are cleared
     end note
 ```
 
-## SLA State Transitions
+## Valid Status Transitions
+
+| Current status | Target status | Who | Condition |
+|---|---|---|---|
+| OPEN | IN_PROGRESS | Assigned technician, MANAGER | – |
+| IN_PROGRESS | RESOLVED | Assigned technician, MANAGER | A resolution note exists |
+| RESOLVED | CLOSED | Requester, MANAGER | – |
+| RESOLVED | REOPENED | Requester, MANAGER | Reopened fewer than 3 times |
+| REOPENED | IN_PROGRESS | Assigned technician, MANAGER | – |
+
+Every other transition is rejected. In particular, an OPEN request cannot be closed directly, and an IN_PROGRESS request
+cannot return to OPEN. CLOSED is final.
+
+| Priority | SLA (resolution) | First response |
+|---|---|---|
+| CRITICAL | 4 hours | 30 minutes |
+| HIGH | 8 hours | 1 hour |
+| MEDIUM | 24 hours | 4 hours |
+| LOW | 72 hours | 8 hours |
+
+## SLA Status
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ON_TRACK : Request created
+    [*] --> ON_TRACK : request created
 
-    ON_TRACK --> AT_RISK : Approaching deadline (75%)
-    ON_TRACK --> MET : Resolved on time
+    ON_TRACK --> AT_RISK : 75% of the SLA time used
+    AT_RISK --> BREACHED : 100% of the SLA time used
 
-    AT_RISK --> BREACHED : Deadline exceeded
-    AT_RISK --> MET : Resolved at the last moment
-
-    BREACHED --> BREACHED : Awaiting resolution
-    
+    ON_TRACK --> MET : resolved by the deadline
+    AT_RISK --> MET : resolved by the deadline
+    BREACHED --> [*] : resolved late, stays BREACHED
     MET --> [*]
-    BREACHED --> [*] : Resolved (delayed)
 
-    note right of ON_TRACK
-        Initial state when
-        request is created
+    MET --> ON_TRACK : request reopened
+    BREACHED --> ON_TRACK : request reopened
+
+    note right of AT_RISK
+        The assigned technician gets a warning
     end note
 
     note right of BREACHED
-        Urgent notification
-        sent to Manager
+        The assigned technician is notified.
+        CRITICAL requests appear as a manager alert.
     end note
 ```
 
-## Valid State Transitions Table
-
-| Current State | Target State | Trigger | Authorization |
-|---|---|---|---|
-| OPEN | IN_PROGRESS | Technician assignment | MANAGER |
-| OPEN | CLOSED | Request cancellation | MANAGER |
-| IN_PROGRESS | RESOLVED | Resolution report | TECHNICIAN |
-| IN_PROGRESS | OPEN | Assignment removal | MANAGER |
-| RESOLVED | CLOSED | Resolution approval | EMPLOYEE, MANAGER |
-| RESOLVED | REOPENED | Reopen request | EMPLOYEE |
-| REOPENED | IN_PROGRESS | Technician reassignment | MANAGER |
+A scheduled task evaluates unresolved requests every 60 seconds by default. After a reopening, it evaluates the request again
+from the original creation time.

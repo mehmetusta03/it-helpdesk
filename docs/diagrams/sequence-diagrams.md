@@ -1,166 +1,184 @@
 # Sequence Diagrams
 
+The application renders HTML. A successful or rejected POST request answers with a redirect (302), and the next page shows a
+success or error message.
+
 ## 1. Service Request Lifecycle
 
 ```mermaid
 sequenceDiagram
     actor E as Employee
-    actor T as Technician
     actor M as Manager
-    participant C as Controller
-    participant SRS as ServiceRequestService
-    participant STS as StatusTransitionService
-    participant SLA as SlaService
-    participant NS as NotificationService
-    participant ALS as AuditLogService
-    participant DB as PostgreSQL
+    actor T as Assigned technician
+    participant C as ServiceRequestController
+    participant S as ServiceRequestService
+    participant V as StatusTransitionService
+    participant L as SlaService
+    participant A as AuditLogService
+    participant N as NotificationService
 
-    E->>C: POST /requests (create request)
-    C->>SRS: createRequest(dto, requester)
-    SRS->>SLA: calculateDeadline(priority)
-    SLA-->>SRS: slaDeadline
-    SRS->>DB: save(request) [status=OPEN]
-    SRS->>ALS: log(REQUEST_CREATED)
-    ALS->>DB: save(auditLog)
-    SRS->>NS: notifyNewRequest(request)
-    NS->>DB: save(notification)
-    SRS-->>C: ServiceRequest
-    C-->>E: 201 Created
+    E->>C: POST /requests/new
+    C->>S: createRequest(description, category, priority, requester)
+    S->>L: calculateDeadline(createdAt, priority)
+    L-->>S: SLA deadline
+    S->>S: set first response deadline
+    S->>S: save request (OPEN)
+    S->>A: log(REQUEST_CREATED)
+    S-->>C: request
+    C-->>E: 302 /dashboard
 
-    M->>C: PUT /requests/{id}/assign (assign technician)
-    C->>SRS: assignTechnician(id, techId)
-    SRS->>STS: validateTransition(OPEN → IN_PROGRESS)
-    STS-->>SRS: valid
-    SRS->>DB: update(request) [status=IN_PROGRESS]
-    SRS->>ALS: log(TECHNICIAN_ASSIGNED)
-    SRS->>NS: notifyAssignment(request, tech)
-    NS->>DB: save(notification)
-    SRS-->>C: updated request
-    C-->>M: 200 OK
+    M->>C: POST /requests/{id}/assign
+    C->>S: assignTechnician(id, technicianId, ...)
+    S->>V: validateAssignment(MANAGER)
+    S->>S: save technician (status stays OPEN)
+    S->>A: log(TECHNICIAN_ASSIGNED)
+    S->>N: notifyAssignment(request, technician)
+    C-->>M: 302 /requests/{id}
 
-    T->>C: PUT /requests/{id}/resolve (resolve)
-    C->>SRS: resolveRequest(id, notes)
-    SRS->>STS: validateTransition(IN_PROGRESS → RESOLVED)
-    STS-->>SRS: valid
-    SRS->>SLA: checkSlaStatus(request)
-    SLA-->>SRS: MET / BREACHED
-    SRS->>DB: update(request) [status=RESOLVED]
-    SRS->>ALS: log(STATUS_CHANGED)
-    SRS->>NS: notifyResolution(request)
-    NS->>DB: save(notification)
-    SRS-->>C: updated request
-    C-->>T: 200 OK
+    T->>C: POST /requests/{id}/status (IN_PROGRESS)
+    C->>S: changeStatus(...)
+    S->>S: record first response
+    S->>A: log(STATUS_CHANGED)
+    S->>N: notifyStatusChange(...)
+    C-->>T: 302 /requests/{id}
 
-    E->>C: PUT /requests/{id}/close (close)
-    C->>SRS: closeRequest(id)
-    SRS->>STS: validateTransition(RESOLVED → CLOSED)
-    SRS-->>C: updated request [status=CLOSED]
-    C-->>E: 200 OK
+    T->>C: POST /requests/{id}/resolve (note)
+    C->>S: addResolutionNotes(...)
+    S->>A: log(RESOLUTION_ADDED)
+    C-->>T: 302 /requests/{id}
+
+    T->>C: POST /requests/{id}/status (RESOLVED)
+    C->>S: changeStatus(...)
+    S->>L: evaluateSlaStatus(request, now)
+    L-->>S: MET or BREACHED
+    S->>A: log(STATUS_CHANGED)
+    S->>N: notifyStatusChange(...)
+    C-->>T: 302 /requests/{id}
+
+    E->>C: POST /requests/{id}/status (CLOSED)
+    C->>S: changeStatus(...)
+    S->>S: set closing time
+    S->>A: log(STATUS_CHANGED)
+    S->>N: notifyStatusChange(...)
+    C-->>E: 302 /requests/{id}
 ```
 
-## 2. Notification Flow
+## 2. Rejected Status Change (failure path)
 
 ```mermaid
 sequenceDiagram
-    participant SRS as ServiceRequestService
-    participant NS as NotificationService
-    participant DB as PostgreSQL
-    participant UI as Thymeleaf UI
+    actor U as User
+    participant C as ServiceRequestController
+    participant S as ServiceRequestService
+    participant V as StatusTransitionService
+
+    U->>C: POST /requests/{id}/status (target)
+    C->>S: changeStatus(...)
+    S->>V: validateTransition, validateActor, validateConditions
+    alt Transition is not valid
+        V-->>S: InvalidTransitionException
+    else User is not the responsible person or a manager
+        V-->>S: UnauthorizedActionException
+    else RESOLVED without a note, or fourth reopening
+        V-->>S: InvalidTransitionException
+    end
+    S-->>C: exception, nothing is saved
+    Note over C,S: No audit record and no notification
+    C-->>U: 302 with error message, status unchanged
+```
+
+## 3. Notification Flow
+
+```mermaid
+sequenceDiagram
+    participant S as ServiceRequestService
+    participant N as NotificationService
+    participant R as NotificationRepository
+    participant M as NotificationEmailService
+    participant C as NotificationController
     actor U as User
 
-    SRS->>NS: createNotification(type, recipient, request)
-    NS->>NS: buildTitle(type)
-    NS->>NS: buildMessage(type, request)
-    NS->>DB: save(notification) [read=false]
-    NS-->>SRS: notification saved
+    S->>N: notifyStatusChange(request, old, new)
+    N->>R: save(notification, read=false)
+    opt Recipient turned email on
+        N-->>M: event, delivered after commit
+        M->>M: send, or log the SMTP error
+    end
 
-    U->>UI: Click notification icon
-    UI->>NS: getUnreadNotifications(userId)
-    NS->>DB: SELECT * WHERE recipient_id=? AND read=false
-    DB-->>NS: notifications[]
-    NS-->>UI: unread notification list
-    UI-->>U: Display notification list
+    U->>C: GET /notifications
+    C->>N: getNotificationsForUserPaged(user, page)
+    N->>R: find by recipient
+    C-->>U: notification list
 
-    U->>UI: Mark notification as read
-    UI->>NS: markAsRead(notificationId, authenticatedRecipient)
-    NS->>DB: SELECT WHERE id=? AND recipient_id=?
-    alt Owned notification
-        NS->>DB: UPDATE read=true, read_at=now()
-        NS-->>UI: success
-        UI-->>U: Notification marked as read
+    U->>C: POST /notifications/{id}/read
+    C->>N: markAsRead(id, signed-in user)
+    N->>R: find by id and recipient
+    alt Own notification
+        N->>R: save(read=true, readAt=now)
+        C-->>U: 302, marked as read
     else Missing or foreign notification
-        NS-->>UI: generic not-found error (no mutation)
-        UI-->>U: Notification not found
+        N-->>C: generic "not found" error
+        C-->>U: 302 with error message, nothing changed
     end
 ```
 
-## 3. Comment and Internal Note Flow
-
-```mermaid
-sequenceDiagram
-    actor E as Employee
-    actor T as Technician
-    participant C as CommentController
-    participant CS as CommentService
-    participant NS as NotificationService
-    participant ALS as AuditLogService
-    participant DB as PostgreSQL
-
-    E->>C: POST /requests/{id}/comments (add comment)
-    C->>CS: addComment(requestId, content, internal=false, author)
-    CS->>DB: save(comment) [internal=false]
-    CS->>ALS: log(COMMENT_ADDED)
-    CS->>NS: notifyNewComment(comment)
-    CS-->>C: Comment
-    C-->>E: 201 Created
-
-    T->>C: POST /requests/{id}/comments (internal note)
-    C->>CS: addComment(requestId, content, internal=true, author)
-    CS->>DB: save(comment) [internal=true]
-    CS->>ALS: log(INTERNAL_NOTE_ADDED)
-    CS-->>C: Comment
-    C-->>T: 201 Created
-
-    Note over E,DB: Internal notes are visible only to TECHNICIAN and MANAGER roles
-
-    E->>C: GET /requests/{id}/comments
-    C->>CS: getComments(requestId, userRole=EMPLOYEE)
-    CS->>DB: SELECT * WHERE internal=false
-    DB-->>CS: public comments only
-    CS-->>C: filtered comments
-    C-->>E: Public comments only
-
-    T->>C: GET /requests/{id}/comments
-    C->>CS: getComments(requestId, userRole=TECHNICIAN)
-    CS->>DB: SELECT * (all comments)
-    DB-->>CS: all comments including internal
-    CS-->>C: all comments
-    C-->>T: Public comments + internal notes
-```
-
-## 4. User Authentication Flow
+## 4. Comment and Internal Note Flow
 
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant LC as LoginController
-    participant SS as Spring Security
-    participant US as UserService
-    participant DB as PostgreSQL
+    participant C as ServiceRequestController
+    participant CS as CommentService
+    participant A as AuditLogService
+    participant N as NotificationService
 
-    U->>LC: POST /login (username, password)
-    LC->>SS: authenticate(credentials)
-    SS->>US: loadUserByUsername(username)
-    US->>DB: SELECT * FROM users WHERE username=?
-    DB-->>US: User entity
-    US-->>SS: UserDetails
-    SS->>SS: BCrypt.matches(password, hash)
-    alt Success
-        SS-->>LC: Authentication success
-        LC->>LC: Create session
-        LC-->>U: 302 Redirect → /dashboard
-    else Failure
-        SS-->>LC: Authentication failed
-        LC-->>U: 302 Redirect → /login?error
+    U->>C: POST /requests/{id}/comments (content, internal)
+    alt Employee, and the request belongs to someone else
+        C-->>U: 302 /dashboard with error message, nothing is saved
+    else Employee sends internal=true
+        C->>CS: addComment(...)
+        CS-->>C: error
+        C-->>U: 302 with error message
+    else Allowed
+        C->>CS: addComment(request, author, content, internal)
+        CS->>CS: save comment, record first response if it is one
+        CS->>A: log(COMMENT_ADDED)
+        alt Public comment
+            CS->>N: notify requester and technician, except the author
+        else Internal note
+            CS->>N: notify assigned technician, except the author
+        end
+        C-->>U: 302 /requests/{id}
+    end
+
+    U->>C: GET /requests/{id}
+    C->>CS: getCommentsForRequest(request, role)
+    alt EMPLOYEE
+        CS-->>C: public comments only
+    else TECHNICIAN or MANAGER
+        CS-->>C: public comments and internal notes
+    end
+    C-->>U: detail page
+```
+
+## 5. Sign-in Flow
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant SS as Spring Security
+    participant D as CustomUserDetailsService
+    participant R as UserRepository
+
+    U->>SS: POST /login (user name, password, CSRF token)
+    SS->>D: loadUserByUsername(username)
+    D->>R: findByUsername(username)
+    R-->>D: user, or nothing
+    D-->>SS: UserDetails with BCrypt hash and role
+    SS->>SS: compare password with hash
+    alt Correct
+        SS-->>U: 302 /dashboard, session opened
+    else Wrong password or unknown user
+        SS-->>U: 302 /login?error
     end
 ```
