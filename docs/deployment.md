@@ -2,25 +2,23 @@
 
 **Version:** 1.0 (final, 28 December 2026) · **Jira:** KAN-30 · **Prepared by:** Ruhi Ensar Baştopçu
 
-This document explains how to install, update, back up and monitor the application in the development and
-production environments. The deploy scripts and the application interface print Turkish messages; where this guide
-quotes one, a translation follows it.
+This document explains how to set up, update, back up, and monitor the application in both development and production environments.
 
 | What do you want to do? | Section |
 |---|---|
-| Try the application on my own computer | [2](#2-quick-start) |
-| Install it on a server | [3](#3-production-deployment-automated-script), then [the checklist in section 15](#15-go-live-checklist) |
+| Try the application on my computer | [2](#2-quick-start) |
+| Deploy to a server | [3](#3-production-deployment-automated-script), then [the checklist in section 15](#15-go-live-checklist) |
 | Change settings or email | [4](#4-environment-variables) |
-| Back up or restore | [12](#12-backup-and-restore) |
-| Move to a new version or return to an old one | [13](#13-update-and-rollback) |
+| Take a backup or restore | [12](#12-backup-and-restore) |
+| Upgrade to a new version or roll back | [13](#13-upgrade-and-rollback) |
 | Add a domain name and HTTPS | [14](#14-https-and-domain-name) |
-| Solve an error | [9](#9-troubleshooting) |
+| Troubleshoot an issue | [9](#9-troubleshooting) |
 
 ## 1. Requirements
-- Docker and Docker Compose **v2.24 or later** (Docker Desktop, or Docker Engine + the Compose plugin on Linux).
+- Docker and Docker Compose **v2.24 or later** (Docker Desktop or Docker Engine + Compose plugin on Linux).
   Check the version with `docker compose version`.
-- Free ports: **8080** (application) and, in development, **5432** (PostgreSQL).
-  With the production settings (section 3) the PostgreSQL port is not published.
+- Available ports: **8080** (application) and **5432** (PostgreSQL) in development.
+  In production settings (section 3), the PostgreSQL port is not exposed externally.
 - For the deploy script: `bash` on Linux/macOS, PowerShell 5.1+ on Windows (included with Windows), and `git`.
 
 ## 2. Quick Start
@@ -31,29 +29,28 @@ cd it-helpdesk
 
 # (Optional) set your own passwords
 cp .env.example .env
-# edit the .env file
+# Edit the .env file
 
 docker compose up --build
 ```
 
-The application opens at `http://localhost:8080`. The first build can take a few minutes because it downloads the
-dependencies; later builds are faster thanks to the Docker layer cache.
+The application opens at `http://localhost:8080`. The first build may take several minutes to download
+dependencies; subsequent builds are faster thanks to Docker layer caching.
 
-If you do not create `.env`, the default (development) values in `docker-compose.yml` are used.
+If you don't create a `.env` file, the default (development) values in `docker-compose.yml` are used.
 
-This command is for **development**: the demo users are loaded and the PostgreSQL port is published.
-To install on a server, use the deploy script in section 3.
+This command is for **development**: demo users are loaded and the PostgreSQL port is exposed.
+For server deployment, use the deploy script in section 3.
 
-## 3. Production Deployment (automated script)
+## 3. Production Deployment (Automated Script)
 
-Production is installed with one command. The script pulls the latest code, builds the image, starts the containers
-with the production settings and waits until the application is healthy.
+Production setup is done with a single command. The script pulls the latest code, builds the image,
+starts containers with production settings, and waits until the application is healthy.
 
 ```bash
-# Once, at the first installation:
+# First-time setup (once):
 cp .env.example .env              # Windows: Copy-Item .env.example .env
-# In .env, change at least POSTGRES_PASSWORD to a strong password, and enter the first manager account
-# in HELPDESK_ADMIN_USERNAME and HELPDESK_ADMIN_PASSWORD.
+# In .env, change at least POSTGRES_PASSWORD to a strong password.
 
 # Linux / macOS / Git Bash
 ./scripts/deploy.sh
@@ -62,35 +59,35 @@ cp .env.example .env              # Windows: Copy-Item .env.example .env
 .\scripts\deploy.ps1
 ```
 
-For every later update, run the same command again. Data is kept because it is stored in the `pgdata` volume;
-new migrations are applied automatically when the application starts.
+For subsequent updates, simply run the same command again. Data persists in the `pgdata` volume
+and is not deleted; new migrations are applied automatically when the application starts.
 
-### What the script does
-1. **Pre-checks:** It checks that `docker`, `docker compose` and the Docker service work, that the `.env` file exists,
-   and that `POSTGRES_PASSWORD` is not empty or left at a default value (`change-me`, `helpdesk_pass`).
-2. **`git pull --ff-only`:** It pulls the latest code. If there are local changes or a diverged history, the script
-   stops (it does not silently merge the code on the server).
+### Script Steps
+1. **Pre-checks:** Verifies that `docker`, `docker compose`, and the Docker service are running; that the
+   `.env` file exists; and that `POSTGRES_PASSWORD` is not empty or set to a default value (`change-me`, `helpdesk_pass`).
+2. **`git pull --ff-only`:** Pulls the latest code. If there are local changes or diverged history, the script
+   stops (it does not silently merge code on the server).
 3. **Build:** `docker compose build`
-4. **Start:** `docker compose up -d --remove-orphans --wait`. The containers start in the background and the script
-   waits for the health checks of both the database and the application.
-5. **Result:** On success it prints the container status and the address, and removes old untagged images
-   (`docker image prune -f`). If the time runs out, it shows the last 100 log lines of the application and exits
-   with **error code 1** (so the failure can be caught when the script is called from CI or another script).
+4. **Start:** `docker compose up -d --remove-orphans --wait`. Containers start in the background, and the
+   script waits for both the database and application health checks.
+5. **Result:** On success, container status and address are printed, and old untagged images are cleaned up
+   (`docker image prune -f`). If the timeout expires, the last 100 log lines of the application are shown,
+   and the script exits with **error code 1** (allowing error capture when called from CI or another script).
 
 ### Options
 
 | Bash (`deploy.sh`) | PowerShell (`deploy.ps1`) | Description |
 |---|---|---|
-| `--skip-pull` | `-SkipPull` | Deploys the current code without `git pull` |
-| `--timeout 300` | `-Timeout 300` | Maximum wait for the health check (seconds, default 180). In Bash, the `DEPLOY_TIMEOUT` environment variable can also be used |
-| `--dev` | `-Dev` | Runs with the development settings, without `docker-compose.prod.yml` |
-| `--help` | `Get-Help .\scripts\deploy.ps1` | Shows usage information |
+| `--skip-pull` | `-SkipPull` | Deploy with existing code without running `git pull` |
+| `--timeout 300` | `-Timeout 300` | Maximum wait time for health check (seconds, default 180). In Bash, the `DEPLOY_TIMEOUT` environment variable can also be used |
+| `--dev` | `-Dev` | Run with development settings, without `docker-compose.prod.yml` |
+| `--help` | `Get-Help .\scripts\deploy.ps1` | Show usage information |
 
 If you get the error `running scripts is disabled on this system` on Windows:
 `powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1`
 
-### Production settings (`docker-compose.prod.yml`)
-The script applies `docker-compose.prod.yml` on top of `docker-compose.yml`. To run it by hand:
+### Production Settings (`docker-compose.prod.yml`)
+The script applies the `docker-compose.prod.yml` file on top of `docker-compose.yml`. To run manually:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
@@ -98,34 +95,23 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --
 
 | Setting | Development (`docker-compose.yml`) | Production (`+ docker-compose.prod.yml`) |
 |---|---|---|
-| PostgreSQL port | `5432` published | Not published; only the application container can reach it |
-| `POSTGRES_PASSWORD` | `helpdesk_pass` if not set | **Required**; compose does not start if it is missing from `.env` |
-| Demo users (`db/seed`) | Loaded | **Not loaded** (`FLYWAY_LOCATIONS=classpath:db/migration`; the value in `.env` is ignored) |
-| Restart | None | `restart: unless-stopped` (starts again after a crash or a server restart) |
+| PostgreSQL port | `5432` exposed | Not exposed; only the app container can access it |
+| `POSTGRES_PASSWORD` | `helpdesk_pass` if not set | **Required**; compose won't start without it in `.env` |
+| Demo users (`db/seed`) | Loaded | **Not loaded** (`FLYWAY_LOCATIONS=classpath:db/migration`, value in `.env` is ignored) |
+| Restart policy | None | `restart: unless-stopped` (auto-restart after crash or server reboot) |
 | Application port | `8080` | `APP_PORT` (default `8080`) |
 | Thymeleaf template cache | Off | On |
-| Swagger UI / OpenAPI document | On (requires sign-in) | Off |
-| Log size | Unlimited | At most 3 x 10 MB per container |
+| Swagger UI / OpenAPI docs | On (requires login) | Off |
+| Log size | Unlimited | Max 3 × 10 MB per container |
 
-#### First manager account
-Production has no demo users, and `/register` opens every account with the **EMPLOYEE** role. The first MANAGER account is
-created when the application starts, from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` (at least 8 characters) in
-the `.env` file:
+Since there are no demo users in production, create the first user from the `/register` page with the **MANAGER** role.
+This page is publicly accessible and allows role selection; if the server is internet-facing, restrict it as described in section 14.
 
-- This happens only if the database has no MANAGER. Later starts do not change the password or add an account.
-- If the user name is already taken, that account does not become a manager. The log shows a warning; choose another name.
-- If the values are empty, the application starts, but the log shows the warning `No MANAGER account exists`. If the
-  password is too short, the application does not start.
-
-After the first sign-in, change the password on the `/profile` page and delete the value of `HELPDESK_ADMIN_PASSWORD` from `.env`.
-Technicians and other managers register on `/register`; a manager then gives them their role on the `/manager/users` page.
-
-> **Do not move a development database to production.** The production settings only stop *adding* demo users; they do
-> not delete existing ones. If the same `pgdata` volume was used with the development settings before, `zeynep.kaya`
-> (MANAGER) can also sign in to production with `password123`. In addition, because of the `V1_1` record, the
-> application does not start
-> (`Detected applied migration not resolved locally: 1.1`).
-> Start production with an empty volume. If you do not need the data in it: `docker compose down -v`.
+> **Do not carry a development database to production.** Production settings only *skip adding* demo users;
+> they don't delete existing ones: if the same `pgdata` volume was previously used with development settings,
+> `zeynep.kaya` (MANAGER) can still log in to production with `password123`. Also, due to the `V1_1` record,
+> when a new migration like `V2` is added later, the application won't start (`Detected applied migration not resolved locally: 1.1`).
+> Start production with an empty volume. If you don't need the existing data: `docker compose down -v`.
 
 ## 4. Environment Variables
 
@@ -135,23 +121,21 @@ All variables are read from the `.env` file (example: `.env.example`).
 |---|---|---|
 | `POSTGRES_DB` | `ithelpdesk` | Database name |
 | `POSTGRES_USER` | `helpdesk_user` | Database user |
-| `POSTGRES_PASSWORD` | `helpdesk_pass` | Database password (**always change it in production**) |
-| `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. Use `classpath:db/migration` to leave out the demo users. Always `classpath:db/migration` in the production settings |
-| `HELPDESK_ADMIN_USERNAME` | (empty) | User name of the first MANAGER account. Used only if there is no MANAGER (section 3) |
-| `HELPDESK_ADMIN_PASSWORD` | (empty) | Password of the first MANAGER account, at least 8 characters. Delete it after the first sign-in |
-| `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI document (`/v3/api-docs`). Always `false` in the production settings |
+| `POSTGRES_PASSWORD` | `helpdesk_pass` | Database password (**must be changed in production**) |
+| `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. To disable demo users: `classpath:db/migration`. Always `classpath:db/migration` in production |
+| `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI docs (`/v3/api-docs`). Always `false` in production |
 | `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
-| `COMPOSE_PROFILES` | (empty) | When set to `monitoring`, Prometheus and Grafana also start (section 11) |
-| `GRAFANA_ADMIN_PASSWORD` | `admin` | Initial password of the Grafana `admin` user |
-| `APP_PORT` | `8080` | Production settings only: the port on which the application is published on the server. With `127.0.0.1:8080` it can be reached only from the server itself (section 14) |
+| `COMPOSE_PROFILES` | (empty) | Set to `monitoring` to also start Prometheus and Grafana (section 11) |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Initial password for the Grafana `admin` user |
+| `APP_PORT` | `8080` | Production only: the port the application is published on. If set to `127.0.0.1:8080`, the application is accessible only from the server itself (section 14) |
 
-Compose passes the `POSTGRES_*` values to the application as `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and
-`SPRING_DATASOURCE_PASSWORD`; you do not need to define these separately. A variable that is written in `.env` but not
-used in the compose file does not reach the application.
+Compose passes `POSTGRES_*` values to the application as `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
+and `SPRING_DATASOURCE_PASSWORD`; you don't need to define these separately. A variable written in `.env`
+but not referenced in the compose file won't reach the application.
 
-### Changing the database password
-`POSTGRES_PASSWORD` is used only when the volume is first created. Changing it later in `.env` is not enough by itself;
-change the password in the database first:
+### Changing the Database Password
+`POSTGRES_PASSWORD` is only used when the volume is first created. Simply changing it in `.env` afterward is not enough;
+first change the password in the database:
 
 ```bash
 docker compose exec db psql -U helpdesk_user -d ithelpdesk -c "ALTER USER helpdesk_user PASSWORD 'new-password'"
@@ -159,257 +143,256 @@ docker compose exec db psql -U helpdesk_user -d ithelpdesk -c "ALTER USER helpde
 ./scripts/deploy.sh --skip-pull
 ```
 
-### Email notifications (optional)
-Email delivery is off by default. To turn it on, set the following in the `.env` file and run the deploy script
-again (details: `README.md` > "Email notifications").
+### Email Notifications (Optional)
+Email sending is disabled by default. To enable it, set the following in the `.env` file and
+re-run the deploy script (details: `README.md` > "Email notifications").
 
 | Variable | Default | Description |
 |---|---|---|
-| `HELPDESK_MAIL_ENABLED` | `false` | When `true`, notifications are also sent by email |
-| `HELPDESK_MAIL_FROM` | (empty) | Sender address. **Required** when `HELPDESK_MAIL_ENABLED=true`; the application does not start if it is empty |
+| `HELPDESK_MAIL_ENABLED` | `false` | When `true`, notifications are also sent via email |
+| `HELPDESK_MAIL_FROM` | (empty) | Sender address. **Required** when `HELPDESK_MAIL_ENABLED=true`; if empty, the application won't start |
 | `SPRING_MAIL_HOST` | `localhost` | SMTP server |
 | `SPRING_MAIL_PORT` | `587` | SMTP port |
-| `SPRING_MAIL_USERNAME` | (empty) | SMTP user name |
-| `SPRING_MAIL_PASSWORD` | (empty) | SMTP password / app password (**do not write it anywhere except `.env`**) |
+| `SPRING_MAIL_USERNAME` | (empty) | SMTP username |
+| `SPRING_MAIL_PASSWORD` | (empty) | SMTP password / app password (**do not write anywhere other than `.env`**) |
 | `SMTP_AUTH` | `true` | SMTP authentication |
-| `SMTP_STARTTLS` | `true` | Enables and requires STARTTLS. Use `false` for a test server without encryption |
+| `SMTP_STARTTLS` | `true` | Enables and enforces STARTTLS. Set to `false` for a test server without encryption |
 
-The SMTP connection, read and write timeouts are 5 seconds (`application.properties`). An SMTP error does not
-stop the application; the in-app notification is still created.
+SMTP connection, read, and write timeouts are 5 seconds (`application.properties`). An SMTP error
+does not stop the application; in-app notifications are still created.
 
 ## 5. Docker Image
 The `Dockerfile` has two stages:
-1. **build:** Dependencies are downloaded in the Maven image (a separate layer) and the jar is compiled.
-2. **runtime:** The jar runs as a non-root user in a small image that contains only the JRE.
+1. **build:** Dependencies are downloaded (separate layer) and the jar is compiled in a Maven image.
+2. **runtime:** The jar runs with a non-root user in a lightweight JRE-only image.
 
-The container health check queries `http://localhost:8081/actuator/health/readiness` (defined in both the `Dockerfile`
-and `docker-compose.yml`). If the database connection is lost, the container becomes `unhealthy` (section 11).
-The container becomes `healthy` after the application starts; this is visible in `docker compose ps`.
-The application does not start until PostgreSQL is ready (`depends_on` + the `pg_isready` check).
+The container health check queries `http://localhost:8081/actuator/health/readiness` (defined in both `Dockerfile`
+and `docker-compose.yml`). If the database connection drops, the container becomes `unhealthy` (section 11).
+The container becomes `healthy` once the application starts; this can be seen with `docker compose ps`.
+The application won't start until PostgreSQL is ready (`depends_on` + `pg_isready` check).
 
 ## 6. Database and Migrations (Flyway)
 
-The schema is managed by **Flyway** through versioned migrations. At every start, the application applies the pending
-migrations in order, and then Hibernate validates that the entities match the schema
-(`spring.jpa.hibernate.ddl-auto=validate`). Hibernate no longer changes the schema itself; if there is a mismatch,
-the application does not start and logs the error.
+The schema is managed through versioned migrations with **Flyway**. On every startup, the application
+applies pending migrations in order, then Hibernate validates that entities match the schema
+(`spring.jpa.hibernate.ddl-auto=validate`). Hibernate no longer modifies the schema itself; if there's a
+mismatch, the application won't start and logs the error.
 
-### Folders
+### Directories
 
-| Folder | Content | When it runs |
+| Directory | Content | When it runs |
 |---|---|---|
-| `src/main/resources/db/migration` | Schema migrations (`V1__baseline_schema.sql`, ...) | In every environment (including tests) |
-| `src/main/resources/db/seed` | Demo users (`V1_1__seed_demo_users.sql`) | Only when `FLYWAY_LOCATIONS` includes this folder |
+| `src/main/resources/db/migration` | Schema migrations (`V1__baseline_schema.sql`, ...) | In all environments (including tests) |
+| `src/main/resources/db/seed` | Demo users (`V1_1__seed_demo_users.sql`) | Only when `FLYWAY_LOCATIONS` includes this directory |
 
-Applied migrations are kept in the `flyway_schema_history` table in the database:
+Applied migrations are recorded in the `flyway_schema_history` table in the database:
 
 ```bash
 docker compose exec db psql -U helpdesk_user -d ithelpdesk \
   -c "select version, description, success from flyway_schema_history order by installed_rank"
 ```
 
-### Demo users
-With the default setting (`FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed`) the following users are added.
-The password of each is **`password123`**:
+### Demo Users
+With the default setting (`FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed`), the following users
+are added, all with the password **`password123`**:
 
-| User name | Role |
+| Username | Role |
 |---|---|
 | `ahmet.yilmaz` | EMPLOYEE |
 | `elif.demir` | TECHNICIAN |
 | `can.ozturk` | TECHNICIAN |
 | `zeynep.kaya` | MANAGER |
 
-The old `data.sql` was removed: it never ran on PostgreSQL, and the BCrypt hash in it did not match `password123`.
-The hash in the new seed file has been verified. If the same user name already exists, the row is skipped.
+The old `data.sql` has been removed: it never worked on PostgreSQL and its BCrypt hash didn't match `password123`.
+The hash in the new seed file has been verified. If the same username already exists, the row is skipped.
 
-The production settings (`docker-compose.prod.yml`) leave out the demo users automatically. To leave them out without
-the production settings, write `FLYWAY_LOCATIONS=classpath:db/migration` in the `.env` file.
+Production settings (`docker-compose.prod.yml`) automatically disable demo users. To disable without
+using production settings, add `FLYWAY_LOCATIONS=classpath:db/migration` to the `.env` file.
 
-### Existing (pre-Flyway) databases
-A database created with `ddl-auto=update` before Flyway already has the tables.
-With `spring.flyway.baseline-on-migrate=true` and `baseline-version=1`, Flyway marks this database as V1, skips V1 and
-continues with the later migrations (e.g. demo users). No data is lost and nothing else needs to be done.
-For a clean start, use `docker compose down -v`.
+### Existing (Pre-Flyway) Databases
+In a database created before Flyway with `ddl-auto=update`, the tables already exist.
+Thanks to `spring.flyway.baseline-on-migrate=true` and `baseline-version=1`, Flyway marks this
+database as V1, skips V1, and continues from subsequent migrations (e.g. demo users).
+No data is lost; no additional steps are required. To start fresh, use `docker compose down -v`.
 
-### Adding a new migration (team rule)
-1. When you change an entity (new field, new table, new enum value), add a new file under `db/migration`
-   **in the same commit**, with the next free version: `V5__add_xxx_column.sql`, `V6__...`.
-2. **Never change a migration file that has been applied**: Flyway reports a checksum error and the application does not
-   start. If a correction is needed, write a new migration.
-3. Write SQL that runs on both PostgreSQL and H2 (the tests run the same migrations on H2).
-   If `mvn -B clean verify` passes, the migration has been verified on H2.
-4. Enum columns have a `CHECK` constraint (e.g. `users_role_check`). If you add a new value to an enum, update the
-   constraint as well:
+### Adding a New Migration (Team Rule)
+1. When you make a change to an entity (new field, new table, new enum value), add a new file under
+   `db/migration` **in the same commit**: `V2__add_xxx_column.sql`, `V3__...` with an incrementing version.
+2. **Never modify an applied migration file**: Flyway will produce a checksum error and the application won't start.
+   If a fix is needed, write a new migration.
+3. Write SQL that works on both PostgreSQL and H2 (tests run the same migrations on H2).
+   If `mvn -B clean verify` passes, the migration has been validated on H2.
+4. Enum columns have `CHECK` constraints (e.g. `users_role_check`). If you add a new value to an enum,
+   update the constraint as well:
    ```sql
    ALTER TABLE service_requests DROP CONSTRAINT service_requests_status_check;
    ALTER TABLE service_requests ADD CONSTRAINT service_requests_status_check
        CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'REOPENED', 'NEW_VALUE'));
    ```
 
-### Resetting the data
-Data is stored in the `pgdata` Docker volume. The following command **permanently deletes all data**; take a backup
-before using it in production (section 12):
+### Resetting Data
+Data is stored in the `pgdata` Docker volume. The following command **permanently deletes all data**; take a
+backup (section 12) before using in production:
 ```bash
 docker compose down -v
 ```
-At the next start, Flyway creates the schema from scratch (and the demo users, with the development settings).
+On the next startup, Flyway recreates the schema (and demo users in development settings) from scratch.
 
-## 7. Running Locally (without Docker)
+## 7. Running Locally (Without Docker)
 PostgreSQL must be running on `localhost:5432` with the credentials in `application.properties`:
 
 ```bash
 mvn spring-boot:run
 ```
 
-The tests use an H2 database. The test profile builds the schema with the same Flyway migrations
-(without the demo users), so every test run also verifies the migrations:
+Tests run with the H2 database. The test profile sets up the schema using the same Flyway migrations
+(excluding demo users), so each test run also validates the migrations:
 
 ```bash
 mvn -B clean verify
 ```
 
 ## 8. CI
-GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push to the `main` and `develop` branches and
-on every PR opened against `main`:
+GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push to the `main` and `develop` branches
+and on every PR to `main`:
 
 | Job | What it does |
 |---|---|
-| Build, Test & Coverage | Runs `mvn -B clean verify` with JDK 17; writes a test and coverage summary to the job page; uploads the JaCoCo report, the test reports and the JAR as artifacts kept for 14 days |
-| Docker Image Build Check | Builds the Docker image if the tests pass. The image is not pushed to any registry |
+| Build, Test & Coverage | Runs `mvn -B clean verify` with JDK 17; writes test and coverage summaries to the job page; uploads JaCoCo report, test reports, and JAR as artifacts retained for 14 days |
+| Docker Image Build Check | Builds the Docker image if tests pass. The image is not pushed to any registry |
 
-CI does not deploy to a server automatically. A new version is installed by running the deploy script on the server
-(section 13). The browser tests (`ui-tests/`) do not run in CI; they are run by hand.
+CI does not automatically deploy to a server. New versions are deployed by running the deploy script on the server (section 13).
+Browser tests (`ui-tests/`) are not run in CI; they are run manually.
 
-### Security scanning
-A separate workflow (`.github/workflows/security.yml`) runs on the same pushes and PRs, and every Monday at 06:00 (Türkiye time):
+### Security Scanning
+A separate workflow (`.github/workflows/security.yml`) runs on the same pushes and PRs, and also every Monday at 06:00 (TRT):
 
-| Job | What it scans | If there is a finding |
+| Job | What it scans | On findings |
 |---|---|---|
-| Secret Scan (Gitleaks) | Passwords, tokens and keys in the whole git history | The job fails |
-| Code Scan (CodeQL) | Java source code | Written to the Security > Code scanning tab |
-| Dependency & Image Scan (Trivy) | Dockerfile settings, the Docker image and the Maven dependencies in the JAR (HIGH/CRITICAL) | A Dockerfile problem fails the job; vulnerabilities are written to the job summary and the Security tab and do not stop the job |
+| Secret Scan (Gitleaks) | Entire git history for passwords, tokens, and keys | Job fails |
+| Code Scan (CodeQL) | Java source code | Results written to Security > Code scanning tab |
+| Dependency & Image Scan (Trivy) | Dockerfile settings, Docker image, and Maven dependencies in the JAR (HIGH/CRITICAL) | Job fails on Dockerfile issues; vulnerabilities are written to the job summary and Security tab but don't fail the job |
 
-If Gitleaks finds a value, deleting it from the file is not enough, because it stays in the history: first revoke and
-replace that password or token.
+If Gitleaks finds a value, deleting it from the file is not enough — it remains in history: first revoke and rotate that password or token.
 
 ## 9. Troubleshooting
 
 | Symptom | Possible cause | Solution |
 |---|---|---|
-| `port is already allocated` | 8080 or 5432 is used by another process | Stop that process or change the port mapping in `docker-compose.yml` |
-| `password authentication failed for user` | The volume was created earlier with a different password | Make the password in the database match the one in `.env` (section 4, "Changing the database password"). If you do not need the data, `docker compose down -v` |
-| Dependencies cannot be downloaded during the build | Internet / proxy problem | Check the connection and try `docker compose build --no-cache` |
-| Cannot sign in | The database is empty and has no users | In development, try the demo users (`password123`); production has no demo users, so create the first manager account through `.env` (section 3). Check for errors with `docker compose logs app` |
-| `429 - Çok Fazla İstek` (Too Many Requests) | More than 100 requests per minute came from the same IP address (CSS and JS files also count) | Wait one minute. The limit is fixed in `RateLimitFilter` and cannot be changed with an environment variable |
-| `Detected applied migration not resolved locally: 1.1` | A development database is used with the production settings and a new migration was added | Install production with an empty volume (section 3) |
-| `Schema-validation: missing column/table` | An entity changed but no migration was added | Add a new `V<n>__...sql` under `db/migration` (section 6) |
-| `Validate failed: Migration checksum mismatch` | An applied migration file was changed | Restore the file and write the change as a new migration |
-| The deploy script says `POSTGRES_PASSWORD varsayılan değerde` (is at its default value) | `.env` was copied from the example and the password was not changed | Set a strong password in `.env`. If the volume was created earlier with another password, follow "Changing the database password" in section 4 |
-| `required variable POSTGRES_PASSWORD is missing a value` | The production settings were run without `.env` | Create `.env` and define `POSTGRES_PASSWORD` |
-| `services.db.ports ... !reset` / yaml error | Docker Compose is older than 2.24 | Update Docker Desktop / the Compose plugin |
-| The script exits with `sağlıklı duruma geçmedi` (did not become healthy) | The application could not start (migration, schema, SMTP setting etc.) or the server is slow | Read the logs the script shows; if it is only slow, try `--timeout 300` / `-Timeout 300` |
-| `git pull başarısız` (git pull failed) | The code on the server has local changes | Check with `git status`; revert the changes or use `--skip-pull` |
-| `/usr/bin/env: 'bash\r'` error | `deploy.sh` was saved with Windows line endings (CRLF) | `.gitattributes` prevents this; restore the file with `git checkout -- scripts/deploy.sh` |
-| `IllegalArgumentException: Set HELPDESK_MAIL_FROM` | Email is on but the sender address is empty | Set `HELPDESK_MAIL_FROM` in `.env` or set `HELPDESK_MAIL_ENABLED=false` |
-| `Flyway upgrade recommended: PostgreSQL 16 ...` warning in the log | The Flyway version in Spring Boot 3.2 (9.22) does not officially list PG16 | It is only a warning; it was tested and works on PostgreSQL 16 |
+| `port is already allocated` | 8080 or 5432 is in use by another process | Stop that process or change the port mapping in `docker-compose.yml` |
+| `password authentication failed for user` | Volume was previously created with a different password | Sync the database password with the one in `.env` (section 4, "Changing the Database Password"). If data is not needed: `docker compose down -v` |
+| Cannot download dependencies during build | Internet / proxy issue | Check connectivity and try `docker compose build --no-cache` |
+| Cannot log in | Database is empty, no users | In development, try with demo users (`password123`); in production there are no demo users, create one from `/register`. Check `docker compose logs app` for errors |
+| `429 - Too Many Requests` | More than 100 requests per minute from the same IP (CSS and JS files are also counted) | Wait one minute. The limit is hardcoded in `RateLimitFilter` and cannot be changed via environment variables |
+| `Detected applied migration not resolved locally: 1.1` | Development database is being used with production settings and a new migration has been added | Set up production with an empty volume (section 3) |
+| `Schema-validation: missing column/table` | Entity changed but no migration was added | Add a new `V<n>__...sql` file under `db/migration` (section 6) |
+| `Validate failed: Migration checksum mismatch` | An applied migration file has been modified | Revert the file to its original state; write the change as a new migration |
+| Deploy script says `POSTGRES_PASSWORD ... is at default value` | `.env` was copied from the example without changing the password | Set a strong password in `.env`. If the volume was previously created with a different password, follow the "Changing the Database Password" steps in section 4 |
+| `required variable POSTGRES_PASSWORD is missing a value` | Production settings were run without `.env` | Create `.env` and define `POSTGRES_PASSWORD` |
+| `services.db.ports ... !reset` / yaml error | Docker Compose older than 2.24 | Update Docker Desktop / Compose plugin |
+| Script exits saying `did not reach healthy state` | Application couldn't start (migration, schema, SMTP config, etc.) or slow server | Check the logs shown by the script; for slowness only, try `--timeout 300` / `-Timeout 300` |
+| `git pull failed` | Local changes exist on the server code | Check with `git status`; revert changes or use `--skip-pull` |
+| `/usr/bin/env: 'bash\r'` error | `deploy.sh` was saved with Windows line endings (CRLF) | `.gitattributes` prevents this; refresh the file with `git checkout -- scripts/deploy.sh` |
+| `IllegalArgumentException: Set HELPDESK_MAIL_FROM` | Email is enabled but sender address is empty | Set `HELPDESK_MAIL_FROM` in `.env` or set `HELPDESK_MAIL_ENABLED=false` |
+| Log warning `Flyway upgrade recommended: PostgreSQL 16 ...` | Spring Boot 3.2's Flyway version (9.22) doesn't officially list PG16 | This is only a warning; tested and working on PostgreSQL 16 |
 
 ## 10. Security Notes
-- The default passwords and demo users (`db/seed`, password `password123`) are for development only.
-  The production settings (`docker-compose.prod.yml` / the deploy script) turn them off automatically.
-- In production the PostgreSQL port is not published and `POSTGRES_PASSWORD` is required.
-- `/register` is open to everyone but opens only EMPLOYEE accounts. Only a MANAGER changes roles, on `/manager/users`.
-  If people outside the organization should not be able to register, close the page as described in section 14.
-- The rate limit identifies the client by the `X-Forwarded-For` header. If the application port is exposed directly,
-  the limit can be bypassed by forging this header; behind a reverse proxy, the proxy writes the header.
-- The application does not serve HTTPS by itself: passwords cross the network in plain text. Apply section 14 before
-  exposing it to the internet.
-- Backup files contain user information and password hashes; do not put them in the repository, and limit access to them.
-- Never commit the `.env` file (it is listed in `.gitignore`).
+- Default passwords and demo users (`db/seed`, password `password123`) are for development only.
+  Production settings (`docker-compose.prod.yml` / deploy script) automatically disable them.
+- In production, the PostgreSQL port is not exposed and `POSTGRES_PASSWORD` is required.
+- `/register` is publicly accessible and allows the user to select their own role (including MANAGER) (`docs/SRS.md`,
+  "Open Issues" section, item 5). Until the code is changed, restrict this page on internet-facing servers as described in section 14.
+- The rate limiter identifies clients from the `X-Forwarded-For` header. If the application port is directly exposed,
+  this header can be spoofed to bypass the limit; behind a reverse proxy, the proxy writes the header.
+- The application does not serve HTTPS on its own: passwords travel over the network in plain text. Apply section 14 before exposing to the internet.
+- Backup files contain user information and password hashes; do not commit them to the repo; restrict access.
+- Never commit the `.env` file (it is defined in `.gitignore`).
 
 ## 11. Monitoring and Logging
 
-### Health check and metrics
-The application serves the Spring Boot Actuator endpoints on a separate management port (**8081**):
+### Health Check and Metrics
+The application serves Spring Boot Actuator endpoints on a separate management port (**8081**):
 
 | Address | Content |
 |---|---|
 | `/actuator/health` | Overall status and components |
-| `/actuator/health/readiness` | Whether the application and database connection are ready (used by the container health check) |
-| `/actuator/health/liveness` | Whether the application is alive |
+| `/actuator/health/readiness` | Is the application and database connection ready (container health check uses this) |
+| `/actuator/health/liveness` | Is the application alive |
 | `/actuator/prometheus` | Metrics in Prometheus format |
 
-This port does not require sign-in, so it **must not be published**: do not add it under `ports` in
-`docker-compose.yml`. Outside Docker it can be reached only from `localhost`. The port is changed with the
-`MANAGEMENT_PORT` environment variable and the listening address with `MANAGEMENT_ADDRESS`. To look at it by hand in Docker:
+This port does not require authentication, so it **must not be exposed externally**: do not add it
+under `ports` in `docker-compose.yml`. When running outside Docker, it is accessible only from `localhost`.
+The port can be changed with the `MANAGEMENT_PORT` environment variable and the listening address with
+`MANAGEMENT_ADDRESS`. To check manually in Docker:
 
 ```bash
 docker compose exec app wget -qO- http://localhost:8081/actuator/health
 ```
 
-In addition to the built-in metrics (HTTP requests, JVM, connection pool, scheduled tasks):
+In addition to built-in metrics (HTTP requests, JVM, connection pool, scheduled tasks):
 
 | Metric | Description |
 |---|---|
-| `helpdesk_requests{status}` | Number of requests by status |
-| `helpdesk_requests_active{sla}` | Number of unresolved requests by SLA status |
+| `helpdesk_requests{status}` | Request count by status |
+| `helpdesk_requests_active{sla}` | Count of unresolved requests by SLA status |
 
-### Prometheus and Grafana (optional)
-Write the following in the `.env` file and restart the application or run the deploy script again:
+### Prometheus and Grafana (Optional)
+Add the following to the `.env` file and restart the application or deploy script:
 
 ```bash
 COMPOSE_PROFILES=monitoring
-GRAFANA_ADMIN_PASSWORD=a-strong-password
+GRAFANA_ADMIN_PASSWORD=strong-password
 ```
 
-- **Grafana:** `http://localhost:3000` (user `admin`). The "IT Help Desk" dashboard is preinstalled.
+- **Grafana:** `http://localhost:3000` (user `admin`). The "IT Help Desk" dashboard comes pre-configured.
 - **Prometheus:** `http://localhost:9090`. Alerts are on the `/alerts` page: application unreachable,
-  more than 5% of requests returning a server error, and SLA breach.
+  more than 5% of requests returning server errors, and SLA breach.
 
-Both open only from the computer they are installed on. On a remote server, use an SSH tunnel:
-`ssh -L 3000:localhost:3000 user@server`. Alerts appear only on this page; no email is sent.
-`GRAFANA_ADMIN_PASSWORD` applies only at the first start; change the password later inside Grafana.
-To turn monitoring off, first run `docker compose --profile monitoring stop prometheus grafana`, then
-delete the `COMPOSE_PROFILES` line.
+Both are accessible only from the machine where they are installed. On a remote server, use an SSH tunnel:
+`ssh -L 3000:localhost:3000 user@server`. Alerts are only visible on this page; no email is sent.
+`GRAFANA_ADMIN_PASSWORD` is effective only on the first startup; change the password later from within Grafana.
+To shut down, first run `docker compose --profile monitoring stop prometheus grafana`, then
+remove the `COMPOSE_PROFILES` line.
 
 ### Logs
 ```bash
-docker compose logs -f app                      # follow live
-docker compose logs app | grep "request-id"     # all lines of a single request
+docker compose logs -f app                        # live monitoring
+docker compose logs app | grep "request-id"       # all lines for a single request
 ```
 
 | Event | Example line |
 |---|---|
-| Every request (except CSS/JS) | `GET /requests/5 200 21ms` |
-| Sign-in | `login succeeded user=... ip=...` / `login failed reason=BadCredentialsException ip=...` |
-| Operation that creates an audit record | `audit action=STATUS_CHANGED entity=ServiceRequest#5 userId=2` |
+| Each request (excluding CSS/JS) | `GET /requests/5 200 21ms` |
+| Login | `login succeeded user=... ip=...` / `login failed reason=BadCredentialsException ip=...` |
+| Audit-logged operation | `audit action=STATUS_CHANGED entity=ServiceRequest#5 userId=2` |
 
-Every line contains the request ID in square brackets. The same ID is returned in the `X-Request-Id` response header;
-when a user reports an error, this value finds the related lines and the error details.
+Each line contains a request ID in brackets. The same ID is also returned in the response's `X-Request-Id` header;
+when a user reports an error, the related log lines and error details can be found using this value.
 
-Passwords, form fields, query parameters and request descriptions are not written to the request and audit lines.
-The user name is not written for failed sign-ins either, because a password may be typed into that field by mistake.
+Passwords, form fields, query parameters, and request descriptions are not written to request and audit log lines.
+Usernames are also not logged on failed logins, because a user might accidentally type their password in the username field.
 
-To write to a file outside Docker, set `LOGGING_FILE_NAME=logs/helpdesk.log`. Files rotate at 10 MB and are kept for
-14 days, up to 200 MB in total.
+To write to a file outside Docker, set `LOGGING_FILE_NAME=logs/helpdesk.log`. Files rotate at 10 MB,
+are retained for 14 days with a total limit of 200 MB.
 
 ## 12. Backup and Restore
 
-All persistent data is in PostgreSQL. Keep the `.env` file in a safe place as well.
+All persistent data is in PostgreSQL. Also keep the `.env` file stored separately in a safe location.
 
-### Taking a backup
-It can be taken while the application is running. The commands are the same on Linux, macOS and PowerShell:
+### Taking a Backup
+Backups can be taken while the application is running. Commands are the same on Linux, macOS, and PowerShell:
 
 ```bash
-mkdir ../helpdesk-backup      # first time only; outside the repository folder
+mkdir ../helpdesk-backup      # first time only; outside the repo directory
 docker compose exec db pg_dump -U helpdesk_user -d ithelpdesk -Fc -f /tmp/helpdesk.dump
 docker compose cp db:/tmp/helpdesk.dump ../helpdesk-backup/helpdesk-2026-12-28.dump
 ```
 
-If you changed `POSTGRES_USER` or `POSTGRES_DB` in `.env`, change the names in the commands too. In PowerShell 5.1, do
-not use `pg_dump ... > file`: the redirection corrupts the binary file. Also copy the backup somewhere other than the server.
+If you changed `POSTGRES_USER` or `POSTGRES_DB` in `.env`, update the names in the commands accordingly. In PowerShell 5.1,
+do not use `pg_dump ... > file`: the redirect corrupts the binary file. Also copy the backup to a location other than the server.
 
 ### Restoring
-This **deletes the current database** and replaces it with the backup. First take a backup of the current state too.
+**Deletes the existing database** and replaces it with the backup. First take a backup of the current state.
 
 ```bash
 docker compose stop app
@@ -420,52 +403,53 @@ docker compose exec db pg_restore -U helpdesk_user -d ithelpdesk --exit-on-error
 docker compose start app
 ```
 
-Then check that `docker compose ps` shows `healthy`, sign in, and check the latest requests.
+Then verify that `docker compose ps` shows `healthy` and log in to check the latest requests.
 
-## 13. Update and Rollback
+## 13. Upgrade and Rollback
 
-### Moving to a new version
-1. Check that the latest CI run on `main` is green.
-2. Take a backup (section 12) and note the running version: `git log -1 --format=%h`
-3. Run `./scripts/deploy.sh` (Windows: `.\scripts\deploy.ps1`). There is a short interruption while the container is
-   replaced, and users must sign in again because sessions are kept in memory.
+### Upgrading to a New Version
+1. Verify that the latest CI run on `main` is green.
+2. Take a backup (section 12) and note the current version: `git log -1 --format=%h`
+3. Run `./scripts/deploy.sh` (Windows: `.\scripts\deploy.ps1`). There is a brief downtime while the container
+   is being replaced, and users need to log in again because sessions are stored in memory.
 
-### Returning to the previous version
+### Rolling Back to a Previous Version
 ```bash
 git checkout <previous-commit>
 ./scripts/deploy.sh --skip-pull      # Windows: .\scripts\deploy.ps1 -SkipPull
 ```
 
-Flyway does not reverse migrations. If a file was added under `db/migration` between the two versions, the old code may
-not start with the new schema; in that case also restore the backup taken before the update. Data entered after the
-backup is lost.
+Flyway does not roll back migrations. If migration files were added under `db/migration` between the two versions,
+the old code may not start with the new schema; in that case, also restore the backup taken before the upgrade.
+Data entered after the backup will be lost.
 
-When the problem is solved, return to the branch with `git switch main`; otherwise the next `git pull` fails.
+After the issue is resolved, return to the branch with `git switch main`; otherwise the next `git pull` will fail.
 
 ### Stopping
 ```bash
-docker compose --profile monitoring down      # removes the containers, keeps the data
+docker compose --profile monitoring down      # removes containers, data persists
 ```
 
-Use the deploy script to start again. In production, do not run `docker compose up` by itself: it applies the
-development settings, so it publishes the PostgreSQL port and may load the demo users.
+To restart, use the deploy script. Do not run `docker compose up` alone in production: it applies
+development settings, which opens the PostgreSQL port and may load demo users.
 
 ## 14. HTTPS and Domain Name
 
-The application speaks HTTP; for HTTPS, a reverse proxy is placed in front of it. The example below is for
-[Caddy](https://caddyserver.com/docs/), which obtains and renews the certificate itself. Prerequisites: a domain name
-that points to the server, and ports 80 and 443 open to the outside.
+The application speaks HTTP; HTTPS requires a reverse proxy in front. The example below uses
+[Caddy](https://caddyserver.com/docs/), which obtains and renews certificates automatically.
+Prerequisites: a domain name pointing to the server and ports 80 and 443 open to the outside.
 
-1. Open the application only to the server itself. In `.env`:
+1. Restrict the application to the server itself. In `.env`:
    ```bash
    APP_PORT=127.0.0.1:8080
    ```
    This step is required: ports published by Docker bypass `ufw` rules on Linux.
-2. Define the first manager account in `.env` (section 3) and run the deploy script.
-3. Install Caddy on the server and write this in `/etc/caddy/Caddyfile`:
+2. Run the deploy script and create the first MANAGER account as described in section 3 (remotely:
+   `ssh -L 8080:localhost:8080 user@server`, then `http://localhost:8080/register`).
+3. Install Caddy on the server and write to `/etc/caddy/Caddyfile`:
    ```
    helpdesk.example.org {
-       # Optional: prevents registration from the outside
+       # Registration page allows role selection, so it's restricted from outside
        @register path /register*
        respond @register 403
 
@@ -475,49 +459,46 @@ that points to the server, and ports 80 and 443 open to the outside.
        }
    }
    ```
-4. Load it with `sudo systemctl reload caddy` and sign in at `https://helpdesk.example.org/login`.
+4. Load with `sudo systemctl reload caddy` and log in at `https://helpdesk.example.org/login`.
 
-The `header_down` lines are required: the application does not know it is behind HTTPS, so it writes redirects with
-`http://` and does not add `Secure` to the session cookie.
+The `header_down` lines are required: since the application doesn't know it's behind HTTPS, it writes
+redirects with `http://` and doesn't add `Secure` to session cookies.
 
-While `/register` is closed, new accounts are created through an SSH tunnel (`ssh -L 8080:localhost:8080 user@server`, then
-`http://localhost:8080/register`). In this setup the
-`ip=` field in the sign-in logs shows the address of the Docker network, not the user's; for the real addresses, turn on
-Caddy's access log.
+With `/register` restricted, new accounts are managed by the administrator through the SSH tunnel from step 2.
+In this setup, the `ip=` field in login logs shows the Docker network address, not the user's; for real
+addresses, enable Caddy's access log.
 
 ## 15. Go-Live Checklist
 
-**Before installation**
+**Before Setup**
 - [ ] `docker compose version` is 2.24 or later
-- [ ] CI is green for `main`, and the findings in the Security tab have been reviewed
-- [ ] `.env` contains a strong `POSTGRES_PASSWORD`; if monitoring will be used, `GRAFANA_ADMIN_PASSWORD` was changed too
-- [ ] The `pgdata` volume was not used in development
-- [ ] If email will be used, `HELPDESK_MAIL_FROM` and the SMTP details were entered
+- [ ] CI is green for `main`, findings in the Security tab have been reviewed
+- [ ] Strong `POSTGRES_PASSWORD` in `.env`; if monitoring is enabled, `GRAFANA_ADMIN_PASSWORD` is also changed
+- [ ] `pgdata` volume was not used in development
+- [ ] If email is enabled, `HELPDESK_MAIL_FROM` and SMTP credentials are entered
 
-**After installation**
-- [ ] The deploy script printed `Deployment başarılı` (Deployment successful); `app` and `db` are `healthy` in `docker compose ps`
-- [ ] The output of `docker compose ps` shows no published port for `5432` and `8081`
-- [ ] Signed in with the first MANAGER account, changed its password, and deleted `HELPDESK_ADMIN_PASSWORD` from `.env`
-- [ ] A technician account was given its role on `/manager/users`, and a trial request was opened
-- [ ] Sign-in with `ahmet.yilmaz` / `password123` is **rejected**, and `/swagger-ui.html` returns 404
-- [ ] If exposed to the internet: HTTPS works, `/register` returns 403 from the outside if registration was closed, and `http://server:8080` does not open
-- [ ] The first backup was taken and restored in a trial environment
+**After Setup**
+- [ ] Deploy script printed `Deployment successful`; `docker compose ps` shows `app` and `db` as `healthy`
+- [ ] `docker compose ps` output shows no published ports for `5432` and `8081`
+- [ ] MANAGER account created, logged in, test request created
+- [ ] Login with `ahmet.yilmaz` / `password123` is **rejected**, `/swagger-ui.html` returns 404
+- [ ] If internet-facing: HTTPS works, `/register` returns 403 from outside, `http://server:8080` doesn't open
+- [ ] First backup taken and test-restored in a separate environment
 
 ## 16. Verification Record
 
-Tried on 28 December 2026 on `main` (`0e5869a`), with Linux, Docker Engine 29.10 and Compose 5.8:
+Tested on 28 December 2026 on `main` (`0e5869a`) with Linux, Docker Engine 29.10 and Compose 5.8:
 
-| What was tried | Result |
+| Tested | Result |
 |---|---|
-| `deploy.sh`: rejecting the default password, installing on an empty volume, deploying again | Worked |
-| Registration, sign-in, opening a request (on PostgreSQL) | Worked |
-| Demo users: can sign in in development, not loaded in production | Verified |
-| In production, Swagger returns 404 and `5432` and `8081` are closed to the outside | Verified |
-| Taking a backup, damaging the data and restoring it, changing the database password | Worked |
-| Returning to the previous commit and updating again (no migration in between) | Worked |
-| Prometheus reads the application, the Grafana dashboard loads | Worked |
-| HTTPS with Caddy, redirects, `Secure` cookie, `/register` 403 | Worked (with a local certificate) |
+| `deploy.sh`: rejecting default password, clean volume deployment, re-deploy | Worked |
+| Registration, login, request creation (on PostgreSQL) | Worked |
+| Demo users: logging in during development, not loaded in production | Verified |
+| Swagger 404 in production, `5432` and `8081` not exposed | Verified |
+| Taking a backup, corrupting data and restoring, changing database password | Worked |
+| Rolling back to a previous commit and re-upgrading (no migration in between) | Worked |
+| Prometheus reading from the application, Grafana dashboard loading | Worked |
+| HTTPS with Caddy, redirect, `Secure` cookie, `/register` 403 | Worked (with local certificate) |
 
-Not tried: `deploy.ps1` (Windows), a real SMTP server, obtaining a certificate with a real domain name. Because of a
-network restriction in the test environment, the Maven dependencies were supplied to the image already downloaded; the
-`Dockerfile` was not changed.
+Not tested: `deploy.ps1` (Windows), a real SMTP server, certificate acquisition with a real domain. Maven
+dependencies were provided pre-downloaded in the image due to network restrictions in the test environment; the `Dockerfile` was not modified.

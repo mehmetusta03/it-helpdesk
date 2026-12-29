@@ -1,6 +1,5 @@
 package com.ithelpdesk.service;
 
-import com.ithelpdesk.config.ClockConfig;
 import com.ithelpdesk.model.AuditAction;
 import com.ithelpdesk.model.AuditLog;
 import com.ithelpdesk.model.Priority;
@@ -22,7 +21,7 @@ import static org.assertj.core.api.Assertions.tuple;
 @DataJpaTest(properties = "spring.sql.init.mode=never")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")
-@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class, NotificationService.class, ClockConfig.class})
+@Import({AuditLogService.class, ServiceRequestService.class, SlaService.class, StatusTransitionService.class, NotificationService.class})
 class AuditLogIntegrationTest {
 
     @Autowired
@@ -40,7 +39,6 @@ class AuditLogIntegrationTest {
         User technician = entityManager.persist(new User("technician", "test-password", "Technician", Role.TECHNICIAN));
         Long requestId = requestService.createRequest("Printer is offline", RequestCategory.HARDWARE,
                 Priority.MEDIUM, requester).getId();
-        requestService.getById(requestId).setAssignedTechnician(technician);
 
         requestService.changeStatus(requestId, RequestStatus.IN_PROGRESS, technician.getRole(), technician);
         entityManager.flush();

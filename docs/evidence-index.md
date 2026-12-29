@@ -1,7 +1,7 @@
 # Evidence Index
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Release Tag:** v1.0.1  
+**Release Tag:** v1.0.0  
 **Final Assessment Revision:** See latest commit on `main` branch  
 
 ---
@@ -32,7 +32,7 @@
 
 | Artifact | Path |
 |----------|------|
-| Kanban Flow Metrics | [docs/process/flow-metrics.md](process/flow-metrics.md) |
+| Kanban Metrics | [docs/kanban-metrics.md](kanban-metrics.md) |
 | Definition of Done | [docs/definition-of-done.md](definition-of-done.md) |
 | Risk Register | [docs/risk-register.md](risk-register.md) |
 | Process Improvements | [docs/process-improvement.md](process-improvement.md) |

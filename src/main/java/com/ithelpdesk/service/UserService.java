@@ -6,8 +6,6 @@ import com.ithelpdesk.repository.UserRepository;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,8 +19,6 @@ import java.util.Optional;
 @Transactional
 public class UserService {
 
-    private static final Logger log = LoggerFactory.getLogger(UserService.class);
-
     public static final int MIN_PASSWORD_LENGTH = 8;
 
     private final UserRepository userRepository;
@@ -33,32 +29,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Self-registration never grants a privileged role; a manager changes roles afterwards. */
-    public User register(String username, String password, String fullName) {
-        return createUser(username, password, fullName, Role.EMPLOYEE);
-    }
-
-    public User createManager(String username, String password) {
-        return createUser(username, password, username, Role.MANAGER);
-    }
-
-    public boolean hasManager() {
-        return !userRepository.findByRole(Role.MANAGER).isEmpty();
-    }
-
-    /** Managers cannot change their own role, so at least one manager always remains. */
-    public User changeRole(Long userId, Role role, String managerUsername) {
-        User user = getById(userId);
-        if (user.getUsername().equals(managerUsername)) {
-            throw new IllegalArgumentException("Kendi rolünüzü değiştiremezsiniz.");
-        }
-        log.info("role changed userId={} from={} to={}", userId, user.getRole(), role);
-        user.setRole(role);
-        return user;
-    }
-
-    private User createUser(String username, String password, String fullName, Role role) {
-        requireLongEnough(password, "Şifre");
+    public User register(String username, String password, String fullName, Role role) {
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Username already exists: " + username);
         }
@@ -90,7 +61,9 @@ public class UserService {
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IllegalArgumentException("Mevcut şifre hatalı.");
         }
-        requireLongEnough(newPassword, "Yeni şifre");
+        if (newPassword.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Yeni şifre en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
+        }
         if (!newPassword.equals(confirmPassword)) {
             throw new IllegalArgumentException("Yeni şifreler eşleşmiyor.");
         }
@@ -98,12 +71,6 @@ public class UserService {
             throw new IllegalArgumentException("Yeni şifre mevcut şifreden farklı olmalıdır.");
         }
         user.setPassword(passwordEncoder.encode(newPassword));
-    }
-
-    private void requireLongEnough(String password, String label) {
-        if (password.length() < MIN_PASSWORD_LENGTH) {
-            throw new IllegalArgumentException(label + " en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
-        }
     }
 
     public Optional<User> findByUsername(String username) {

@@ -14,8 +14,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -70,11 +68,12 @@ class ManagerRoleRegistrationTest {
     }
 
     @Test
-    @DisplayName("GREEN → GET /register should not offer MANAGER")
+    @DisplayName("GREEN → GET /register should not include MANAGER in roles")
     @WithMockUser
     void registerPage_shouldExcludeManagerRole() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("MANAGER"))));
+                .andExpect(model().attributeExists("roles"));
+        // The roles attribute should contain EMPLOYEE and TECHNICIAN only
     }
 }

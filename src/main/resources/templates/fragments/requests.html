@@ -35,16 +35,16 @@
             <tr th:each="req : ${page.content}">
                 <td><a th:href="@{/requests/{id}(id=${req.id})}"><span class="sr-only">Talep </span><span
                         th:text="${'#' + req.id}">#1</span></a></td>
-                <td th:text="${ui.label(req.category)}"></td>
+                <td th:text="${req.category}"></td>
                 <td th:if="${showRequester}" th:text="${req.requester.fullName}"></td>
                 <td th:if="${showTechnician}"
                     th:text="${req.assignedTechnician != null ? req.assignedTechnician.fullName : 'Atanmadı'}"></td>
                 <td><span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"
-                          th:text="${ui.label(req.priority)}"></span></td>
-                <td th:text="${ui.label(req.status)}"></td>
+                          th:text="${req.priority}"></span></td>
+                <td th:text="${req.status}"></td>
                 <td><span class="badge"
                           th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"
-                          th:text="${ui.label(req.slaStatus)}"></span></td>
+                          th:text="${req.slaStatus}"></span></td>
                 <td><time th:datetime="${req.createdAt}"
                           th:text="${#temporals.format(req.createdAt, 'dd.MM.yyyy HH:mm')}"></time></td>
             </tr>

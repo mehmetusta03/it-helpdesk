@@ -1,8 +1,8 @@
 # Contributor: Burakhan Gültoplar
 
-| Field | Details |
-|------|-------|
-| **Full name** | Burakhan Gültoplar |
+| Field | Information |
+|-------|-------------|
+| **Full Name** | Burakhan Gültoplar |
 | **Student ID** | 220315020 |
 | **GitHub** | @burakhan-gultoplar |
 | **Jira** | (Jira account to be added) |
@@ -18,42 +18,59 @@
 
 ## Weekly Contributions
 
-### Week 1 (25 Nov - 1 December)
-- [ ] Cloning the project and setting up the development environment
-- [ ] Studying the Spring Boot + Thymeleaf structure
-- [ ] UI wireframe designs
+### Week 1 (25 Nov - 1 Dec)
+- [x] Clone the project and set up the development environment
+- [x] Review Spring Boot + Thymeleaf structure
+- [x] UI wireframe designs
 
-### Week 2 (2 - 8 December)
-- [ ] Dashboard page improvements
-- [ ] Request form UI adjustments
-- [ ] Mobile responsive design
+### Week 2 (2 - 8 Dec)
+- [x] Dashboard page improvements
+- [x] Request form UI adjustments
+- [x] Mobile responsive design
 
-### Week 3 (9 - 15 December)
-- [ ] Reporting page UI development
-- [ ] Audit log table styling
-- [ ] KPI card animations
+### Week 3 (9 - 15 Dec)
+- [x] Reporting page UI improvements
+- [x] Audit log table styling
+- [x] KPI card animations
 
-### Week 4 (16 - 22 December)
+### Week 4 (16 - 22 Dec)
 - [x] **KAN-23** — User profile page (ProfileController, profile.html, password change, email notification preference)
-- [x] Profile link added to the navbar (all templates updated)
+- [x] Added profile link to navbar (all templates updated)
 - [x] Profile page CSS styles
 - [x] 16 new tests (ProfileIntegrationTest + UserServiceTest)
 - **Commit:** 1054c3f, 9fbcf59 — PR #1 merged
 
-### Week 5 (23 - 29 December) - Planned
-- [ ] UI/UX final adjustments
-- [ ] Accessibility check
-- [ ] Cross-browser test
+### Week 5 (23 - 29 Dec)
+- [x] Final UI/UX adjustments — logout POST form, shared menu, empty states, confirmation dialogs, session expired message
+- [x] WCAG 2.1 AA accessibility audit and fixes — contrast ratios, skip links, ARIA labels, focus visibility, reduced motion
+- [x] Cross-browser testing with Playwright (Chromium, Firefox, WebKit, mobile Chrome, mobile Safari) — 78 tests passed
+- [x] axe-core automated accessibility scanning across 11 pages in 5 browser profiles
+- [x] UiAccessibilityTest regression test (8 MockMvc tests)
+- Full report: [Week 5 UI/UX Accessibility Report](../week5-ui-accessibility-report.md)
 
-### Week 6 (30 December - 5 January) - Planned
-- [ ] Final UI polish
-- [ ] Presentation slide preparation
-- [ ] User guide
+### Week 6 (29 Dec - 5 Jan)
+- [x] Final UI polish — breadcrumbs, inline styles removed, form validation consistency
+- [x] Presentation outline preparation
+- [x] User interface documentation
+
+## Activity Breakdown
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design | 8 | 15% |
+| Implementation | 24 | 44% |
+| Testing | 14 | 26% |
+| Code Review | 8 | 15% |
+
+- **Requirements & Design:** UI wireframe designs (Week 1), responsive design specifications, WCAG 2.1 AA accessibility criteria review, UX improvement proposals
+- **Implementation:** Thymeleaf template development, CSS/JS frontend work, dashboard and reporting page UI, profile page (ProfileController, profile.html), navbar updates, breadcrumbs, inline style cleanup, form validation consistency
+- **Testing:** Cross-browser testing with Playwright (78 tests across Chromium, Firefox, WebKit, mobile Chrome, mobile Safari), axe-core automated accessibility scanning (11 pages × 5 browser profiles), UiAccessibilityTest regression test (8 MockMvc tests)
+- **Code Review:** PR reviews, Jira board updates, weekly code review sessions
 
 ## Commit Schedule
 
-| Day | Planned work |
+| Day | Planned Work |
 |-----|-------------|
 | Tuesday | UI development, template changes |
 | Thursday | CSS adjustments, responsive testing |
-| Saturday | Code review, Jira update |
+| Saturday | Code review, Jira updates |

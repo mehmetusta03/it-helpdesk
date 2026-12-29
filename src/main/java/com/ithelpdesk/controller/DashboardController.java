@@ -44,7 +44,7 @@ public class DashboardController {
                 .orElseThrow();
 
         model.addAttribute("user", user);
-        model.addAttribute("board", requestService.getKanbanBoard(user));
+        model.addAttribute("board", requestService.getKanbanBoard());
         model.addAttribute("unreadNotificationCount", notificationService.getUnreadCount(user));
 
         int safeSize = Math.max(1, Math.min(size, MAX_PAGE_SIZE));
@@ -65,13 +65,13 @@ public class DashboardController {
 
     @GetMapping("/kanban")
     @Operation(summary = "Kanban panosu",
-            description = "Talepleri durum sütunlarına göre gösterir. EMPLOYEE yalnızca kendi taleplerini görür.")
+            description = "Talepleri durum sütunlarına göre gösterir.")
     public String kanbanBoard(@AuthenticationPrincipal UserDetails userDetails, Model model) {
         User user = userService.findByUsername(userDetails.getUsername())
                 .orElseThrow();
 
         model.addAttribute("user", user);
-        model.addAttribute("board", requestService.getKanbanBoard(user));
+        model.addAttribute("board", requestService.getKanbanBoard());
         return "kanban";
     }
 }

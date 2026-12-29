@@ -13,7 +13,7 @@
 
     <groupId>com.ithelpdesk</groupId>
     <artifactId>it-helpdesk</artifactId>
-    <version>1.0.1</version>
+    <version>0.1.0-SNAPSHOT</version>
     <name>IT Help Desk</name>
     <description>IT Help Desk and Service Request Workflow - SWE Semester Project</description>
 

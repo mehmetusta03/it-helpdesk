@@ -2,7 +2,6 @@ package com.ithelpdesk.service;
 
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.CommentRepository;
-import com.ithelpdesk.repository.ServiceRequestRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,7 +9,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.Clock;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -24,9 +22,6 @@ class CommentServiceTest {
 
     @Mock
     private CommentRepository commentRepository;
-
-    @Mock
-    private ServiceRequestRepository requestRepository;
 
     @Mock
     private AuditLogService auditLogService;
@@ -43,8 +38,7 @@ class CommentServiceTest {
 
     @BeforeEach
     void setUp() {
-        commentService = new CommentService(commentRepository, requestRepository, auditLogService,
-                notificationService, Clock.systemDefaultZone());
+        commentService = new CommentService(commentRepository, auditLogService, notificationService);
 
         employee = new User("emp01", "pass", "Ali Veli", Role.EMPLOYEE);
         employee.setId(1L);

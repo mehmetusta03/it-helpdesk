@@ -46,11 +46,11 @@
             <h2>Durum Dağılımı</h2>
             <div class="chart-bars" role="list" aria-label="Duruma göre talep sayısı">
                 <div th:each="entry : ${summary.statusCounts()}" class="chart-bar-row" role="listitem">
-                    <span class="chart-label" th:text="${ui.label(entry.key)}"></span>
+                    <span class="chart-label" th:text="${entry.key}"></span>
                     <span class="sr-only" th:text="${': ' + entry.value + ' talep'}"></span>
                     <div class="chart-bar-container" aria-hidden="true">
                         <div class="chart-bar" th:style="|width: ${summary.totalRequests() > 0 ? entry.value * 100 / summary.totalRequests() : 0}%|"
-                             th:classappend="${entry.key.name() == 'OPEN'} ? 'bar-open' : (${entry.key.name() == 'IN_PROGRESS'} ? 'bar-progress' : (${entry.key.name() == 'RESOLVED'} ? 'bar-resolved' : (${entry.key.name() == 'REOPENED'} ? 'bar-reopened' : 'bar-closed')))">
+                             th:classappend="${entry.key.name() == 'OPEN'} ? 'bar-open' : (${entry.key.name() == 'IN_PROGRESS'} ? 'bar-progress' : (${entry.key.name() == 'RESOLVED'} ? 'bar-resolved' : 'bar-closed'))">
                             <span th:text="${entry.value}"></span>
                         </div>
                     </div>
@@ -70,7 +70,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="entry : ${summary.priorityCounts()}">
-                        <td><span class="badge" th:classappend="'badge-' + ${entry.key.name().toLowerCase()}" th:text="${ui.label(entry.key)}"></span></td>
+                        <td><span class="badge" th:classappend="'badge-' + ${entry.key.name().toLowerCase()}" th:text="${entry.key}"></span></td>
                         <td th:text="${entry.value}"></td>
                     </tr>
                 </tbody>
@@ -89,7 +89,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="entry : ${summary.categoryCounts()}">
-                        <td th:text="${ui.label(entry.key)}"></td>
+                        <td th:text="${entry.key}"></td>
                         <td th:text="${entry.value}"></td>
                     </tr>
                 </tbody>
@@ -133,8 +133,8 @@
                     <tr th:each="req : ${escalationAlerts}">
                         <td th:text="${req.id}"></td>
                         <td th:text="${#strings.abbreviate(req.description, 50)}"></td>
-                        <td><span class="badge badge-critical">Kritik</span></td>
-                        <td><span class="badge badge-breached">Süresi Aşıldı</span></td>
+                        <td><span class="badge badge-critical">CRITICAL</span></td>
+                        <td><span class="badge badge-breached">BREACHED</span></td>
                         <td><a th:href="@{/requests/{id}(id=${req.id})}" class="btn btn-sm">Detay<span class="sr-only" th:text="${' (Talep #' + req.id + ')'}"></span></a></td>
                     </tr>
                 </tbody>

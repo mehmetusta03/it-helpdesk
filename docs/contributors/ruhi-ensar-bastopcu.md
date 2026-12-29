@@ -1,8 +1,8 @@
 # Contributor: Ruhi Ensar Baştopçu
 
-| Field | Details |
-|------|-------|
-| **Full name** | Ruhi Ensar Baştopçu |
+| Field | Information |
+|-------|-------------|
+| **Full Name** | Ruhi Ensar Baştopçu |
 | **Student ID** | 220315055 |
 | **GitHub** | @Ensar514 |
 | **Jira** | (Jira account to be added) |
@@ -18,40 +18,54 @@
 
 ## Weekly Contributions
 
-### Week 1 (25 Nov - 1 December)
-- [x] Cloning the project and setting up the development environment
-- [x] Studying the Docker Compose structure
-- [x] Understanding the CI pipeline structure
+### Week 1 (25 Nov - 1 Dec)
+- [x] Clone the project and set up the development environment
+- [x] Review Docker Compose structure
+- [x] Understand CI pipeline structure
 
-### Week 2 (2 - 8 December)
-- [x] Running tests in the Docker environment
+### Week 2 (2 - 8 Dec)
+- [x] Running tests in Docker environment
 - [x] PostgreSQL database configuration
-- [x] Start of the deployment documentation
+- [x] Started deployment documentation
 
-### Week 3 (9 - 15 December)
-- [x] SRS documentation (first draft)
+### Week 3 (9 - 15 Dec)
+- [x] SRS documentation (initial draft)
 - [x] Docker multi-stage build optimization
 - [x] Jira sprint reporting
 
-### Week 4 (16 - 22 December)
+### Week 4 (16 - 22 Dec)
 - [x] CI pipeline improvements
 - [x] Automated deployment script
 - [x] Database migration management
 
-### Week 5 (23 - 29 December)
+### Week 5 (23 - 29 Dec)
 - [x] Security scanning integration
 - [x] API documentation (Swagger/OpenAPI)
 - [x] Monitoring and logging configuration
 
-### Week 6 (30 December - 5 January)
+### Week 6 (30 Dec - 5 Jan)
 - [x] Final deployment guide
 - [x] SRS documentation (final)
 - [x] Project presentation preparation
 
+## Activity Breakdown
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design | 12 | 22% |
+| Implementation | 14 | 26% |
+| Testing | 10 | 19% |
+| Code Review | 18 | 33% |
+
+- **Requirements & Design:** SRS documentation (initial draft and final version), API documentation (Swagger/OpenAPI), deployment guide writing, project presentation preparation, Jira sprint reporting
+- **Implementation:** Docker and deployment configuration, CI/CD pipeline maintenance, automated deployment scripts (Bash + PowerShell), Docker multi-stage build optimization, security scanning integration (Gitleaks, CodeQL, Trivy), monitoring and logging configuration (Prometheus, Grafana)
+- **Testing:** Deployment testing across environments, Docker environment test runs, PostgreSQL configuration verification, TDD Cycle 4 (ResolutionNotesController)
+- **Code Review:** Database migration management, Jira board tracking and reporting, PR reviews, weekly documentation reviews, final verification record
+
 ## Commit Schedule
 
-| Day | Planned work |
+| Day | Planned Work |
 |-----|-------------|
-| Tuesday | DevOps, CI/CD work |
-| Thursday | Documentation, writing the SRS |
-| Saturday | Deployment testing, Jira update |
+| Tuesday | DevOps, CI/CD adjustments |
+| Thursday | Documentation, SRS writing |
+| Saturday | Deployment testing, Jira updates |

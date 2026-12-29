@@ -16,9 +16,7 @@
         <span aria-current="page" th:text="${'Talep #' + request.id}">Talep</span>
     </nav>
 
-    <!--/* Çalışanın yapabileceği bir işlem yoksa sağ sütun boş kalmasın. */-->
-    <div class="detail-grid"
-         th:classappend="${user.role.name() == 'EMPLOYEE' and request.status.name() != 'RESOLVED'} ? 'detail-grid-single'">
+    <div class="detail-grid">
         <!-- Left: Details -->
         <div>
             <section class="card" aria-labelledby="request-title">
@@ -31,33 +29,25 @@
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Kategori</dt>
-                        <dd th:text="${ui.label(request.category)}"></dd>
+                        <dd th:text="${request.category}"></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Öncelik</dt>
                         <dd><span class="badge" th:classappend="${'badge-' + request.priority.name().toLowerCase()}"
-                                  th:text="${ui.label(request.priority)}"></span></dd>
+                                  th:text="${request.priority}"></span></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Durum</dt>
-                        <dd th:text="${ui.label(request.status)}"></dd>
+                        <dd th:text="${request.status}"></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">SLA Durumu</dt>
                         <dd><span class="badge" th:classappend="${'badge-' + request.slaStatus.name().toLowerCase().replace('_','-')}"
-                                  th:text="${ui.label(request.slaStatus)}"></span></dd>
+                                  th:text="${request.slaStatus}"></span></dd>
                     </div>
                     <div class="detail-row">
-                        <dt class="detail-label">SLA Son Tarihi</dt>
+                        <dt class="detail-label">SLA Deadline</dt>
                         <dd th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></dd>
-                    </div>
-                    <div th:if="${responseStatus != null}" class="detail-row">
-                        <dt class="detail-label">İlk Yanıt</dt>
-                        <dd><span class="badge" th:classappend="${'badge-' + responseStatus.name().toLowerCase().replace('_','-')}"
-                                  th:text="${responseStatus}"></span>
-                            <span th:text="${request.firstRespondedAt != null
-                                    ? #temporals.format(request.firstRespondedAt, 'dd.MM.yyyy HH:mm')
-                                    : 'Son tarih: ' + #temporals.format(request.responseDeadline, 'dd.MM.yyyy HH:mm')}"></span></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Talep Eden</dt>
@@ -75,10 +65,6 @@
                         <dt class="detail-label">Çözüm Tarihi</dt>
                         <dd th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></dd>
                     </div>
-                    <div th:if="${request.reopenCount > 0}" class="detail-row">
-                        <dt class="detail-label">Yeniden Açılma</dt>
-                        <dd th:text="${request.reopenCount + ' / ' + maxReopenings}"></dd>
-                    </div>
                     <div th:if="${request.resolutionNotes != null}" class="detail-row">
                         <dt class="detail-label">Çözüm Notu</dt>
                         <dd th:text="${request.resolutionNotes}"></dd>
@@ -91,7 +77,7 @@
         <div>
             <!-- Status Change -->
             <section class="card" aria-labelledby="status-title"
-                     th:if="${!statuses.isEmpty()}">
+                     th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
                 <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
                     <div class="form-group">
@@ -100,7 +86,7 @@
                             <option value="">Seçiniz...</option>
                             <option th:each="s : ${statuses}"
                                     th:if="${request.status.canTransitionTo(s)}"
-                                    th:value="${s}" th:text="${ui.label(s)}"></option>
+                                    th:value="${s}" th:text="${s}"></option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
@@ -124,16 +110,14 @@
             </section>
 
             <!-- Resolution Notes (Technician / Manager) -->
-            <section class="card" aria-labelledby="resolution-title" th:if="${canWork}">
+            <section class="card" aria-labelledby="resolution-title" th:if="${user.role.name() != 'EMPLOYEE'}">
                 <h2 id="resolution-title" class="section-heading">Çözüm Notu Ekle</h2>
                 <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
                     <div class="form-group">
                         <label for="resolutionNotes">Çözüm notu</label>
-                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3" required
-                                  aria-describedby="resolution-help"
+                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3"
                                   placeholder="Çözüm notunu yazınız..."
                                   th:text="${request.resolutionNotes}"></textarea>
-                        <small id="resolution-help" class="form-help">Talep, çözüm notu olmadan RESOLVED yapılamaz.</small>
                     </div>
                     <button type="submit" class="btn btn-warning btn-sm">Kaydet</button>
                 </form>
@@ -170,7 +154,7 @@
                 th:classappend="${comment.internal ? ' comment-internal' : ''}">
                 <div class="comment-meta">
                     <strong th:text="${comment.author.fullName}"></strong>
-                    <span th:text="${' · ' + ui.label(comment.author.role)}"></span>
+                    <span th:text="${' · ' + comment.author.role}"></span>
                     <span> · </span><time th:datetime="${comment.createdAt}"
                           th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></time>
                     <span th:if="${comment.internal}" class="comment-internal-label">
@@ -209,9 +193,9 @@
                 <tbody>
                     <tr th:each="log : ${auditLogs}">
                         <td th:text="${#temporals.format(log.performedAt, 'dd.MM.yyyy HH:mm')}"></td>
-                        <td><span class="badge badge-default" th:attr="data-action=${log.action}" th:text="${ui.label(log.action)}"></span></td>
-                        <td th:text="${ui.value(log.oldValue)}"></td>
-                        <td th:text="${ui.value(log.newValue)}"></td>
+                        <td><span class="badge badge-default" th:text="${log.action}"></span></td>
+                        <td th:text="${log.oldValue ?: '-'}"></td>
+                        <td th:text="${log.newValue ?: '-'}"></td>
                         <td th:text="${log.performedBy != null ? log.performedBy.fullName : 'Sistem'}"></td>
                     </tr>
                 </tbody>

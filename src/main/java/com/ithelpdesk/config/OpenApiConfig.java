@@ -63,8 +63,7 @@ public class OpenApiConfig {
                         new Tag().name("Talepler").description("Talep oluşturma, durum, atama, yorum ve çözüm notu"),
                         new Tag().name("Bildirimler").description("Uygulama içi bildirimler ve e-posta adresi"),
                         new Tag().name("Profil").description("Kullanıcının kendi bilgileri ve şifresi"),
-                        new Tag().name("Raporlar").description("Yalnızca MANAGER: raporlar, audit log, eskalasyon"),
-                        new Tag().name("Kullanıcılar").description("Yalnızca MANAGER: kullanıcı listesi ve roller")))
+                        new Tag().name("Raporlar").description("Yalnızca MANAGER: raporlar, audit log, eskalasyon")))
                 .components(new Components().addSecuritySchemes(SESSION_COOKIE, new SecurityScheme()
                         .type(SecurityScheme.Type.APIKEY)
                         .in(SecurityScheme.In.COOKIE)

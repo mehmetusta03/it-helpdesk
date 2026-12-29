@@ -2,46 +2,46 @@
 
 ## 1. Creating the Project
 
-1. Open an account on the free [Jira](https://www.atlassian.com/software/jira/free) plan
-2. **Create Project** → select a **Kanban** board
+1. Create an account with the [Jira](https://www.atlassian.com/software/jira/free) free plan
+2. **Create Project** → Select **Kanban** board
 3. Project name: `IT Help Desk` | Key: `ITHD`
-4. Invite the instructor: add the instructor's email address under **Project Settings → People → Add people** (Viewer role)
+4. Invite the instructor: **Project Settings → People → Add people** and enter the instructor's email (Viewer role)
 
-## 2. Defining the Workflow
+## 2. Workflow Definition
 
 Board Settings → Columns:
 
-| Column | WIP limit | Description |
-|-------|-----------|----------|
-| Backlog | - | Planned work that has not started |
+| Column | WIP Limit | Description |
+|--------|-----------|-------------|
+| Backlog | - | Planned but not yet started work |
 | Ready | 4 | Requirements and acceptance criteria defined, ready for development |
 | In Progress | 3 | Active development + TDD (Red-Green-Refactor) |
 | Code Review | 2 | PR opened, waiting for review |
-| Testing | 2 | CI passed, being tested |
-| Done | - | Completed and merged |
+| Testing | 2 | CI passed, under testing |
+| Done | - | Completed, merged |
 
 ### WIP Limit Policy
-- **WIP = 3** (In Progress): 4 people in the team, at most 3 items in parallel
-- **WIP = 2** (Code Review): To prevent reviews from piling up
-- **WIP = 2** (Testing): To prevent a testing bottleneck
-- When a WIP limit is breached: finish existing work before pulling new work
-- Pull policy: "Pull from the right" — finish the item closest to Done first
+- **WIP = 3** (In Progress): 4-person team, maximum 3 tasks in parallel
+- **WIP = 2** (Code Review): To prevent review backlog
+- **WIP = 2** (Testing): To prevent testing bottleneck
+- When WIP is violated: Finish the current work before pulling new work
+- Pull policy: "Pull from the right" — finish work closest to Done first
 
 ## 3. Issue Types
 
 | Type | Description | Example |
-|-----|----------|-------|
-| Story | User story | "As an employee, I want to create a new service request" |
+|------|-------------|---------|
+| Story | User story | "As an employee, I should be able to create a new service request" |
 | Task | Technical task | "Docker Compose configuration" |
 | Bug | Defect | "SLA calculation counts weekend hours" |
-| Improvement | Improvement | "Dashboard load time optimization" |
+| Improvement | Enhancement | "Dashboard load time optimization" |
 
-## 4. Cards to Add (by week)
+## 4. Cards to Add (by Week)
 
 ### Week 1 (Completed ✅)
 - ITHD-1: Project scaffold and Maven configuration [Task] ✅
 - ITHD-2: Domain models (User, ServiceRequest, Enums) [Task] ✅
-- ITHD-3: Status transition machine (State Machine) [Story] ✅
+- ITHD-3: Status transition state machine [Story] ✅
 - ITHD-4: SLA calculation service [Story] ✅
 - ITHD-5: Repository layer [Task] ✅
 - ITHD-6: TDD — Transition and SLA tests [Task] ✅
@@ -63,7 +63,7 @@ Board Settings → Columns:
 ### Week 3 (Current)
 - ITHD-19: Reporting service — flow metrics [Story]
 - ITHD-20: Filtering and search API [Story]
-- ITHD-21: SLA dashboard and statistics [Story]
+- ITHD-21: SLA Dashboard and statistics [Story]
 - ITHD-22: AuditLog model and service [Story]
 - ITHD-23: Priority Escalation [Story]
 - ITHD-24: Kanban flow metric calculation [Task]
@@ -89,40 +89,40 @@ Board Settings → Columns:
 - ITHD-38: Presentation preparation [Task]
 - ITHD-39: SRS documentation (final) [Task]
 
-## 5. Kanban Flow Metrics (to show the instructor)
+## 5. Kanban Flow Metrics (for showing the instructor)
 
-Each card must contain the following information:
-- **Created date**: The date the card was created
-- **Started date**: The date it was moved to "In Progress"
-- **Completed date**: The date it was moved to "Done"
+Each card should contain the following information:
+- **Created date**: Date the card was created
+- **Started date**: Date it was moved to "In Progress"
+- **Completed date**: Date it was moved to "Done"
 - **Cycle Time** = Completed - Started (days)
 - **Lead Time** = Completed - Created (days)
 
-### Creating a Report in Jira
+### Creating Reports in Jira
 1. **Board → Reports → Cumulative Flow Diagram** — Bottleneck analysis
 2. **Board → Reports → Control Chart** — Cycle time distribution
-3. **Dashboard widget** → add "Average Cycle Time"
+3. **Dashboard widget** → Add "Average Cycle Time"
 
-### Bottleneck Analysis (to write in the report)
-- If work piles up in Code Review → "We identified a review bottleneck and applied pair review"
-- If work piles up in Testing → "We increased test automation"
+### Bottleneck Analysis (for the report)
+- If backlog builds up in Code Review → "We identified a review bottleneck and applied pair review"
+- If backlog builds up in Testing → "We increased test automation"
 
 ## 6. Labels
 
-| Label | Color | Use |
-|-------|------|----------|
+| Label | Color | Usage |
+|-------|-------|-------|
 | `tdd` | Green | Cards developed with TDD |
-| `security` | Red | Related to security |
+| `security` | Red | Security-related |
 | `performance` | Blue | Performance improvement |
-| `ui` | Purple | Interface development |
+| `ui` | Purple | UI development |
 | `backend` | Orange | Backend development |
 | `documentation` | Gray | Documentation |
 | `change-challenge` | Yellow | Change requested by the instructor |
 
 ## 7. Important Notes
 
-- Reference the Jira card in every commit message: `ITHD-19: Add reporting service`
-- Write the card number in every PR
+- Include Jira card reference in every commit message: `ITHD-19: Add reporting service`
+- Write card number in every PR
 - Update the board at least once a week
-- Keep retrospective notes in Jira or Confluence
-- **Flow metrics**: Throughput (cards moved to Done per week), average cycle time
+- Record retrospective notes in Jira or Confluence
+- **Flow metrics**: Throughput (how many cards moved to Done per week), average cycle time

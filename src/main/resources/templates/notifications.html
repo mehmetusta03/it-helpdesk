@@ -50,7 +50,7 @@
                                                 notification.type.name() == 'SLA_WARNING' ? 'badge-high' :
                                                 notification.type.name() == 'TECHNICIAN_ASSIGNED' ? 'badge-medium' :
                                                 'badge-low'}"
-                              th:text="${ui.label(notification.type)}"></span>
+                              th:text="${notification.type.name()}"></span>
                         <span th:if="${!notification.read}" class="new-label"><span aria-hidden="true">● </span>YENİ</span>
                     </div>
                     <h2 class="notification-title" th:text="${notification.title}"></h2>

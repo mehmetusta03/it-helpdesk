@@ -31,15 +31,15 @@ class UserServiceTest {
     @DisplayName("register creates user with encoded password")
     void register_success() {
         when(userRepository.findByUsername("test")).thenReturn(Optional.empty());
-        when(passwordEncoder.encode("pass1234")).thenReturn("$encoded$");
+        when(passwordEncoder.encode("pass123")).thenReturn("$encoded$");
         when(userRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        User result = userService.register("test", "pass1234", "Test User");
+        User result = userService.register("test", "pass123", "Test User", Role.EMPLOYEE);
 
         assertEquals("test", result.getUsername());
         assertEquals("$encoded$", result.getPassword());
         assertEquals(Role.EMPLOYEE, result.getRole());
-        verify(passwordEncoder).encode("pass1234");
+        verify(passwordEncoder).encode("pass123");
     }
 
     @Test
@@ -48,7 +48,7 @@ class UserServiceTest {
         when(userRepository.findByUsername("existing")).thenReturn(Optional.of(new User()));
 
         assertThrows(IllegalArgumentException.class, () ->
-                userService.register("existing", "pass1234", "Name"));
+                userService.register("existing", "pass", "Name", Role.EMPLOYEE));
 
         verify(userRepository, never()).save(any());
     }

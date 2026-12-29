@@ -19,7 +19,7 @@
                 <label for="category">Kategori</label>
                 <select id="category" name="category" required>
                     <option value="">Seçiniz...</option>
-                    <option th:each="c : ${categories}" th:value="${c}" th:text="${ui.label(c)}"></option>
+                    <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
                 </select>
             </div>
             <div class="form-group">
@@ -27,7 +27,7 @@
                 <select id="priority" name="priority" required>
                     <option value="">Seçiniz...</option>
                     <option th:each="p : ${priorities}" th:value="${p}"
-                            th:text="${ui.label(p) + ' (SLA: ' + p.slaDuration.toHours() + ' saat)'}"></option>
+                            th:text="${p.name() + ' (SLA: ' + p.slaDuration.toHours() + ' saat)'}"></option>
                 </select>
             </div>
             <div class="form-group">

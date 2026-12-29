@@ -70,20 +70,6 @@ class NotificationServiceTest {
     }
 
     @Test
-    void notificationTexts_shouldUseTurkishLabels() {
-        when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> inv.getArgument(0));
-        ArgumentCaptor<Notification> saved = ArgumentCaptor.forClass(Notification.class);
-
-        notificationService.notifyStatusChange(request, RequestStatus.OPEN, RequestStatus.IN_PROGRESS);
-        notificationService.notifyPriorityEscalation(request, Priority.MEDIUM, Priority.HIGH);
-
-        verify(notificationRepository, atLeast(3)).save(saved.capture());
-        List<String> messages = saved.getAllValues().stream().map(Notification::getMessage).toList();
-        assertTrue(messages.contains("Talep durumu Açık → Devam Ediyor olarak güncellendi."), messages.toString());
-        assertTrue(messages.contains("Talep önceliği Orta → Yüksek olarak yükseltildi."), messages.toString());
-    }
-
-    @Test
     void notifyStatusChange_shouldNotifyRequesterAndTechnician() {
         when(notificationRepository.save(any(Notification.class))).thenAnswer(inv -> inv.getArgument(0));
 

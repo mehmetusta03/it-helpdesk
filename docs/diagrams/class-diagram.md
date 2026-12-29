@@ -1,8 +1,5 @@
 # Class Diagram
 
-The diagrams show the domain entities and the main operations. Getters, setters, constructors and framework classes are
-left out.
-
 ## Domain Model — Entity Classes
 
 ```mermaid
@@ -13,8 +10,9 @@ classDiagram
         -String password
         -String fullName
         -Role role
-        -String notificationEmail
-        -Boolean emailNotificationsEnabled
+        +getId() Long
+        +getUsername() String
+        +getRole() Role
     }
 
     class ServiceRequest {
@@ -30,13 +28,11 @@ classDiagram
         -LocalDateTime updatedAt
         -LocalDateTime resolvedAt
         -LocalDateTime closedAt
-        -int reopenCount
-        -LocalDateTime responseDeadline
-        -LocalDateTime firstRespondedAt
         -User requester
         -User assignedTechnician
-        +recordResponse(respondedAt) void
-        +incrementReopenCount() void
+        +getId() Long
+        +getStatus() RequestStatus
+        +getPriority() Priority
     }
 
     class AuditLog {
@@ -87,7 +83,6 @@ classDiagram
         RESOLVED
         CLOSED
         REOPENED
-        +canTransitionTo(target) boolean
     }
 
     class Priority {
@@ -96,8 +91,6 @@ classDiagram
         MEDIUM
         HIGH
         CRITICAL
-        +getSlaDuration() Duration
-        +getResponseDuration() Duration
     }
 
     class RequestCategory {
@@ -140,11 +133,11 @@ classDiagram
     }
 
     User "1" -- "*" ServiceRequest : requester
-    User "0..1" -- "*" ServiceRequest : assignedTechnician
-    User "0..1" -- "*" AuditLog : performedBy
+    User "1" -- "*" ServiceRequest : assignedTechnician
+    User "1" -- "*" AuditLog : performedBy
     User "1" -- "*" Notification : recipient
     User "1" -- "*" Comment : author
-    ServiceRequest "0..1" -- "*" Notification : relatedRequest
+    ServiceRequest "1" -- "*" Notification : relatedRequest
     ServiceRequest "1" -- "*" Comment : serviceRequest
     ServiceRequest --> RequestStatus
     ServiceRequest --> Priority
@@ -155,183 +148,140 @@ classDiagram
     User --> Role
 ```
 
-An `AuditLog` refers to a request by `entityType` and `entityId`, not by an object reference, so there is no association
-between the two classes.
-
 ## Service Layer
 
 ```mermaid
 classDiagram
     class ServiceRequestService {
+        -ServiceRequestRepository requestRepository
+        -UserRepository userRepository
+        -StatusTransitionService transitionService
+        -SlaService slaService
+        -AuditLogService auditLogService
+        -NotificationService notificationService
         +createRequest(description, category, priority, requester) ServiceRequest
+        +changeStatus(requestId, newStatus, role, user) ServiceRequest
+        +assignTechnician(requestId, technicianId, manager) ServiceRequest
         +getById(id) ServiceRequest
-        +getVisibleTo(id, viewer) ServiceRequest
-        +changeStatus(requestId, newStatus, userRole, performedBy) ServiceRequest
-        +assignTechnician(requestId, technicianId, managerRole, manager) ServiceRequest
-        +addResolutionNotes(requestId, notes, author) ServiceRequest
-        +getResponseStatus(request) SlaStatus
-        +refreshSlaStatuses() void
-        +getKanbanBoard(viewer) KanbanBoard
-    }
-
-    class StatusTransitionService {
-        +validateTransition(current, target, userRole) void
-        +validateActor(request, target, actor) void
-        +validateConditions(request, target) void
-        +validateWorker(request, actor) void
-        +canWorkOn(request, actor) boolean
-        +allowedTargets(request, actor) List~RequestStatus~
-        +validateAssignment(userRole) void
-    }
-
-    class SlaService {
-        +calculateDeadline(createdAt, priority) LocalDateTime
-        +evaluateSlaStatus(request, now) SlaStatus
-        +evaluateResponseStatus(request, now) SlaStatus
-    }
-
-    class EscalationService {
-        +getEscalatedPriority(current) Priority
-        +checkAndEscalate(request, systemUser) boolean
-        +runEscalationCheck(systemUser) int
-        +getRequestsNeedingManagerAttention() List~ServiceRequest~
+        +getAllRequests() List~ServiceRequest~
     }
 
     class NotificationService {
-        +createNotification(type, title, message, recipient, relatedRequest) Notification
-        +notifyStatusChange(request, oldStatus, newStatus) void
-        +notifyAssignment(request, technician) void
+        -NotificationRepository notificationRepository
+        +notifyStatusChange(request, oldStatus) void
+        +notifyAssignment(request) void
         +notifySlaWarning(request) void
         +notifySlaBreach(request) void
-        +notifyPriorityEscalation(request, oldPriority, newPriority) void
+        +notifyPriorityEscalation(request, oldPriority) void
         +markAsRead(notificationId, recipient) Notification
-        +markAllAsRead(user) void
         +deleteNotification(notificationId, recipient) void
+        +markAllAsRead(user) void
         +getUnreadCount(user) long
     }
 
-    class NotificationEmailService {
-        +send(event) void
+    class CommentService {
+        -CommentRepository commentRepository
+        -AuditLogService auditLogService
+        -NotificationService notificationService
+        +addComment(content, internal, author, request) Comment
+        +getCommentsForRequest(request, viewerRole) List~Comment~
+        +deleteComment(commentId, user) void
     }
 
-    class CommentService {
-        +addComment(request, author, content, internal) Comment
-        +getCommentsForRequest(request, viewerRole) List~Comment~
-        +deleteComment(commentId, requestingUser) void
+    class SlaService {
+        +calculateDeadline(priority, createdAt) LocalDateTime
+        +checkSlaStatus(request) SlaStatus
+    }
+
+    class StatusTransitionService {
+        +isValidTransition(from, to) boolean
+        +validateRoleForTransition(role, to) void
+    }
+
+    class EscalationService {
+        -ServiceRequestRepository requestRepository
+        -SlaService slaService
+        -AuditLogService auditLogService
+        +runEscalation() EscalationResult
     }
 
     class ReportingService {
-        +calculateCycleTime(request) Double
-        +calculateLeadTime(request) Double
-        +getThroughput(start, end) long
-        +getCurrentWip() int
+        -ServiceRequestRepository requestRepository
+        +calculateCycleTime(request) Duration
+        +calculateLeadTime(request) Duration
+        +getCurrentWip() long
         +getSlaComplianceRate() double
-        +getDashboardSummary() DashboardSummary
     }
 
     class AuditLogService {
-        +log(action, entityType, entityId, oldValue, newValue, details, performedBy) AuditLog
+        -AuditLogRepository auditLogRepository
+        +log(action, entityType, entityId, oldVal, newVal, user) AuditLog
         +getLogsForEntity(entityType, entityId) List~AuditLog~
-        +getAll() List~AuditLog~
     }
 
-    class UserService {
-        +register(username, password, fullName) User
-        +createManager(username, password) User
-        +hasManager() boolean
-        +changeRole(userId, role, managerUsername) User
-        +getAll() List~User~
-        +updateProfile(username, fullName, email, emailNotificationsEnabled) void
-        +changePassword(username, currentPassword, newPassword, confirmPassword) void
-        +getTechnicians() List~User~
-    }
-
-    class SlaNotificationScheduler {
-        +refresh() void
-    }
-
-    class AdminAccountInitializer {
-        +run(args) void
-    }
-
+    ServiceRequestService --> NotificationService
     ServiceRequestService --> StatusTransitionService
     ServiceRequestService --> SlaService
     ServiceRequestService --> AuditLogService
-    ServiceRequestService --> NotificationService
-    EscalationService --> AuditLogService
-    EscalationService --> NotificationService
-    CommentService --> AuditLogService
     CommentService --> NotificationService
-    SlaNotificationScheduler --> ServiceRequestService
-    AdminAccountInitializer --> UserService
-    NotificationService ..> NotificationEmailService : event after commit
+    CommentService --> AuditLogService
+    EscalationService --> SlaService
+    EscalationService --> AuditLogService
 ```
 
 ## Controller Layer
 
 ```mermaid
 classDiagram
-    class AuthController {
-        +loginPage() String
-        +registerPage() String
-        +register(...) String
-    }
-
     class DashboardController {
-        +dashboard(user, page, size, model) String
-        +kanbanBoard(user, model) String
+        -ServiceRequestService requestService
+        -NotificationService notificationService
+        +dashboard(model, principal) String
     }
 
     class ServiceRequestController {
-        +newRequestForm(model) String
-        +createRequest(description, category, priority, ...) String
-        +requestDetail(id, ...) String
-        +changeStatus(id, status, ...) String
-        +assignTechnician(id, technicianId, ...) String
-        +addResolutionNotes(id, resolutionNotes, ...) String
-        +addComment(id, content, internal, ...) String
-        +deleteComment(rid, cid, ...) String
+        -ServiceRequestService requestService
+        -UserService userService
+        -CommentService commentService
+        +newRequest(model) String
+        +createRequest(form, principal) String
+        +requestDetail(id, model, principal) String
+        +changeStatus(id, status, principal) String
+        +assignTechnician(id, techId, principal) String
+        +addComment(id, content, internal, principal) String
     }
 
     class NotificationController {
-        +listNotifications(user, page, size, model) String
-        +updateEmail(principal, email, ...) String
-        +markAsRead(id, principal, ...) String
-        +markAllAsRead(user, ...) String
-        +deleteNotification(id, principal, ...) String
-    }
-
-    class ProfileController {
-        +profile(principal, model) String
-        +updateProfile(principal, fullName, email, ...) String
-        +changePassword(principal, currentPassword, newPassword, ...) String
+        -NotificationService notificationService
+        +listNotifications(model, principal) String
+        +markAsRead(id, principal) String
+        +markAllAsRead(principal) String
+        +deleteNotification(id, principal) String
     }
 
     class ReportController {
-        +reportsDashboard(user, model) String
-        +auditLog(user, model) String
-        +runEscalation(user, ...) String
+        -ReportingService reportingService
+        -EscalationService escalationService
+        -AuditLogService auditLogService
+        +reports(model) String
+        +auditLog(model) String
+        +runEscalation() String
     }
 
-    class UserController {
-        +listUsers(principal, model) String
-        +changeRole(id, role, principal, ...) String
+    class AuthController {
+        -UserService userService
+        +loginPage() String
+        +registerPage(model) String
+        +register(form) String
     }
 
-    AuthController --> UserService
-    UserController --> UserService
     DashboardController --> ServiceRequestService
     DashboardController --> NotificationService
     ServiceRequestController --> ServiceRequestService
     ServiceRequestController --> CommentService
-    ServiceRequestController --> StatusTransitionService
-    ServiceRequestController --> AuditLogService
     NotificationController --> NotificationService
-    ProfileController --> UserService
-    ProfileController --> NotificationService
     ReportController --> ReportingService
     ReportController --> EscalationService
     ReportController --> AuditLogService
+    AuthController --> UserService
 ```
-
-Controllers other than `AuthController` and `UserController` also use `UserService` to load the signed-in user.
