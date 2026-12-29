@@ -39,6 +39,7 @@ class AuditLogIntegrationTest {
         User technician = entityManager.persist(new User("technician", "test-password", "Technician", Role.TECHNICIAN));
         Long requestId = requestService.createRequest("Printer is offline", RequestCategory.HARDWARE,
                 Priority.MEDIUM, requester).getId();
+        requestService.getById(requestId).setAssignedTechnician(technician);
 
         requestService.changeStatus(requestId, RequestStatus.IN_PROGRESS, technician.getRole(), technician);
         entityManager.flush();

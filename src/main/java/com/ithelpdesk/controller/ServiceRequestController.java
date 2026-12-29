@@ -1,5 +1,6 @@
 package com.ithelpdesk.controller;
 
+import com.ithelpdesk.exception.UnauthorizedActionException;
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.CommentService;
@@ -67,16 +68,17 @@ public class ServiceRequestController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Talep detayı",
-            description = "Dahili notlar EMPLOYEE rolüne gösterilmez.")
+            description = "EMPLOYEE yalnızca kendi talebini açabilir. Dahili notlar EMPLOYEE rolüne gösterilmez.")
     public String requestDetail(@PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
 
         model.addAttribute("request", request);
         model.addAttribute("user", user);
-        model.addAttribute("statuses", RequestStatus.values());
+        model.addAttribute("statuses", requestService.getAvailableTransitions(request, user));
+        model.addAttribute("canWriteResolution", requestService.mayWriteResolution(request, user));
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
 
@@ -92,7 +94,8 @@ public class ServiceRequestController {
     @PostMapping("/{id}/status")
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
-                    + "EMPLOYEE, talebi IN_PROGRESS veya RESOLVED yapamaz.")
+                    + "IN_PROGRESS ve RESOLVED yalnızca atanan teknisyene, CLOSED ve REOPENED yalnızca talebi açana açıktır; "
+                    + "MANAGER hepsini yapabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -137,7 +140,7 @@ public class ServiceRequestController {
                               @AuthenticationPrincipal UserDetails userDetails,
                               RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
         try {
             commentService.addComment(request, user, content, internal);
             redirectAttributes.addFlashAttribute("success",
@@ -169,18 +172,18 @@ public class ServiceRequestController {
 
     @PostMapping("/{id}/resolve")
     @Operation(summary = "Çözüm notu ekle",
-            description = "Yalnızca TECHNICIAN ve MANAGER çözüm notu ekleyebilir.")
+            description = "Yalnızca atanan teknisyen ve MANAGER çözüm notu ekleyebilir.")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
                                       @AuthenticationPrincipal UserDetails userDetails,
                                       RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        if (user.getRole() == Role.EMPLOYEE) {
-            redirectAttributes.addFlashAttribute("error", "Çözüm notu ekleme yetkiniz yok.");
-            return "redirect:/requests/" + id;
+        try {
+            requestService.addResolutionNotes(id, resolutionNotes, user);
+            redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
+        } catch (UnauthorizedActionException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
-        requestService.addResolutionNotes(id, resolutionNotes);
-        redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
         return "redirect:/requests/" + id;
     }
 }

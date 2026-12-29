@@ -38,9 +38,12 @@ class ResolutionNotesRequiredTest {
 
     private ServiceRequestService service;
     private StatusTransitionService transitionService;
+    private User technician;
 
     @BeforeEach
     void setUp() {
+        technician = new User("tech", "test-pass", "Assigned Tech", Role.TECHNICIAN);
+        technician.setId(20L);
         transitionService = new StatusTransitionService();
         service = new ServiceRequestService(requestRepo, userRepo, slaService,
                 transitionService, auditLogService, notificationService);
@@ -53,6 +56,7 @@ class ResolutionNotesRequiredTest {
         req.setPriority(Priority.MEDIUM);
         req.setDescription("Printer not working");
         req.setCategory(RequestCategory.HARDWARE);
+        req.setAssignedTechnician(technician);
         req.setSlaDeadline(LocalDateTime.now().plusHours(24));
         return req;
     }
@@ -65,7 +69,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.findById(1L)).thenReturn(Optional.of(req));
 
         assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null));
+                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, technician));
     }
 
     @Test
@@ -76,7 +80,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.findById(1L)).thenReturn(Optional.of(req));
 
         assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null));
+                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, technician));
     }
 
     @Test
@@ -88,7 +92,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
         when(slaService.evaluateSlaStatus(any(), any())).thenReturn(SlaStatus.MET);
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, technician);
 
         assertEquals(RequestStatus.RESOLVED, result.getStatus());
         assertNotNull(result.getResolvedAt());
