@@ -11,12 +11,12 @@ This log covers changes to requirements after the first version of a rule was in
 | CR-01 | Priority rises when the SLA is at risk or breached | FR-50 to FR-56, FR-93 | 9 Dec 2026 | Yes | Implemented |
 | CR-02 | Users can switch email notifications off | FR-110, FR-121, FR-123 | 16 Dec 2026 | Yes | Implemented |
 | CR-03 | Only the recipient can mark or delete a notification | FR-94 | 28 Dec 2026 | Yes | Implemented |
-| CR-04 | Limit on reopening a request | FR-28 | 28 Dec 2026 | Yes | Partly on `main`, rest in review, KAN-33 |
-| CR-05 | Resolution note required before RESOLVED | FR-14, FR-27 | 28 Dec 2026 | Yes | Partly on `main`, rest in review, KAN-34 |
-| CR-06 | Status changes only by the people involved | FR-25, FR-26 | 28 Dec 2026 | Yes | In review, KAN-35 |
-| CR-07 | Request details only for the requester and staff | FR-12, FR-60, FR-100 | 28 Dec 2026 | Yes | In review, KAN-36 |
-| CR-08 | Registration always creates an EMPLOYEE | FR-03, FR-08, FR-09 | 28 Dec 2026 | Yes | Partly on `main`, rest in review, KAN-37 |
-| CR-09 | Deadline for the first response | FR-44, FR-45 | 28 Dec 2026 | No, it adds a rule | In review, KAN-38 |
+| CR-04 | Limit on reopening a request | FR-28 | 28 Dec 2026 | Yes | Merged 29 Dec, KAN-33 |
+| CR-05 | Resolution note required before RESOLVED | FR-14, FR-27 | 28 Dec 2026 | Yes | Merged 29 Dec, KAN-34 |
+| CR-06 | Status changes only by the people involved | FR-25, FR-26 | 28 Dec 2026 | Yes | Merged 29 Dec, KAN-35 |
+| CR-07 | Request details only for the requester and staff | FR-12, FR-60, FR-100 | 28 Dec 2026 | Yes | Merged 29 Dec, KAN-36 |
+| CR-08 | Registration always creates an EMPLOYEE | FR-03, FR-08, FR-09 | 28 Dec 2026 | Yes | Merged 29 Dec, KAN-37 |
+| CR-09 | Deadline for the first response | FR-44, FR-45 | 28 Dec 2026 | No, it adds a rule | Merged 29 Dec, KAN-38 |
 
 ## CR-01: Priority escalation
 
@@ -65,7 +65,7 @@ This log covers changes to requirements after the first version of a rule was in
 
 ## CR-04 to CR-09: proposed on 28 December 2026
 
-The new behavior below is implemented in [pull request 10](https://github.com/mehmetusta03/it-helpdesk/pull/10). It is not merged and no team member's approval is recorded yet. The new requirement IDs come from the SRS update in pull request 8, which is also not merged yet. The course gives no values for the reopening limit or the response deadlines, so these are the project's own choices and should be discussed with the client role-player.
+The new behavior below is implemented in [pull request 10](https://github.com/mehmetusta03/it-helpdesk/pull/10). It was merged on 29 December without a review on GitHub, so no approver is recorded yet. The requirement IDs are those of the SRS from pull request 8, merged on the same day. The course gives no values for the reopening limit or the response deadlines, so these are the project's own choices and should be discussed with the client role-player.
 
 | Field | Record |
 |---|---|
@@ -84,19 +84,11 @@ The new behavior below is implemented in [pull request 10](https://github.com/me
 
 Regression result reported in the pull request: 240 tests pass after merging `main` (`003d3ce`), and CI is green on that commit. The Red commits were run locally and have no CI run of their own.
 
-### What is already on `main`
+Commit `99f703e` (29 December) first added simpler versions of CR-04, CR-05 and CR-08 to `main`. The merge of pull request 10 (`521cdfc`) replaced them with the rules above.
 
-Commit `99f703e` (29 December, pushed without a pull request) added simpler versions of three of these rules:
+The older [requirement-change-log.md](../requirement-change-log.md) uses the same IDs for other changes: its CR-02 is CR-05 here, and its CR-03 is CR-04 here.
 
-| ID | On `main` | Only in pull request 10 |
-|---|---|---|
-| CR-04 | At most 3 reopenings | Counts earlier reopenings from the audit log |
-| CR-05 | A non-blank note is required | Only the assigned technician or a MANAGER; reopening clears the note |
-| CR-08 | MANAGER cannot be chosen at registration | TECHNICIAN cannot be chosen either; 8-character password check on the server |
-
-The tests for them (`da979ec`) do not compile on `main`, so CI has been red there since `3a83235`: [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52488862885). Pull request 10 contains the fix.
-
-Fill in the approver and date from the review. If the client role-player disagrees with a rule, add a new row instead of editing the old one.
+Fill in the approver and date once a team member has checked the rule. If the client role-player disagrees with a rule, add a new row instead of editing the old one.
 
 ## Template for the next change
 
