@@ -253,17 +253,16 @@ mvn -B clean verify
 ```
 
 ## 8. CI
-GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push to the `main` and `develop` branches
+GitHub Actions (`.github/workflows/ci.yml`) runs three jobs on every push to the `main` and `develop` branches
 and on every PR to `main`:
 
 | Job | What it does |
 |---|---|
 | Build, Test & Coverage | Runs `mvn -B clean verify` with JDK 17; writes test and coverage summaries to the job page; uploads JaCoCo report, test reports, and JAR as artifacts retained for 14 days |
 | Docker Image Build Check | Builds the Docker image if tests pass. The image is not pushed to any registry |
+| Smoke Test (Docker Compose) | Starts the application with PostgreSQL, then runs the request lifecycle (`scripts/smoke/lifecycle.py`) and the browser tests (`ui-tests/`) in Chromium, Firefox and mobile Chrome. WebKit is run manually |
 
 CI does not automatically deploy to a server. New versions are deployed by running the deploy script on the server (section 13).
-CI starts the application with Docker Compose and runs the request lifecycle (`scripts/smoke/lifecycle.py`)
-and the browser tests (`ui-tests/`) in Chromium, Firefox and mobile Chrome. WebKit is run manually.
 
 ### Security Scanning
 A separate workflow (`.github/workflows/security.yml`) runs on the same pushes and PRs, and also every Monday at 06:00 (TRT):
