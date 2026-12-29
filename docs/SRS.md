@@ -1,237 +1,235 @@
-# Yazılım Gereksinim Spesifikasyonu (SRS)
+# Software Requirements Specification (SRS)
 
-**Proje:** IT Help Desk & Service Request Workflow
-**Sürüm:** 1.0 (final)
-**Tarih:** 28 Aralık 2026
-**Ders:** Yazılım Mühendisliği — Güz 2026, Manisa Celal Bayar Üniversitesi, Bilgisayar Mühendisliği
-**Takım:** Group 4 / Team 37
-**Hazırlayan:** Ruhi Ensar Baştopçu (Documentation Engineer)
+**Project:** IT Help Desk & Service Request Workflow
+**Version:** 1.1 (final)
+**Date:** 29 December 2026
+**Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
+**Team:** Group 4 / Team 37
+**Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
 **Jira:** KAN-32
 
-> Bu sürüm, `main` dalının 25 Aralık 2026 tarihli `0e5869a` commit'indeki kodla karşılaştırılarak hazırlanmıştır.
-> Gereksinimler sistemin hedeflenen davranışını tanımlar. Kodun bir gereksinimi tam karşılamadığı
-> yerlerde **Kısmen** notu ve bölüm 9'daki ilgili maddeye bağlantı vardır.
+> This version was prepared by cross-referencing the code at commit `0e5869a` on the `main` branch dated 25 December 2026.
+> Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
+> a **Partial** note and a link to the relevant item in Section 9 are provided.
 
-## İçindekiler
+## Table of Contents
 
-1. [Giriş](#1-giriş)
-2. [Genel Tanım](#2-genel-tanım)
-3. [Use Case Modeli](#3-use-case-modeli)
-4. [İşlevsel Gereksinimler](#4-işlevsel-gereksinimler)
-5. [Veri Modeli](#5-veri-modeli)
-6. [İşlevsel Olmayan Gereksinimler](#6-işlevsel-olmayan-gereksinimler)
-7. [Sistem Mimarisi](#7-sistem-mimarisi)
-8. [Test Raporu](#8-test-raporu)
-9. [Bilinen Sınırlamalar ve Açık Noktalar](#9-bilinen-sınırlamalar-ve-açık-noktalar)
-10. [Revizyon Geçmişi](#10-revizyon-geçmişi)
+1. [Introduction](#1-introduction)
+2. [Overall Description](#2-overall-description)
+3. [Use Case Model](#3-use-case-model)
+4. [Functional Requirements](#4-functional-requirements)
+5. [Data Model](#5-data-model)
+6. [Non-Functional Requirements](#6-non-functional-requirements)
+7. [System Architecture](#7-system-architecture)
+8. [Test Report](#8-test-report)
+9. [Known Limitations and Open Issues](#9-known-limitations-and-open-issues)
+10. [Revision History](#10-revision-history)
 
 ---
 
-## 1. Giriş
+## 1. Introduction
 
-### 1.1 Amaç
-Bu doküman, IT Help Desk sisteminin işlevsel ve işlevsel olmayan gereksinimlerini, mimarisini ve test sonuçlarını tanımlar.
-Hedef okuyucular: geliştirme ekibi, dersin değerlendiricileri ve sistemi devralacak kişiler.
+### 1.1 Purpose
+This document defines the functional and non-functional requirements, architecture, and test results of the IT Help Desk system.
+Target audience: the development team, course evaluators, and anyone who will take over the system.
 
-### 1.2 Kapsam
-Sistem, bir kurumdaki çalışanların IT destek taleplerini (donanım, yazılım, erişim, ağ) oluşturmasını,
-teknisyenlerin bu talepleri işlemesini ve yöneticilerin iş akışını SLA takibi ve raporlarla
-izlemesini sağlayan, **Kanban** yöntemiyle çalışan web tabanlı bir uygulamadır.
+### 1.2 Scope
+The system is a web-based application built with **Kanban** methodology that enables employees in an organization to create IT support requests (hardware, software, access, network), technicians to process those requests, and managers to monitor workflow through SLA tracking and reports.
 
-### 1.3 Tanımlar
-| Terim | Açıklama |
+### 1.3 Definitions
+| Term | Description |
 |---|---|
-| Talep (Service Request) | Bir çalışanın açtığı IT destek kaydı |
-| SLA | Önceliğe göre talebin çözülmesi gereken süre taahhüdü |
-| WIP | Aynı anda devam eden iş sayısı (Work In Progress) |
-| Cycle time | Bu sistemde: talebin oluşturulmasından çözülmesine (`resolvedAt`) kadar geçen süre (bkz. bölüm 9, madde 14) |
-| Lead time | Bu sistemde: talebin oluşturulmasından kapatılmasına (`closedAt`) kadar geçen süre |
-| Eskalasyon | Talebin önceliğinin otomatik olarak yükseltilmesi |
-| Audit log | Önemli işlemlerin kaydı; uygulamada düzenleme veya silme işlevi yoktur |
-| Dahili not | Yalnızca TECHNICIAN ve MANAGER rollerinin görebildiği yorum |
+| Request (Service Request) | An IT support ticket created by an employee |
+| SLA | A commitment for the time within which a request must be resolved based on its priority |
+| WIP | The number of concurrently active work items (Work In Progress) |
+| Cycle time | In this system: the time from request creation to resolution (`resolvedAt`) (see Section 9, item 14) |
+| Lead time | In this system: the time from request creation to closure (`closedAt`) |
+| Escalation | Automatic increase of a request's priority |
+| Audit log | Record of significant operations; the application has no edit or delete functionality for these |
+| Internal note | A comment visible only to TECHNICIAN and MANAGER roles |
 
-### 1.4 Teknoloji
-| Alan | Teknoloji |
+### 1.4 Technology
+| Area | Technology |
 |---|---|
-| Uygulama | Java 17, Spring Boot 3.2.1, Spring Security, Spring Data JPA, Spring Mail, Thymeleaf |
-| Veritabanı | PostgreSQL 16 (geliştirme ve üretim), H2 (test), Flyway |
-| Dokümantasyon | springdoc-openapi 2.5.0 (Swagger UI) |
-| İzleme | Spring Boot Actuator, Micrometer, Prometheus, Grafana |
-| Test | JUnit 5, Mockito, MockMvc, JaCoCo, Playwright, axe-core |
+| Application | Java 17, Spring Boot 3.2.1, Spring Security, Spring Data JPA, Spring Mail, Thymeleaf |
+| Database | PostgreSQL 16 (development and production), H2 (test), Flyway |
+| Documentation | springdoc-openapi 2.5.0 (Swagger UI) |
+| Monitoring | Spring Boot Actuator, Micrometer, Prometheus, Grafana |
+| Testing | JUnit 5, Mockito, MockMvc, JaCoCo, Playwright, axe-core |
 | CI/CD | Maven, GitHub Actions, Docker / Docker Compose, Gitleaks, CodeQL, Trivy |
 
-### 1.5 İlgili Dokümanlar
-| Doküman | İçerik |
+### 1.5 Related Documents
+| Document | Content |
 |---|---|
-| [deployment.md](deployment.md) | Kurulum, üretim ayarları, izleme |
-| [api.md](api.md) | Swagger / OpenAPI kullanımı |
-| [diagrams/](diagrams/) | Ayrıntılı UML diyagramları (Hafta 4). Bu dokümanla çeliştikleri yerde bu doküman geçerlidir. |
-| [week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) | Erişilebilirlik ve tarayıcı testleri |
+| [deployment.md](deployment.md) | Installation, production settings, monitoring |
+| [api.md](api.md) | Swagger / OpenAPI usage |
+| [diagrams/](diagrams/) | Detailed UML diagrams (Week 4). Where they conflict with this document, this document takes precedence. |
+| [week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) | Accessibility and browser tests |
 
 ---
 
-## 2. Genel Tanım
+## 2. Overall Description
 
-### 2.1 Kullanıcı Rolleri
-| Rol | Yetki özeti |
+### 2.1 User Roles
+| Role | Authorization Summary |
 |---|---|
-| **EMPLOYEE** | Talep oluşturur, kendi taleplerini listeler, yorum yazar, çözülen talebi kapatır veya yeniden açar. Talebi IN_PROGRESS veya RESOLVED durumuna alamaz. |
-| **TECHNICIAN** | Kendisine atanan talepleri işler, durumu IN_PROGRESS ve RESOLVED yapar, çözüm notu ve dahili not ekler. |
-| **MANAGER** | Tüm talepleri listeler. Teknisyen atar veya yeniden atar, `/manager/**` altındaki raporlara, audit log'a ve eskalasyon çalıştırmaya erişir. |
+| **EMPLOYEE** | Creates requests, lists own requests, writes comments, closes or reopens resolved requests. Cannot move a request to IN_PROGRESS or RESOLVED status. |
+| **TECHNICIAN** | Processes assigned requests, moves status to IN_PROGRESS and RESOLVED, adds resolution notes and internal notes. |
+| **MANAGER** | Lists all requests. Assigns or reassigns technicians, accesses reports under `/manager/**`, audit log, and escalation execution. |
 
-### 2.2 Varsayımlar
-- Kullanıcılar kimlik doğrulaması yaparak giriş yapar (form tabanlı giriş).
-- Üç rol de talep oluşturabilir.
-- Sistem tek bir kuruma hizmet eder; çok kiracılı (multi-tenant) yapı kapsam dışıdır.
-- Uygulama sunucu tarafında HTML üretir; JSON REST API sunmaz.
-- Uygulama HTTP sunar; HTTPS gerekiyorsa önüne bir ters vekil sunucu (reverse proxy) konur.
+### 2.2 Assumptions
+- Users authenticate with form-based login.
+- All three roles can create requests.
+- The system serves a single organization; multi-tenant architecture is out of scope.
+- The application renders HTML on the server side; it does not provide a JSON REST API.
+- The application serves HTTP; if HTTPS is required, a reverse proxy should be placed in front of it.
 
 ---
 
-## 3. Use Case Modeli
+## 3. Use Case Model
 
-### 3.1 Use Case Diyagramı
+### 3.1 Use Case Diagram
 
 ```mermaid
 graph LR
     E(["👤 Employee"])
     T(["👤 Technician"])
     M(["👤 Manager"])
-    Z(["⏱ Zamanlayıcı"])
-    V(["👤 Ziyaretçi"])
+    Z(["⏱ Scheduler"])
+    V(["👤 Visitor"])
 
-    subgraph SYS["IT Help Desk Sistemi"]
-        subgraph ORTAK["Tüm roller"]
-            UC1["UC1 Giriş / çıkış yap"]
-            UC3["UC3 Talep oluştur"]
-            UC4["UC4 Talepleri listele"]
-            UC5["UC5 Talep detayını gör"]
-            UC6["UC6 Yorum ekle / sil"]
-            UC7["UC7 Bildirimleri yönet"]
-            UC8["UC8 Profili yönet"]
-            UC9["UC9 Kanban panosunu gör"]
-            UC10["UC10 Talebi kapat / yeniden aç"]
+    subgraph SYS["IT Help Desk System"]
+        subgraph COMMON["All roles"]
+            UC1["UC1 Log in / log out"]
+            UC3["UC3 Create request"]
+            UC4["UC4 List requests"]
+            UC5["UC5 View request details"]
+            UC6["UC6 Add / delete comment"]
+            UC7["UC7 Manage notifications"]
+            UC8["UC8 Manage profile"]
+            UC9["UC9 View Kanban board"]
+            UC10["UC10 Close / reopen request"]
         end
-        subgraph DESTEK["Teknisyen ve yönetici"]
-            UC11["UC11 İşe başla / çöz"]
-            UC12["UC12 Çözüm notu ekle"]
-            UC13["UC13 Dahili not ekle"]
+        subgraph SUPPORT["Technician and Manager"]
+            UC11["UC11 Start work / resolve"]
+            UC12["UC12 Add resolution note"]
+            UC13["UC13 Add internal note"]
         end
-        subgraph YONETIM["Yalnızca yönetici"]
-            UC14["UC14 Teknisyen ata"]
-            UC15["UC15 Raporları gör"]
-            UC16["UC16 Audit log'u gör"]
-            UC17["UC17 Eskalasyonu çalıştır"]
+        subgraph MGMT["Manager only"]
+            UC14["UC14 Assign technician"]
+            UC15["UC15 View reports"]
+            UC16["UC16 View audit log"]
+            UC17["UC17 Run escalation"]
         end
-        UC2["UC2 Kayıt ol"]
-        UC18["UC18 SLA durumlarını yenile"]
+        UC2["UC2 Register"]
+        UC18["UC18 Refresh SLA statuses"]
     end
 
-    E --- ORTAK
-    T --- ORTAK
-    T --- DESTEK
-    M --- ORTAK
-    M --- DESTEK
-    M --- YONETIM
+    E --- COMMON
+    T --- COMMON
+    T --- SUPPORT
+    M --- COMMON
+    M --- SUPPORT
+    M --- MGMT
     Z --- UC18
     V --- UC2
 ```
 
-Bir aktörün bir gruba bağlanması, o gruptaki tüm use case'leri kullanabildiği anlamına gelir.
+An actor being connected to a group means they can use all use cases in that group.
 
-### 3.2 Use Case Listesi
+### 3.2 Use Case List
 
-| Use case | Aktör | Açıklama | Gereksinim |
+| Use Case | Actor | Description | Requirement |
 |---|---|---|---|
-| UC1 Giriş / çıkış yap | Tümü | Kullanıcı adı ve şifreyle oturum açma ve kapatma | FR-01, FR-06, FR-07 |
-| UC2 Kayıt ol | Ziyaretçi | Yeni hesap oluşturma | FR-03 |
-| UC3 Talep oluştur | Tümü | Açıklama, kategori ve öncelikle talep açma | FR-10, FR-11 |
-| UC4 Talepleri listele | Tümü | Role göre: kendi, atanan veya tüm talepler | FR-13, FR-15 |
-| UC5 Talep detayını gör | Tümü | Talep bilgisi, SLA, yorumlar, işlem geçmişi | FR-12 |
-| UC6 Yorum ekle / sil | Tümü | Yorum yazma; yazan kişi veya yönetici siler | FR-100, FR-104 |
-| UC7 Bildirimleri yönet | Tümü | Listeleme, okundu işaretleme, silme, e-posta adresi | FR-94, FR-115 |
-| UC8 Profili yönet | Tümü | Ad soyad, e-posta tercihi ve şifre | FR-120 – FR-124 |
-| UC9 Kanban panosunu gör | Tümü | Talepleri durum sütunlarında izleme | FR-60 |
-| UC10 Talebi kapat / yeniden aç | Tümü | RESOLVED talebi CLOSED veya REOPENED yapma | FR-21 |
-| UC11 İşe başla / çöz | Technician, Manager | IN_PROGRESS ve RESOLVED geçişleri | FR-21, FR-23 |
-| UC12 Çözüm notu ekle | Technician, Manager | Yapılan çözümü yazma | FR-14 |
-| UC13 Dahili not ekle | Technician, Manager | Çalışanın görmediği not | FR-101, FR-102 |
-| UC14 Teknisyen ata | Manager | Atama ve yeniden atama | FR-30, FR-31 |
-| UC15 Raporları gör | Manager | KPI'lar, akış metrikleri, SLA uyumu | FR-70 – FR-75 |
-| UC16 Audit log'u gör | Manager | Tüm işlem kayıtları | FR-82 |
-| UC17 Eskalasyonu çalıştır | Manager | Riskli taleplerin önceliğini yükseltme | FR-50 – FR-55 |
-| UC18 SLA durumlarını yenile | Zamanlayıcı | Periyodik SLA değerlendirmesi ve uyarı bildirimi | FR-43, FR-97 |
+| UC1 Log in / log out | All | Log in and out with username and password | FR-01, FR-06, FR-07 |
+| UC2 Register | Visitor | Create a new account | FR-03 |
+| UC3 Create request | All | Open a request with description, category, and priority | FR-10, FR-11 |
+| UC4 List requests | All | List by role: own, assigned, or all requests | FR-13, FR-15 |
+| UC5 View request details | All | Request info, SLA, comments, activity history | FR-12 |
+| UC6 Add / delete comment | All | Write a comment; the author or a manager can delete | FR-100, FR-104 |
+| UC7 Manage notifications | All | Listing, marking as read, deleting, email address | FR-94, FR-115 |
+| UC8 Manage profile | All | Full name, email preference, and password | FR-120 – FR-124 |
+| UC9 View Kanban board | All | Track requests in status columns | FR-60 |
+| UC10 Close / reopen request | All | Move a RESOLVED request to CLOSED or REOPENED | FR-21 |
+| UC11 Start work / resolve | Technician, Manager | IN_PROGRESS and RESOLVED transitions | FR-21, FR-23 |
+| UC12 Add resolution note | Technician, Manager | Document the resolution performed | FR-14 |
+| UC13 Add internal note | Technician, Manager | Note not visible to employees | FR-101, FR-102 |
+| UC14 Assign technician | Manager | Assign and reassign | FR-30, FR-31 |
+| UC15 View reports | Manager | KPIs, flow metrics, SLA compliance | FR-70 – FR-75 |
+| UC16 View audit log | Manager | All operation records | FR-82 |
+| UC17 Run escalation | Manager | Elevate priority of at-risk requests | FR-50 – FR-55 |
+| UC18 Refresh SLA statuses | Scheduler | Periodic SLA evaluation and warning notifications | FR-43, FR-97 |
 
-### 3.3 Ayrıntılı Senaryolar
+### 3.3 Detailed Scenarios
 
-**UC3: Talep oluştur**
-
-| | |
-|---|---|
-| Ön koşul | Kullanıcı giriş yapmıştır. |
-| Ana akış | 1. Kullanıcı `/requests/new` formunu açar. 2. Açıklama, kategori ve öncelik girer. 3. Sistem talebi OPEN durumunda kaydeder ve SLA son tarihini hesaplar. 4. Sistem audit log'a REQUEST_CREATED yazar. 5. Kullanıcı `/dashboard` sayfasına döner. |
-| Alternatif | Form açıklamayı zorunlu tutar ve 255 karakterle sınırlar. |
-| Son koşul | Talep, sahibinin listesinde ve Kanban panosunun "Açık" sütununda görünür. |
-
-**UC14 + UC11: Teknisyen ata ve talebi çöz**
+**UC3: Create Request**
 
 | | |
 |---|---|
-| Ön koşul | Talep OPEN durumundadır. |
-| Ana akış | 1. Yönetici teknisyen seçer; durum değişmez. 2. Teknisyen ve talep sahibi bildirim alır. 3. Teknisyen talebi IN_PROGRESS yapar. 4. Teknisyen çözüm notunu yazar ve talebi RESOLVED yapar. 5. Sistem SLA sonucunu MET veya BREACHED olarak belirler ve ilgilileri bilgilendirir. |
-| Alternatif | 1a. Atamayı yapan yönetici değilse veya seçilen kişi teknisyen değilse işlem reddedilir. 3a. Geçiş geçersizse veya kullanıcı EMPLOYEE ise hata mesajı gösterilir, durum değişmez. |
-| Son koşul | Talep RESOLVED durumundadır; atama ve durum değişiklikleri audit log'dadır. |
+| Precondition | The user is logged in. |
+| Main Flow | 1. User opens the `/requests/new` form. 2. Enters description, category, and priority. 3. System saves the request in OPEN status and calculates the SLA deadline. 4. System writes REQUEST_CREATED to the audit log. 5. User returns to the `/dashboard` page. |
+| Alternative | The form requires a description and limits it to 255 characters. |
+| Postcondition | The request appears in the owner's list and in the "Open" column of the Kanban board. |
 
-**UC10: Talebi kapat veya yeniden aç**
-
-| | |
-|---|---|
-| Ön koşul | Talep RESOLVED durumundadır. |
-| Ana akış | 1. Kullanıcı çözümü inceler. 2. Talebi CLOSED yapar. 3. Sistem kapanış zamanını kaydeder. |
-| Alternatif | 2a. Sorun sürüyorsa talep REOPENED yapılır; çözüm zamanı silinir ve talep yeniden IN_PROGRESS durumuna alınabilir. |
-| Son koşul | CLOSED son durumdur, geri alınamaz. |
-
-**UC17: Eskalasyonu çalıştır**
+**UC14 + UC11: Assign Technician and Resolve Request**
 
 | | |
 |---|---|
-| Ön koşul | Kullanıcı MANAGER rolündedir. |
-| Ana akış | 1. Yönetici rapor sayfasında eskalasyonu başlatır. 2. Sistem çözülmemiş talepleri tarar. 3. Kurala uyan taleplerin önceliği bir seviye yükselir, audit log'a yazılır ve ilgililere bildirim gider. 4. Yükseltilen talep sayısı gösterilir. |
-| Alternatif | 3a. Talep zaten CRITICAL ise öncelik değişmez; SLA'sı aşılmışsa rapor sayfasında yönetici uyarısı olarak listelenir. |
+| Precondition | The request is in OPEN status. |
+| Main Flow | 1. Manager selects a technician; status does not change. 2. Both the technician and the request owner receive a notification. 3. Technician moves the request to IN_PROGRESS. 4. Technician writes a resolution note and moves the request to RESOLVED. 5. System determines SLA result as MET or BREACHED and notifies the relevant parties. |
+| Alternative | 1a. If the assignor is not a manager or the selected person is not a technician, the operation is rejected. 3a. If the transition is invalid or the user is an EMPLOYEE, an error message is shown and the status remains unchanged. |
+| Postcondition | The request is in RESOLVED status; assignment and status changes are in the audit log. |
+
+**UC10: Close or Reopen Request**
+
+| | |
+|---|---|
+| Precondition | The request is in RESOLVED status. |
+| Main Flow | 1. User reviews the resolution. 2. Moves the request to CLOSED. 3. System records the closure time. |
+| Alternative | 2a. If the issue persists, the request is moved to REOPENED; resolution time is cleared and the request can be moved back to IN_PROGRESS. Maximum 3 reopens allowed; beyond that the system rejects the transition. |
+| Postcondition | CLOSED is a terminal state and cannot be reversed. |
+
+**UC17: Run Escalation**
+
+| | |
+|---|---|
+| Precondition | The user has the MANAGER role. |
+| Main Flow | 1. Manager initiates escalation from the report page. 2. System scans unresolved requests. 3. Requests matching the rule have their priority elevated by one level, an audit log entry is written, and notifications are sent to the relevant parties. 4. The number of escalated requests is displayed. |
+| Alternative | 3a. If the request is already CRITICAL, the priority does not change; if its SLA has been breached, it is listed as a manager alert on the report page. |
 
 ---
 
-## 4. İşlevsel Gereksinimler
+## 4. Functional Requirements
 
-### 4.1 Kimlik Doğrulama ve Yetkilendirme
-| ID | Gereksinim |
+### 4.1 Authentication and Authorization
+| ID | Requirement |
 |---|---|
-| FR-01 | Sistem kullanıcı adı ve şifre ile form tabanlı giriş sunmalıdır (`/login`). |
-| FR-02 | Şifreler BCrypt ile saklanmalıdır. |
-| FR-03 | Sistem bir kayıt sayfası sunmalıdır (`/register`). Rol, kullanıcının kendisi tarafından yükseltilememelidir. **Kısmen:** kayıt formunda rol serbestçe seçiliyor (bölüm 9, madde 5). |
-| FR-04 | `/login`, `/register` ve statik kaynaklar (`/css`, `/js`, `/images`) dışındaki tüm sayfalar kimlik doğrulaması gerektirmelidir. |
-| FR-05 | `/manager/**` yalnızca MANAGER rolüne açık olmalıdır. |
-| FR-06 | Başarılı girişten sonra kullanıcı `/dashboard` sayfasına yönlendirilmelidir; çıkışta `/login?logout` sayfasına dönmelidir. |
-| FR-07 | Çıkış, CSRF token'ı taşıyan bir POST isteğiyle yapılmalı ve oturumu sonlandırmalıdır. |
+| FR-01 | The system shall provide form-based login with username and password (`/login`). |
+| FR-02 | Passwords shall be stored using BCrypt. |
+| FR-03 | The system shall provide a registration page (`/register`). The MANAGER role shall not be selectable during self-registration. Only EMPLOYEE and TECHNICIAN roles are available; to become a manager, users must be promoted by an existing manager. |
+| FR-04 | All pages except `/login`, `/register`, and static resources (`/css`, `/js`, `/images`) shall require authentication. |
+| FR-05 | `/manager/**` shall be accessible only to the MANAGER role. |
+| FR-06 | After successful login, the user shall be redirected to `/dashboard`; on logout, the user shall return to `/login?logout`. |
+| FR-07 | Logout shall be performed via a POST request carrying a CSRF token and shall terminate the session. |
 
-### 4.2 Talep Yönetimi
-| ID | Gereksinim |
+### 4.2 Request Management
+| ID | Requirement |
 |---|---|
-| FR-10 | Kullanıcı açıklama, kategori (HARDWARE, SOFTWARE, ACCESS, NETWORK) ve öncelikle talep oluşturabilmelidir (`/requests/new`). |
-| FR-11 | Yeni talep OPEN durumunda oluşmalı; oluşturan kişi `requester` olarak kaydedilmelidir. |
-| FR-12 | Yetkili kullanıcı talep detayını görüntüleyebilmelidir (`/requests/{id}`). **Kısmen:** sahiplik kontrolü yok (bölüm 9, madde 6). |
-| FR-13 | Ana sayfa role göre listelemelidir: EMPLOYEE kendi taleplerini, TECHNICIAN kendisine atananları, MANAGER tüm talepleri görür. Durum, öncelik, kategori ve SLA durumuna göre filtreleme de sunulmalıdır. **Kısmen:** filtreleme servis katmanında var, arayüzde yok (madde 13). |
-| FR-14 | TECHNICIAN ve MANAGER çözüm notu ekleyebilmelidir (`/requests/{id}/resolve`). **Kısmen:** kural yalnızca arayüzde uygulanıyor (madde 1). |
-| FR-15 | Talep listeleri (varsayılan 10) ve bildirimler (varsayılan 20) sayfalanmalı, en yeni kayıt önce gelmelidir. |
+| FR-10 | Users shall be able to create a request with description, category (HARDWARE, SOFTWARE, ACCESS, NETWORK), and priority (`/requests/new`). |
+| FR-11 | A new request shall be created in OPEN status; the creating user shall be recorded as the `requester`. |
+| FR-12 | Authorized users shall be able to view request details (`/requests/{id}`). **Partial:** no ownership check (Section 9, item 6). |
+| FR-13 | The main page shall list by role: EMPLOYEE sees their own requests, TECHNICIAN sees assigned requests, MANAGER sees all requests. Filtering by status, priority, category, and SLA status shall also be available. **Partial:** filtering exists in the service layer but not in the UI (item 13). |
+| FR-14 | TECHNICIAN and MANAGER shall be able to add resolution notes (`/requests/{id}/resolve`). Resolution notes are required before a request can be marked as RESOLVED; the system rejects the transition if notes are null or blank. |
+| FR-15 | Request lists (default 10) and notifications (default 20) shall be paginated, with the newest record first. |
 
-### 4.3 Durum Makinesi (Workflow)
-| ID | Gereksinim |
+### 4.3 State Machine (Workflow)
+| ID | Requirement |
 |---|---|
-| FR-20 | Talep durumları: OPEN, IN_PROGRESS, RESOLVED, CLOSED, REOPENED. |
-| FR-21 | Geçerli geçişler: OPEN → IN_PROGRESS; IN_PROGRESS → RESOLVED; RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. CLOSED son durumdur. |
-| FR-22 | Geçersiz geçiş denemesi reddedilmeli ve hata bildirilmelidir. |
-| FR-23 | EMPLOYEE rolü, talebi IN_PROGRESS veya RESOLVED durumuna geçirememelidir. |
-| FR-24 | Her durum değişikliği audit log'a yazılmalıdır. |
+| FR-20 | Request statuses: OPEN, IN_PROGRESS, RESOLVED, CLOSED, REOPENED. |
+| FR-21 | Valid transitions: OPEN → IN_PROGRESS; IN_PROGRESS → RESOLVED; RESOLVED → CLOSED or REOPENED; REOPENED → IN_PROGRESS. CLOSED is a terminal state. A request may be reopened a maximum of 3 times; beyond that limit the system rejects the transition. |
+| FR-22 | Invalid transition attempts shall be rejected with an error message. |
+| FR-23 | The EMPLOYEE role shall not be able to move a request to IN_PROGRESS or RESOLVED status. |
+| FR-24 | Every status change shall be written to the audit log. |
 
 ```
 OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
@@ -240,137 +238,137 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
               └──────── REOPENED
 ```
 
-### 4.4 Teknisyen Atama
-| ID | Gereksinim |
+### 4.4 Technician Assignment
+| ID | Requirement |
 |---|---|
-| FR-30 | Yalnızca MANAGER rolü teknisyen atayabilir veya yeniden atayabilir (`/requests/{id}/assign`). |
-| FR-31 | Atama işlemi audit log'a (TECHNICIAN_ASSIGNED) yazılmalıdır. |
+| FR-30 | Only the MANAGER role shall be able to assign or reassign a technician (`/requests/{id}/assign`). |
+| FR-31 | Assignment operations shall be written to the audit log (TECHNICIAN_ASSIGNED). |
 
-### 4.5 SLA Takibi
-| ID | Gereksinim |
+### 4.5 SLA Tracking
+| ID | Requirement |
 |---|---|
-| FR-40 | SLA süreleri önceliğe göre: CRITICAL 4 saat, HIGH 8 saat, MEDIUM 24 saat, LOW 72 saat. |
-| FR-41 | SLA son tarihi = oluşturulma zamanı + öncelik süresi. |
-| FR-42 | SLA durumu: ON_TRACK (< %75), AT_RISK (%75 ve üzeri), BREACHED (%100 ve üzeri veya son tarihten sonra çözülmüş), MET (son tarihe kadar çözülmüş). |
-| FR-43 | Sistem açık taleplerin (OPEN, IN_PROGRESS, REOPENED) SLA durumlarını zamanlanmış bir görevle periyodik olarak yenilemelidir (varsayılan 60 saniye, `helpdesk.sla.refresh-ms`). |
+| FR-40 | SLA durations by priority: CRITICAL 4 hours, HIGH 8 hours, MEDIUM 24 hours, LOW 72 hours. |
+| FR-41 | SLA deadline = creation time + priority duration. |
+| FR-42 | SLA status: ON_TRACK (< 75%), AT_RISK (75% and above), BREACHED (100% and above or resolved after deadline), MET (resolved before deadline). |
+| FR-43 | The system shall periodically refresh the SLA statuses of open requests (OPEN, IN_PROGRESS, REOPENED) via a scheduled task (default 60 seconds, `helpdesk.sla.refresh-ms`). |
 
-### 4.6 Otomatik Eskalasyon
-| ID | Gereksinim |
+### 4.6 Automatic Escalation
+| ID | Requirement |
 |---|---|
-| FR-50 | AT_RISK durumunda ve teknisyeni olmayan talebin önceliği bir seviye yükseltilmelidir. |
-| FR-51 | BREACHED durumundaki talebin önceliği bir seviye yükseltilmelidir. |
-| FR-52 | Öncelik sırası: LOW → MEDIUM → HIGH → CRITICAL; CRITICAL aynı kalır. |
-| FR-53 | RESOLVED ve CLOSED talepler eskale edilmemelidir. |
-| FR-54 | Her eskalasyon audit log'a (PRIORITY_ESCALATED) yazılmalıdır. |
-| FR-55 | MANAGER eskalasyon kontrolünü elle çalıştırabilmelidir (`POST /manager/reports/escalation/run`). |
-| FR-56 | CRITICAL öncelikli ve SLA'sı aşılmış talepler rapor sayfasında yönetici uyarısı olarak gösterilmelidir. |
+| FR-50 | Requests in AT_RISK status without an assigned technician shall have their priority elevated by one level. |
+| FR-51 | Requests in BREACHED status shall have their priority elevated by one level. |
+| FR-52 | Priority order: LOW → MEDIUM → HIGH → CRITICAL; CRITICAL remains unchanged. |
+| FR-53 | RESOLVED and CLOSED requests shall not be escalated. |
+| FR-54 | Each escalation shall be written to the audit log (PRIORITY_ESCALATED). |
+| FR-55 | MANAGER shall be able to manually trigger escalation (`POST /manager/reports/escalation/run`). |
+| FR-56 | CRITICAL priority requests with breached SLAs shall be shown as manager alerts on the report page. |
 
-### 4.7 Kanban Panosu
-| ID | Gereksinim |
+### 4.7 Kanban Board
+| ID | Requirement |
 |---|---|
-| FR-60 | Sistem talepleri durum sütunlarına göre Kanban panosunda göstermelidir (`/dashboard`, `/kanban`). All five statuses, including REOPENED, now appear in dedicated columns (issue 9 resolved; Week6RegressionTest). |
+| FR-60 | The system shall display requests on a Kanban board organized by status columns (`/dashboard`, `/kanban`). All five statuses, including REOPENED, now appear in dedicated columns (issue 9 resolved; Week6RegressionTest). |
 
-### 4.8 Raporlama (MANAGER)
-| ID | Gereksinim |
+### 4.8 Reporting (MANAGER)
+| ID | Requirement |
 |---|---|
-| FR-70 | Cycle time ve lead time (talep bazında ve ortalama) hesaplanmalıdır. |
-| FR-71 | Work item age, throughput (tarih aralığına göre) ve mevcut WIP hesaplanmalıdır. |
-| FR-72 | Talepler durum, öncelik ve kategoriye göre sayılarak dağılım olarak gösterilmelidir. |
-| FR-73 | SLA uyum oranı ve SLA ihlali sayısı gösterilmelidir. |
-| FR-74 | Teknisyen iş yükü gösterilmelidir. |
-| FR-75 | Rapor sayfası (`/manager/reports`) KPI kartları ile özet sunmalıdır. |
+| FR-70 | Cycle time and lead time (per-request and average) shall be calculated. |
+| FR-71 | Work item age, throughput (by date range), and current WIP shall be calculated. |
+| FR-72 | Requests shall be counted by status, priority, and category and displayed as distributions. |
+| FR-73 | SLA compliance rate and SLA breach count shall be displayed. |
+| FR-74 | Technician workload shall be displayed. |
+| FR-75 | The report page (`/manager/reports`) shall provide a summary with KPI cards. |
 
-### 4.9 Denetim Kaydı (Audit Log)
-| ID | Gereksinim |
+### 4.9 Audit Log
+| ID | Requirement |
 |---|---|
-| FR-80 | Kayıt türleri: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED. **Kısmen:** RESOLUTION_ADDED ve SLA_BREACHED tanımlı ama üretilmiyor (madde 12). |
-| FR-81 | Her kayıt işlemi yapan kullanıcıyı, zamanı, varlık tipini ve kimliğini, eski ve yeni değeri içermelidir. |
-| FR-82 | MANAGER, audit kayıtlarını görüntüleyebilmelidir (`/manager/reports/audit`). |
+| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED. **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
+| FR-81 | Each record shall include the performing user, timestamp, entity type and ID, old and new values. |
+| FR-82 | MANAGER shall be able to view audit records (`/manager/reports/audit`). |
 
-### 4.10 Bildirim Sistemi (KAN-20)
-| ID | Gereksinim |
+### 4.10 Notification System (KAN-20)
+| ID | Requirement |
 |---|---|
-| FR-90 | Durum değişikliğinde talep sahibi ve atanmış teknisyene uygulama içi bildirim gönderilmelidir. |
-| FR-91 | Teknisyen atamasında hem teknisyene hem talep sahibine bildirim gönderilmelidir. |
-| FR-92 | SLA uyarısı ve ihlali durumunda atanmış teknisyene bildirim gönderilmelidir. |
-| FR-93 | Öncelik yükseltildiğinde ilgili kullanıcılara bildirim gönderilmelidir. |
-| FR-94 | Kullanıcı bildirimlerini görüntüleyebilmeli, okundu işaretleyebilmeli ve silebilmelidir (`/notifications`). Read/delete operations are restricted to the authenticated recipient (issue 8 resolved; Week6RegressionTest). |
-| FR-95 | Menüde her sayfada okunmamış bildirim sayısı badge olarak gösterilmelidir. |
-| FR-96 | Bildirim tipleri: STATUS_CHANGED, TECHNICIAN_ASSIGNED, SLA_WARNING, SLA_BREACHED, COMMENT_ADDED, REQUEST_CREATED, PRIORITY_ESCALATED. **Kısmen:** REQUEST_CREATED tanımlı ama üretilmiyor (madde 12). |
-| FR-97 | SLA durumu AT_RISK veya BREACHED olarak değiştiğinde bildirim, zamanlanmış SLA yenilemesi sırasında otomatik üretilmelidir. |
+| FR-90 | On status change, in-app notifications shall be sent to the request owner and assigned technician. |
+| FR-91 | On technician assignment, notifications shall be sent to both the technician and the request owner. |
+| FR-92 | On SLA warning and breach, notifications shall be sent to the assigned technician. |
+| FR-93 | On priority escalation, notifications shall be sent to the relevant users. |
+| FR-94 | Users shall be able to view, mark as read, and delete their notifications (`/notifications`). Read/delete operations are restricted to the authenticated recipient (issue 8 resolved; Week6RegressionTest). |
+| FR-95 | The menu shall display an unread notification count badge on every page. |
+| FR-96 | Notification types: STATUS_CHANGED, TECHNICIAN_ASSIGNED, SLA_WARNING, SLA_BREACHED, COMMENT_ADDED, REQUEST_CREATED, PRIORITY_ESCALATED. **Partial:** REQUEST_CREATED is defined but not generated (item 12). |
+| FR-97 | When SLA status changes to AT_RISK or BREACHED, notifications shall be automatically generated during the scheduled SLA refresh. |
 
-### 4.11 Yorum ve Dahili Not Sistemi (KAN-22)
-| ID | Gereksinim |
+### 4.11 Comment and Internal Note System (KAN-22)
+| ID | Requirement |
 |---|---|
-| FR-100 | Kullanıcılar talep detay sayfasından yorum ekleyebilmelidir. |
-| FR-101 | TECHNICIAN ve MANAGER dahili not (internal note) oluşturabilmelidir; EMPLOYEE oluşturamamalıdır. |
-| FR-102 | Dahili notlar yalnızca TECHNICIAN ve MANAGER rollerine görünür olmalıdır; EMPLOYEE dahili notları görememeli. |
-| FR-103 | Yorum eklendiğinde ilgili kullanıcılara bildirim gönderilmelidir (dahili notlarda yalnızca teknisyene). |
-| FR-104 | Yorumu yalnızca yazan kişi veya MANAGER silebilmelidir. |
-| FR-105 | Her yorum ekleme işlemi audit log'a (COMMENT_ADDED) yazılmalıdır. |
+| FR-100 | Users shall be able to add comments from the request detail page. |
+| FR-101 | TECHNICIAN and MANAGER shall be able to create internal notes; EMPLOYEE shall not. |
+| FR-102 | Internal notes shall be visible only to TECHNICIAN and MANAGER roles; EMPLOYEE shall not see internal notes. |
+| FR-103 | When a comment is added, notifications shall be sent to the relevant users (for internal notes, only to the technician). |
+| FR-104 | A comment shall only be deletable by the author or a MANAGER. |
+| FR-105 | Each comment addition shall be written to the audit log (COMMENT_ADDED). |
 
-### 4.12 E-posta Bildirimleri (KAN-21)
-| ID | Gereksinim |
+### 4.12 Email Notifications (KAN-21)
+| ID | Requirement |
 |---|---|
-| FR-110 | Uygulama içi bildirim üretildiğinde, alıcının bildirim e-posta adresi tanımlıysa ve e-posta bildirimleri açıksa aynı olay için e-posta gönderilmelidir (Spring Mail). |
-| FR-111 | E-posta, veritabanı işlemi başarıyla tamamlandıktan (commit) sonra gönderilmelidir; geri alınan işlemler için e-posta gönderilmemelidir. |
-| FR-112 | E-posta yalnızca talep numarası ve olay türünü içermeli, talep açıklaması gibi hassas ayrıntılar içermemelidir; kullanıcı ayrıntılar için uygulamaya yönlendirilmelidir. |
-| FR-113 | E-posta gönderimi hatası uygulama işlemini bozmamalı, yalnızca loglanmalıdır. |
-| FR-114 | E-posta gönderimi varsayılan olarak kapalı olmalı; `HELPDESK_MAIL_ENABLED=true` ve gönderen adresi (`HELPDESK_MAIL_FROM`) ile açılmalıdır. SMTP ayarları ortam değişkenleriyle verilmelidir. |
-| FR-115 | Kullanıcı bildirim e-posta adresini `/notifications` sayfasından kaydedebilmeli veya boş bırakarak kaldırabilmelidir. |
+| FR-110 | When an in-app notification is generated, if the recipient has a notification email address defined and email notifications are enabled, an email shall also be sent for the same event (Spring Mail). |
+| FR-111 | Emails shall be sent after the database transaction has been successfully committed; no emails shall be sent for rolled-back transactions. |
+| FR-112 | Emails shall contain only the request number and event type, without sensitive details such as the request description; users shall be directed to the application for details. |
+| FR-113 | Email sending failures shall not break the application transaction; they shall only be logged. |
+| FR-114 | Email sending shall be disabled by default; it shall be enabled with `HELPDESK_MAIL_ENABLED=true` and a sender address (`HELPDESK_MAIL_FROM`). SMTP settings shall be provided via environment variables. |
+| FR-115 | Users shall be able to save a notification email address from the `/notifications` page or remove it by leaving it empty. |
 
-### 4.13 Kullanıcı Profili (KAN-23)
-| ID | Gereksinim |
+### 4.13 User Profile (KAN-23)
+| ID | Requirement |
 |---|---|
-| FR-120 | Giriş yapmış kullanıcı kendi profil sayfasını görüntüleyebilmelidir (`/profile`). |
-| FR-121 | Kullanıcı ad soyad, bildirim e-posta adresi ve e-posta bildirimi açık/kapalı tercihini güncelleyebilmelidir (`POST /profile`). Ad soyad boş olamaz (en fazla 100 karakter); e-posta geçerli biçimde olmalıdır (en fazla 254 karakter). |
-| FR-122 | Kullanıcı şifresini değiştirebilmelidir (`POST /profile/password`). Mevcut şifre doğrulanmalı, yeni şifre en az 8 karakter olmalı, tekrarıyla eşleşmeli ve mevcut şifreden farklı olmalıdır. |
-| FR-123 | E-posta bildirimleri kapatıldığında uygulama içi bildirimler etkilenmemelidir. Tercih alanı boş olan (özellik öncesi açılmış) hesaplar için e-posta bildirimleri açık kabul edilmelidir. |
-| FR-124 | Kullanıcı kendi rolünü ve kullanıcı adını profil sayfasından değiştirememelidir. |
+| FR-120 | Logged-in users shall be able to view their profile page (`/profile`). |
+| FR-121 | Users shall be able to update full name, notification email address, and email notification on/off preference (`POST /profile`). Full name must not be empty (max 100 characters); email must be in valid format (max 254 characters). |
+| FR-122 | Users shall be able to change their password (`POST /profile/password`). Current password must be verified, new password must be at least 8 characters, must match the confirmation, and must be different from the current password. |
+| FR-123 | When email notifications are disabled, in-app notifications shall not be affected. For accounts where the preference field is null (opened before the feature), email notifications shall be considered enabled. |
+| FR-124 | Users shall not be able to change their role or username from the profile page. |
 
-### 4.14 API Dokümantasyonu (KAN-27)
-| ID | Gereksinim |
+### 4.14 API Documentation (KAN-27)
+| ID | Requirement |
 |---|---|
-| FR-130 | Tüm HTTP endpoint'leri OpenAPI biçiminde belgelenmeli ve Swagger arayüzünde gösterilmelidir (`/swagger-ui.html`, `/v3/api-docs`). |
-| FR-131 | API dokümantasyonu yalnızca giriş yapmış kullanıcılara açık olmalı, üretim ortamında kapalı olmalıdır (`API_DOCS_ENABLED`). |
+| FR-130 | All HTTP endpoints shall be documented in OpenAPI format and displayed in the Swagger interface (`/swagger-ui.html`, `/v3/api-docs`). |
+| FR-131 | API documentation shall be accessible only to logged-in users and shall be disabled in production (`API_DOCS_ENABLED`). |
 
-### 4.15 İzleme ve Loglama
-| ID | Gereksinim |
+### 4.15 Monitoring and Logging
+| ID | Requirement |
 |---|---|
-| FR-140 | Uygulama, veritabanı bağlantısını da kapsayan bir hazır olma kontrolü sunmalıdır (`/actuator/health/readiness`). |
-| FR-141 | HTTP istekleri ile duruma ve SLA'ya göre talep sayıları Prometheus biçiminde sunulmalıdır (`/actuator/prometheus`). |
-| FR-142 | Actuator ayrı bir portta (8081) çalışmalı ve bu port dışarıya yayınlanmamalıdır. |
-| FR-143 | Her isteğe bir kimlik verilmeli; kimlik `X-Request-Id` başlığında ve log satırlarında bulunmalıdır. |
-| FR-144 | Her istek için metot, yol, durum kodu ve süre loglanmalı; sorgu parametreleri ve form alanları loglanmamalıdır. |
-| FR-145 | Başarılı ve başarısız girişler loglanmalı; başarısız girişte kullanıcı adı yazılmamalıdır. |
-| FR-146 | İsteğe bağlı Prometheus ve Grafana servisleri, erişilemeyen uygulama, yüksek hata oranı ve SLA ihlali için uyarı göstermelidir. |
+| FR-140 | The application shall provide a readiness check that includes database connectivity (`/actuator/health/readiness`). |
+| FR-141 | HTTP request counts and request counts by status and SLA shall be exposed in Prometheus format (`/actuator/prometheus`). |
+| FR-142 | Actuator shall run on a separate port (8081) and this port shall not be exposed externally. |
+| FR-143 | Each request shall be assigned an ID; the ID shall be present in the `X-Request-Id` header and in log lines. |
+| FR-144 | Each request's method, path, status code, and duration shall be logged; query parameters and form fields shall not be logged. |
+| FR-145 | Successful and failed login attempts shall be logged; on failure, the username shall not be written. |
+| FR-146 | Optional Prometheus and Grafana services shall provide alerts for unreachable application, high error rate, and SLA breach. |
 
 ---
 
-## 5. Veri Modeli
+## 5. Data Model
 
-### 5.1 Varlıklar
+### 5.1 Entities
 
 ```mermaid
 erDiagram
-    USERS ||--o{ SERVICE_REQUESTS : "açar (requester)"
-    USERS |o--o{ SERVICE_REQUESTS : "atanır (technician)"
-    USERS |o--o{ AUDIT_LOGS : "gerçekleştirir"
-    USERS ||--o{ NOTIFICATIONS : "alır"
-    USERS ||--o{ COMMENTS : "yazar"
-    SERVICE_REQUESTS |o--o{ NOTIFICATIONS : "ilgili talep"
-    SERVICE_REQUESTS ||--o{ COMMENTS : "içerir"
+    USERS ||--o{ SERVICE_REQUESTS : "creates (requester)"
+    USERS |o--o{ SERVICE_REQUESTS : "assigned (technician)"
+    USERS |o--o{ AUDIT_LOGS : "performs"
+    USERS ||--o{ NOTIFICATIONS : "receives"
+    USERS ||--o{ COMMENTS : "writes"
+    SERVICE_REQUESTS |o--o{ NOTIFICATIONS : "related request"
+    SERVICE_REQUESTS ||--o{ COMMENTS : "contains"
 ```
 
-**User** (`users`): id, username (benzersiz), password (BCrypt), fullName, role, notificationEmail
-(isteğe bağlı), emailNotificationsEnabled (boş ise açık kabul edilir).
+**User** (`users`): id, username (unique), password (BCrypt), fullName, role, notificationEmail
+(optional), emailNotificationsEnabled (null is treated as enabled).
 
-**ServiceRequest** (`service_requests`): id, category, description (en fazla 255 karakter), status, priority, slaStatus,
-slaDeadline, resolutionNotes, createdAt, updatedAt, resolvedAt, closedAt, requester (User),
+**ServiceRequest** (`service_requests`): id, category, description (max 255 characters), status, priority, slaStatus,
+slaDeadline, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
 assignedTechnician (User).
 
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details,
-performedBy (User), performedAt. Talebe yabancı anahtarla değil, entityType ve entityId ile bağlanır.
+performedBy (User), performedAt. Linked to requests via entityType and entityId, not a foreign key.
 
 **Notification** (`notifications`): id, type (NotificationType), title, message, read (boolean),
 readAt, createdAt, recipient (User), relatedRequest (ServiceRequest).
@@ -378,70 +376,70 @@ readAt, createdAt, recipient (User), relatedRequest (ServiceRequest).
 **Comment** (`comments`): id, content (TEXT), internal (boolean), createdAt, updatedAt,
 author (User), serviceRequest (ServiceRequest).
 
-### 5.2 İlişkiler
-- Bir User birçok ServiceRequest açabilir (requester).
-- Bir teknisyen birçok ServiceRequest'e atanabilir (assignedTechnician).
-- Bir AuditLog bir User tarafından (performedBy) üretilir.
-- Bir User birçok Notification alabilir (recipient).
-- Bir ServiceRequest birçok Notification ile ilişkilendirilebilir (relatedRequest).
-- Bir User birçok Comment yazabilir (author).
-- Bir ServiceRequest birçok Comment içerebilir.
+### 5.2 Relationships
+- A User can open many ServiceRequests (requester).
+- A technician can be assigned to many ServiceRequests (assignedTechnician).
+- An AuditLog is produced by a User (performedBy).
+- A User can receive many Notifications (recipient).
+- A ServiceRequest can be associated with many Notifications (relatedRequest).
+- A User can write many Comments (author).
+- A ServiceRequest can contain many Comments.
 
-### 5.3 Şema Yönetimi
-Veritabanı şeması Flyway migration'ları ile sürümlenir (`src/main/resources/db/migration`, `V1__baseline_schema.sql`).
-Hibernate şemayı değiştirmez, yalnızca entity'lerin şemayla uyumunu doğrular (`ddl-auto=validate`).
-Demo kullanıcıları ayrı bir konumdaki `db/seed/V1_1__seed_demo_users.sql` ile yüklenir; üretimde
-`FLYWAY_LOCATIONS=classpath:db/migration` verilerek kapatılabilir. Testler de şemayı aynı migration'larla kurar.
+### 5.3 Schema Management
+The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`).
+Hibernate does not modify the schema; it only validates that entities match the schema (`ddl-auto=validate`).
+Demo users are loaded via a separate Flyway seed migration at `db/seed/V1_1__seed_demo_users.sql`; this can be disabled in production
+by setting `FLYWAY_LOCATIONS=classpath:db/migration`. Tests also build the schema using the same migrations.
 
 ---
 
-## 6. İşlevsel Olmayan Gereksinimler
+## 6. Non-Functional Requirements
 
-| ID | Kategori | Gereksinim |
+| ID | Category | Requirement |
 |---|---|---|
-| NFR-01 | Güvenlik | Şifreler düz metin saklanmamalıdır (BCrypt). |
-| NFR-02 | Güvenlik | Yetkisiz roller korumalı sayfalara erişememelidir. |
-| NFR-03 | Güvenlik | Üretim ortamında veritabanı şifreleri koddan ayrı (ortam değişkeni) verilmelidir. |
-| NFR-04 | Taşınabilirlik | Sistem `docker compose up --build` ile tek komutla ayağa kalkmalıdır. |
-| NFR-05 | Test edilebilirlik | Birim ve entegrasyon testleri H2 veritabanı ile çalışmalı; JaCoCo satır kapsaması en az %80 olmalıdır. |
-| NFR-06 | Süreklilik | Her push ve PR'da CI (build + test) otomatik çalışmalıdır. |
-| NFR-07 | Bakım | Kod katmanlı olmalıdır (controller, service, repository, model). |
-| NFR-08 | Denetlenebilirlik | Tüm durum değişiklikleri audit log ile izlenebilir olmalıdır. |
-| NFR-09 | Kullanılabilirlik | Arayüz mobil uyumlu (responsive) olmalıdır ve yatay taşma yapmamalıdır. |
-| NFR-10 | Gizlilik | E-posta bildirimleri hassas talep ayrıntılarını içermemeli; SMTP kimlik bilgileri ortam değişkenleriyle verilmelidir. |
-| NFR-11 | Bakım | Şema değişiklikleri yalnızca sürümlü Flyway migration'larıyla yapılmalıdır. |
-| NFR-12 | Güvenlik | Tüm POST istekleri CSRF token'ı gerektirmelidir. |
-| NFR-13 | Güvenlik | Şablonlar kullanıcı girdisini kaçışlayarak göstermeli; ek önlem olarak istek parametrelerindeki script etiketleri, olay işleyicileri ve `javascript:` ifadeleri temizlenmelidir. |
-| NFR-14 | Güvenlik | Yanıtlar `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection` ve HTTPS üzerinde HSTS başlıklarını taşımalıdır. |
-| NFR-15 | Güvenlik | Bir IP adresi dakikada en fazla 100 istek yapabilmeli, fazlası 429 almalıdır. **Kısmen:** giriş denemeleri kapsam dışı ve sınır aşılabiliyor (bölüm 9, madde 10). |
-| NFR-16 | Güvenlik | Bir kullanıcı aynı anda en fazla 3 oturum açabilmelidir. |
-| NFR-17 | Güvenlik | Kod, bağımlılıklar, Docker imajı ve git geçmişi `main` dalına her push'ta ve haftada bir otomatik taranmalıdır. |
-| NFR-18 | Performans | 1.000 talepli test verisinde sayfalı sorguların p95 süresi 500 ms'nin altında olmalı ve sorgu başına en fazla 4 SQL çalışmalıdır. |
-| NFR-19 | Erişilebilirlik | Arayüz WCAG 2.1 AA kurallarına uymalıdır (axe-core taramasında ihlal olmamalıdır). |
-| NFR-20 | Uyumluluk | Arayüz Chromium, Firefox ve WebKit motorlarında, masaüstü ve mobilde çalışmalıdır. |
-| NFR-21 | Gözlemlenebilirlik | Sistemin sağlığı, istek metrikleri ve talep sayıları dışarıdan izlenebilmelidir. |
+| NFR-01 | Security | Passwords shall not be stored in plain text (BCrypt). |
+| NFR-02 | Security | Unauthorized roles shall not be able to access protected pages. |
+| NFR-03 | Security | In production, database passwords shall be provided separately from code (environment variables). |
+| NFR-04 | Portability | The system shall start with a single command: `docker compose up --build`. |
+| NFR-05 | Testability | Unit and integration tests shall run with H2 database; JaCoCo line coverage shall be at least 80%. |
+| NFR-06 | Continuity | CI (build + test) shall run automatically on every push and PR. |
+| NFR-07 | Maintainability | Code shall be layered (controller, service, repository, model). |
+| NFR-08 | Auditability | All status changes shall be traceable via audit log. |
+| NFR-09 | Usability | The UI shall be responsive (mobile-friendly) and shall not overflow horizontally. |
+| NFR-10 | Privacy | Email notifications shall not contain sensitive request details; SMTP credentials shall be provided via environment variables. |
+| NFR-11 | Maintainability | Schema changes shall only be made through versioned Flyway migrations. |
+| NFR-12 | Security | All POST requests shall require a CSRF token. |
+| NFR-13 | Security | Templates shall display user input with escaping; additionally, script tags, event handlers, and `javascript:` expressions in request parameters shall be sanitized. |
+| NFR-14 | Security | Responses shall include `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, and HSTS headers over HTTPS. |
+| NFR-15 | Security | An IP address shall be able to make at most 100 requests per minute; excess shall receive 429. **Partial:** login attempts are out of scope and the limit can be bypassed (Section 9, item 10). |
+| NFR-16 | Security | A user shall be able to have at most 3 concurrent sessions. |
+| NFR-17 | Security | Code, dependencies, Docker image, and git history shall be automatically scanned on every push to `main` and weekly. |
+| NFR-18 | Performance | With 1,000-request test data, p95 of paginated queries shall be below 500 ms and each query shall run at most 4 SQL statements. |
+| NFR-19 | Accessibility | The UI shall comply with WCAG 2.1 AA rules (zero violations in axe-core scan). |
+| NFR-20 | Compatibility | The UI shall work in Chromium, Firefox, and WebKit engines, on both desktop and mobile. |
+| NFR-21 | Observability | System health, request metrics, and request counts shall be externally monitorable. |
 
 ---
 
-## 7. Sistem Mimarisi
+## 7. System Architecture
 
-### 7.1 Katmanlı Mimari
+### 7.1 Layered Architecture
 
 ```mermaid
 graph TB
-    B["Web tarayıcı"]
+    B["Web Browser"]
 
-    subgraph APP["Spring Boot uygulaması"]
-        subgraph FIL["İstek zinciri"]
-            F1["RequestIdListener<br/>AccessLogFilter"] --> F2["Spring Security<br/>oturum, rol, CSRF"] --> F3["XssFilter"] --> F4["RateLimitFilter"]
+    subgraph APP["Spring Boot Application"]
+        subgraph FIL["Request Pipeline"]
+            F1["RequestIdListener<br/>AccessLogFilter"] --> F2["Spring Security<br/>session, role, CSRF"] --> F3["XssFilter"] --> F4["RateLimitFilter"]
         end
-        subgraph WEB["Sunum: Controller + Thymeleaf"]
+        subgraph WEB["Presentation: Controller + Thymeleaf"]
             C1["AuthController<br/>ProfileController"]
             C2["DashboardController<br/>ServiceRequestController"]
             C3["NotificationController"]
             C4["ReportController"]
         end
-        subgraph SVC["İş mantığı: Service"]
+        subgraph SVC["Business Logic: Service"]
             S1["UserService"]
             S2["ServiceRequestService<br/>StatusTransitionService<br/>SlaService"]
             S3["CommentService<br/>NotificationService"]
@@ -450,36 +448,36 @@ graph TB
         end
         SCH["SlaNotificationScheduler"]
         ML["NotificationEmailService"]
-        REPO["Veri erişimi: Spring Data JPA Repository"]
+        REPO["Data Access: Spring Data JPA Repository"]
         ACT["Actuator :8081<br/>HelpdeskMetrics"]
     end
 
-    DB[("PostgreSQL 16<br/>testlerde H2")]
-    SMTP["SMTP sunucusu<br/>(isteğe bağlı)"]
+    DB[("PostgreSQL 16<br/>H2 in tests")]
+    SMTP["SMTP Server<br/>(optional)"]
 
     B -->|HTTP :8080| FIL
     FIL --> WEB
     WEB --> SVC
-    SCH -->|60 sn| S2
-    S3 -.->|commit sonrası olay| ML
+    SCH -->|60 sec| S2
+    S3 -.->|post-commit event| ML
     ML --> SMTP
     SVC --> REPO
     ACT --> REPO
     REPO --> DB
 ```
 
-| Katman | Sorumluluk |
+| Layer | Responsibility |
 |---|---|
-| Sunum | Form verisini alır, servisleri çağırır, HTML üretir. |
-| İş mantığı | Durum makinesi, SLA, eskalasyon, bildirim, raporlama ve audit kuralları. Transaction sınırı buradadır. |
-| Veri erişimi | JPA repository'leri; sayfalama ve filtre sorguları. |
-| Şema | Flyway migration'ları; Hibernate yalnızca doğrular. |
+| Presentation | Receives form data, calls services, generates HTML. |
+| Business Logic | State machine, SLA, escalation, notification, reporting, and audit rules. Transaction boundary is here. |
+| Data Access | JPA repositories; pagination and filter queries. |
+| Schema | Flyway migrations; Hibernate only validates. |
 
-### 7.2 Örnek Akış: Durum Değişikliği
+### 7.2 Example Flow: Status Change
 
 ```mermaid
 sequenceDiagram
-    actor K as Teknisyen
+    actor K as Technician
     participant C as ServiceRequestController
     participant S as ServiceRequestService
     participant V as StatusTransitionService
@@ -489,145 +487,145 @@ sequenceDiagram
     participant E as NotificationEmailService
 
     K->>C: POST /requests/{id}/status (RESOLVED)
-    C->>S: changeStatus(id, RESOLVED, rol, kullanıcı)
-    S->>V: validateTransition(IN_PROGRESS, RESOLVED, rol)
-    alt Geçiş geçersiz veya rol yetkisiz
-        V-->>S: hata
-        S-->>C: hata
-        C-->>K: 302 /requests/{id} ve hata mesajı
-    else Geçerli
-        S->>L: evaluateSlaStatus(talep, şimdi)
-        L-->>S: MET veya BREACHED
+    C->>S: changeStatus(id, RESOLVED, role, user)
+    S->>V: validateTransition(IN_PROGRESS, RESOLVED, role)
+    alt Invalid transition or unauthorized role
+        V-->>S: error
+        S-->>C: error
+        C-->>K: 302 /requests/{id} with error message
+    else Valid
+        S->>L: evaluateSlaStatus(request, now)
+        L-->>S: MET or BREACHED
         S->>A: log(STATUS_CHANGED)
         S->>N: notifyStatusChange(...)
-        S-->>C: güncel talep
-        N-->>E: commit sonrası e-posta olayı (e-posta açıksa)
-        C-->>K: 302 /requests/{id} ve başarı mesajı
+        S-->>C: updated request
+        N-->>E: post-commit email event (if email is enabled)
+        C-->>K: 302 /requests/{id} with success message
     end
 ```
 
-### 7.3 Dağıtım Mimarisi
+### 7.3 Deployment Architecture
 
 ```mermaid
 graph LR
-    U["Tarayıcı"] -->|:8080| APP
-    subgraph HOST["Docker host (Docker Compose)"]
+    U["Browser"] -->|:8080| APP
+    subgraph HOST["Docker Host (Docker Compose)"]
         APP["app<br/>Spring Boot, Java 17"]
         DB[("db<br/>PostgreSQL 16")]
         PR["prometheus<br/>127.0.0.1:9090"]
         GR["grafana<br/>127.0.0.1:3000"]
         APP -->|JDBC :5432| DB
-        PR -->|metrikler :8081| APP
+        PR -->|metrics :8081| APP
         GR --> PR
     end
-    APP -.->|isteğe bağlı| SM["SMTP"]
+    APP -.->|optional| SM["SMTP"]
 ```
 
-- `prometheus` ve `grafana` yalnızca `COMPOSE_PROFILES=monitoring` ile çalışır.
-- Üretim ayarları (`docker-compose.prod.yml`) veritabanı portunu ve Swagger arayüzünü kapatır, demo kullanıcılarını yüklemez ve güçlü bir veritabanı şifresi ister.
-- Kurulum adımları [deployment.md](deployment.md) içindedir.
+- `prometheus` and `grafana` run only with `COMPOSE_PROFILES=monitoring`.
+- Production settings (`docker-compose.prod.yml`) close the database port and Swagger interface, do not load demo users, and require a strong database password.
+- Installation steps are in [deployment.md](deployment.md).
 
 ### 7.4 CI/CD
 
-| İş akışı | Tetikleyici | Adımlar |
+| Workflow | Trigger | Steps |
 |---|---|---|
-| CI Pipeline | `main` / `develop` push, `main`'e PR | Derleme, testler, JaCoCo raporu, Docker imajı kontrolü |
-| Security Scan | Aynısı ve her Pazartesi 06:00 | Gitleaks (şifre sızıntısı), CodeQL (kod), Trivy (Dockerfile, imaj, bağımlılıklar) |
+| CI Pipeline | `main` / `develop` push, PR to `main` | Build, tests, JaCoCo report, Docker image check |
+| Security Scan | Same trigger plus every Monday at 06:00 | Gitleaks (secret leak), CodeQL (code), Trivy (Dockerfile, image, dependencies) |
 
 ---
 
-## 8. Test Raporu
+## 8. Test Report
 
 **Week 6 regression update:** the [English test report](week6-regression-report.md) records a new verified baseline (179 tests), the failing regression tests, and the final 187 passing tests as of 28 December. The following historical results retain their original scope and revision.
 
-### 8.1 Özet
+### 8.1 Summary
 
-| Ölçüt | Sonuç | Hedef |
+| Metric | Result | Target |
 |---|---|---|
-| Maven testleri | **173 test, 173 başarılı**, 0 hata, 0 atlanan | Tümü başarılı |
-| Satır kapsaması (JaCoCo) | **%93,7** (990 / 1.057) | %80 |
-| Dal kapsaması (JaCoCo) | **%81,8** (239 / 292) | Hedef tanımlı değil |
-| Tarayıcı testleri (Playwright) | **78 başarılı**, 0 hata, 2 atlanan | Tümü başarılı |
-| axe-core erişilebilirlik ihlali | **0** | 0 |
-| CI Pipeline | **Yeşil** | Yeşil |
+| Maven tests | **173 tests, 173 passed**, 0 failures, 0 skipped | All passed |
+| Line coverage (JaCoCo) | **93.7%** (990 / 1,057) | 80% |
+| Branch coverage (JaCoCo) | **81.8%** (239 / 292) | No target defined |
+| Browser tests (Playwright) | **78 passed**, 0 failures, 2 skipped | All passed |
+| axe-core accessibility violations | **0** | 0 |
+| CI Pipeline | **Green** | Green |
 
-**Kaynaklar:** Maven sonucu `0e5869a` commit'i için hem GitHub Actions'ta
-([CI çalışması](https://github.com/mehmetusta03/it-helpdesk/actions/runs/51800433649), 25 Aralık) hem de
-28 Aralık'taki ayrı bir çalıştırmada (`mvn -B clean verify`, Java 17) aynıdır. Kapsama ve performans değerleri
-28 Aralık çalıştırmasındandır. Playwright ve axe sonuçları
-[Hafta 5 raporundan](week5-ui-accessibility-report.md) alınmıştır, bu sürüm için yeniden çalıştırılmamıştır.
-Playwright testleri CI'da çalışmaz.
+**Sources:** The Maven result for commit `0e5869a` is the same both in GitHub Actions
+([CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/51800433649), 25 December) and in a
+separate run on 28 December (`mvn -B clean verify`, Java 17). Coverage and performance values are from
+the 28 December run. Playwright and axe results are from the
+[Week 5 report](week5-ui-accessibility-report.md) and were not re-run for this version.
+Playwright tests do not run in CI.
 
-### 8.2 Test Dağılımı
+### 8.2 Test Distribution
 
-| Alan | Test sınıfları | Test |
+| Area | Test Classes | Tests |
 |---|---|---:|
-| Durum makinesi | RequestStatusTest, StatusTransitionServiceTest | 21 |
-| Talep yönetimi | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest | 22 |
-| SLA ve eskalasyon | SlaServiceTest, EscalationServiceTest | 25 |
-| Raporlama | ReportingServiceTest | 13 |
+| State machine | RequestStatusTest, StatusTransitionServiceTest | 21 |
+| Request management | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest | 22 |
+| SLA and escalation | SlaServiceTest, EscalationServiceTest | 25 |
+| Reporting | ReportingServiceTest | 13 |
 | Audit log | AuditLogServiceTest, AuditLogIntegrationTest | 5 |
-| Bildirim ve e-posta | NotificationServiceTest, NotificationIntegrationTest | 16 |
-| Yorum ve dahili not | CommentServiceTest | 13 |
-| Kullanıcı, kayıt, profil | UserServiceTest, AuthControllerTest, ProfileIntegrationTest | 18 |
-| Güvenlik | SecurityIntegrationTest, XssFilterTest, RateLimitFilterTest | 15 |
-| Arayüz erişilebilirliği | UiAccessibilityTest | 8 |
-| API dokümantasyonu | OpenApiDocsTest, OpenApiDisabledTest | 6 |
-| İzleme ve loglama | MonitoringIntegrationTest | 7 |
-| Veri erişimi ve performans | ServiceRequestRepositoryTest, ServiceRequestPerformanceTest | 4 |
-| **Toplam** | **25 sınıf** | **173** |
+| Notification and email | NotificationServiceTest, NotificationIntegrationTest | 16 |
+| Comment and internal note | CommentServiceTest | 13 |
+| User, registration, profile | UserServiceTest, AuthControllerTest, ProfileIntegrationTest | 18 |
+| Security | SecurityIntegrationTest, XssFilterTest, RateLimitFilterTest | 15 |
+| UI accessibility | UiAccessibilityTest | 8 |
+| API documentation | OpenApiDocsTest, OpenApiDisabledTest | 6 |
+| Monitoring and logging | MonitoringIntegrationTest | 7 |
+| Data access and performance | ServiceRequestRepositoryTest, ServiceRequestPerformanceTest | 4 |
+| **Total** | **25 classes** | **173** |
 
-### 8.3 Kapsama (paket bazında)
+### 8.3 Coverage (by package)
 
-| Paket | Satır kapsaması |
+| Package | Line Coverage |
 |---|---:|
-| `controller` | %95,3 |
-| `model` | %94,3 |
-| `service` | %93,6 |
-| `config` | %92,7 |
-| `monitoring` | %92,6 |
-| `exception` | %100 |
+| `controller` | 95.3% |
+| `model` | 94.3% |
+| `service` | 93.6% |
+| `config` | 92.7% |
+| `monitoring` | 92.6% |
+| `exception` | 100% |
 
-### 8.4 Performans
+### 8.4 Performance
 
-1.000 talepli H2 verisinde, 5 ısınma sorgusundan sonra 30 ölçüm:
+With 1,000-request H2 data, after 5 warmup queries, 30 measurements:
 
-| Sorgu | p95 | Sınır | En fazla SQL |
+| Query | p95 | Limit | Max SQL |
 |---|---:|---:|---:|
-| Duruma ve önceliğe göre filtreli liste | 3,7 ms | 500 ms | 4 |
-| Teknisyenin talep listesi | 10,8 ms | 500 ms | 4 |
+| List filtered by status and priority | 3.7 ms | 500 ms | 4 |
+| Technician's request list | 10.8 ms | 500 ms | 4 |
 
-Bu değerler bellek içi veritabanında yalnızca sorguyu ölçer; PostgreSQL veya eşzamanlı kullanıcı yükü testi değildir.
+These values measure the query only on an in-memory database; this is not a PostgreSQL or concurrent user load test.
 
-### 8.5 Güvenlik Taramaları (28 Aralık 2026)
+### 8.5 Security Scans (28 December 2026)
 
-| Araç | Sonuç |
+| Tool | Result |
 |---|---|
-| Gitleaks | 43 commit tarandı, sızıntı yok |
-| CodeQL | Tarama tamamlandı; bulgular GitHub'da Security sekmesindedir ve bu raporda değerlendirilmemiştir |
-| Trivy (Dockerfile) | HIGH / CRITICAL bulgu yok |
-| Trivy (imaj) | **21 CRITICAL bulgu**, hepsi uygulamanın Java bağımlılıklarında (Tomcat, Spring, Thymeleaf, PostgreSQL sürücüsü). İşi durdurmaz, yalnızca raporlanır (bölüm 9, madde 11) |
+| Gitleaks | 43 commits scanned, no leaks |
+| CodeQL | Scan completed; findings are in the GitHub Security tab and not evaluated in this report |
+| Trivy (Dockerfile) | No HIGH / CRITICAL findings |
+| Trivy (image) | **21 CRITICAL findings**, all in the application's Java dependencies (Tomcat, Spring, Thymeleaf, PostgreSQL driver). Not blocking; reported only (Section 9, item 11) |
 
-### 8.6 Giderilen Hatalar
+### 8.6 Resolved Bugs
 
-| Hata | Düzeltme |
+| Bug | Fix |
 |---|---|
-| 23 Aralık: `XssFilterTest` ve `RateLimitFilterTest` içindeki 5 test, veritabanında olmayan `testuser` yüzünden hata verdi; CI dört çalışma boyunca kırmızı kaldı. | Testlere kullanıcı kurulumu eklendi (`2e1415d`, 24 Aralık). O günden beri CI yeşil. |
-| Rapor sayfası, durum sayıları doluyken Thymeleaf hatası veriyordu. | İfade düzeltildi (`82856ff`). |
-| Menüdeki çıkış bağlantısı 404 veriyor, oturum açık kalıyordu. | Çıkış, POST formuna çevrildi (`e676bbd`). |
+| 23 Dec: 5 tests in `XssFilterTest` and `RateLimitFilterTest` failed due to missing `testuser` in the database; CI was red for four runs. | User setup was added to the tests (`2e1415d`, 24 Dec). CI has been green since. |
+| Report page threw a Thymeleaf error when status counts were populated. | Expression was fixed (`82856ff`). |
+| Logout link in the menu returned 404, session remained active. | Logout was converted to a POST form (`e676bbd`). |
 
-### 8.7 Kapsam Dışı Kalanlar
+### 8.7 Out of Scope
 
-- Yük ve eşzamanlılık testi yapılmadı.
-- `RateLimitFilterTest` sınırın aşıldığı durumu (429) otomatik olarak sınamıyor.
-- Otomatik testler H2 kullanır; PostgreSQL ile yalnızca Playwright testlerinde ve elle çalıştırmada doğrulama yapıldı.
-- Gerçek bir SMTP sunucusuna e-posta gönderimi bu raporun hazırlığında denenmedi.
+- Load and concurrency tests were not performed.
+- `RateLimitFilterTest` does not automatically test the scenario where the limit is exceeded (429).
+- Automated tests use H2; PostgreSQL was verified only with Playwright tests and manual runs.
+- Sending email to a real SMTP server was not tested during the preparation of this report.
 
-### 8.8 İzlenebilirlik
+### 8.8 Traceability
 
-| Gereksinimler | Gerçekleştiren | Doğrulayan |
+| Requirements | Implemented by | Verified by |
 |---|---|---|
-| FR-01 – FR-07 | SecurityConfig, AuthController, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, Playwright (çıkış) |
+| FR-01 – FR-07 | SecurityConfig, AuthController, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, Playwright (logout) |
 | FR-10 – FR-15 | ServiceRequestController, DashboardController, ServiceRequestService | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest |
 | FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
@@ -641,46 +639,47 @@ Bu değerler bellek içi veritabanında yalnızca sorguyu ölçer; PostgreSQL ve
 | FR-110 – FR-115 | NotificationEmailService | NotificationIntegrationTest |
 | FR-120 – FR-124 | ProfileController, UserService | ProfileIntegrationTest, UserServiceTest |
 | FR-130, FR-131 | OpenApiConfig | OpenApiDocsTest, OpenApiDisabledTest |
-| FR-140 – FR-145 | `monitoring` paketi | MonitoringIntegrationTest |
-| FR-146 | `monitoring/` yapılandırması | Otomatik test yok |
+| FR-140 – FR-145 | `monitoring` package | MonitoringIntegrationTest |
+| FR-146 | `monitoring/` configuration | No automated test |
 
 ---
 
-## 9. Bilinen Sınırlamalar ve Açık Noktalar
+## 9. Known Limitations and Open Issues
 
-Durumlar `0e5869a` commit'ine göredir. 1, 5, 6, 8, 9, 10 ve 15. maddeler 28 Aralık'ta uygulama üzerinde
-geçici testlerle doğrulanmıştır; diğerleri kod incelemesine ve tarama sonuçlarına dayanır. Madde numaraları
-önceki sürümlerle aynıdır. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
+Statuses are as of commit `0e5869a`. Items 1, 5, 6, 8, 9, 10, and 15 were verified on 28 December
+through hands-on testing of the application; others are based on code review and scan results. Item numbers
+are consistent with previous versions. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
+Items 5 (manager role restriction) and the resolution notes requirement were fixed in the 29 December TDD update.
 
-**Öncelik sırası önerisi:** Gerçek kullanımdan önce 5, 6, 1, 10 ve 11. maddeler kapatılmalıdır.
+**Priority recommendation:** Items 6, 1, 10, and 11 should be addressed before production use.
 
-| # | Konu | Durum | Açıklama |
+| # | Issue | Status | Description |
 |---:|---|---|---|
-| 1 | Durum ve çözüm notu yetkisi | **Açık** | Teknisyen, kendisine atanmamış talebin durumunu değiştirebiliyor. Herhangi bir çalışan, başkasının çözülmüş talebini yeniden açabiliyor. `/requests/{id}/resolve` rol kontrolü yapmıyor: arayüzde gizli olsa da bir çalışan doğrudan istekle çözüm notu yazabiliyor. |
-| 2 | Şema yönetimi | Çözüldü | Flyway eklendi (bölüm 5.3). |
-| 3 | Eskalasyon tetikleyicisi | Kısmen çözüldü | SLA yenilemesi zamanlanmış görevle çalışıyor. Öncelik eskalasyonu yalnızca yöneticinin elle çalıştırmasıyla tetikleniyor. |
-| 4 | Test kapsaması | Çözüldü | %80 hedefi aşıldı: satır kapsaması %93,7 (bölüm 8.1). |
-| 5 | Kayıtta rol seçimi | **Açık** | `/register` herkese açık ve MANAGER dahil her rol seçilebiliyor. Bu, rol tabanlı yetkilendirmeyi etkisiz kılar. En az 8 karakter şifre kuralı da kayıtta yalnızca tarayıcıda uygulanıyor. |
-| 6 | Talep detayına erişim | **Açık** | Giriş yapmış herhangi bir kullanıcı, başkasının talebini, işlem geçmişini ve dahili olmayan yorumlarını görebiliyor. |
-| 7 | Başlangıç verisi | Çözüldü | Demo kullanıcıları Flyway seed migration'ı ile yükleniyor. |
+| 1 | Status and resolution note authorization | **Open** | A technician can change the status of a request not assigned to them. Any employee can reopen another person's resolved request. `/requests/{id}/resolve` does not enforce role checks: although hidden in the UI, an employee can write a resolution note via a direct request. |
+| 2 | Schema management | Resolved | Flyway was added (Section 5.3). |
+| 3 | Escalation trigger | Partially resolved | SLA refresh runs via a scheduled task. Priority escalation is triggered only by a manager manually. |
+| 4 | Test coverage | Resolved | The 80% target was exceeded: line coverage is 93.7% (Section 8.1). |
+| 5 | Role selection at registration | **Fixed** | The `/register` page now allows only EMPLOYEE and TECHNICIAN roles; MANAGER is blocked at both the form and server side. Minimum 8-character password is enforced only in the browser during registration. |
+| 6 | Request detail access | **Open** | Any logged-in user can view another user's request, activity history, and non-internal comments. |
+| 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
 | 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
-| 10 | İstek sınırı | **Yeni, açık** | `RateLimitFilter`, Spring Security'den sonra çalıştığı için `POST /login` denemelerini saymıyor; şifre deneme saldırısını yavaşlatmıyor. Ayrıca `X-Forwarded-For` başlığı değiştirilerek sınır aşılabiliyor. |
-| 11 | Güncel olmayan bağımlılıklar | **Yeni, açık** | Spring Boot 3.2.1 ile gelen kütüphanelerde bilinen CRITICAL zafiyetler var (bölüm 8.5). Sürüm yükseltilmeli. |
-| 12 | Kullanılmayan kayıt türleri | **Yeni, açık** | Çözüm notu eklenmesi ve SLA ihlali audit log'a yazılmıyor (RESOLUTION_ADDED, SLA_BREACHED). Yeni talep için bildirim üretilmiyor (REQUEST_CREATED). |
-| 13 | Filtreleme ve önbellekleme | **Yeni, açık** | Filtreleme sorgusu hazır ama arayüze bağlı değil. KAN-24'teki önbellekleme gerçekleştirilmedi. |
-| 14 | Cycle time tanımı | **Yeni, açık** | Kod, cycle time'ı işe başlama anından değil oluşturma anından hesaplıyor. Kanban'daki yaygın tanımdan farklıdır ve bekleme süresini de içerir. |
-| 15 | Eskalasyon sonrası SLA | **Yeni, açık** | Öncelik yükselince SLA son tarihi değişmiyor, ancak SLA durumu yeni önceliğin kısa süresine göre hesaplanıyor. Örnek: 55 saat önce açılmış LOW talep MEDIUM'a yükseltilince, son tarihi gelmediği halde BREACHED oluyor. |
+| 10 | Rate limiting | **Open** | `RateLimitFilter` runs after Spring Security, so `POST /login` attempts are not counted; this does not slow down brute-force password attacks. Additionally, the limit can be bypassed by modifying the `X-Forwarded-For` header. |
+| 11 | Outdated dependencies | **Open** | Libraries shipped with Spring Boot 3.2.1 have known CRITICAL vulnerabilities (Section 8.5). Version should be upgraded. |
+| 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
+| 13 | Filtering and caching | **Open** | Filtering query is ready but not connected to the UI. Caching planned in KAN-24 was not implemented. |
+| 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
+| 15 | SLA after escalation | **Open** | When priority is elevated, the SLA deadline does not change, but SLA status is calculated based on the new priority's shorter duration. Example: a LOW request opened 55 hours ago escalated to MEDIUM becomes BREACHED even though its deadline has not passed. |
 
 ---
 
-## 10. Revizyon Geçmişi
+## 10. Revision History
 
-| Sürüm | Tarih | Açıklama |
+| Version | Date | Description |
 |---|---|---|
-| 0.1 | 11 Aralık 2026 | İlk taslak (Hafta 3), mevcut koddan çıkarıldı |
-| 0.2 | 16 Aralık 2026 | Hafta 4 özellikleri eklendi: bildirim sistemi, yorum/not sistemi, Notification ve Comment varlıkları |
-| 0.3 | 17 Aralık 2026 | E-posta bildirimleri (FR-110–115) ve kullanıcı profili (FR-120–124, KAN-23) eklendi; zamanlanmış SLA yenilemesi (FR-43, FR-97); User varlığına e-posta alanları ve Flyway şema yönetimi (4.3); NFR-10, NFR-11; açık noktalar koda göre güncellendi (2 ve 7 çözüldü, 3 kısmen, 8 yeni) |
-| 0.4 | 22 Aralık 2026 | API dokümantasyonu (FR-130, FR-131, KAN-27) eklendi |
-| 1.0 | 28 Aralık 2026 | Final sürüm (KAN-32): use case modeli (bölüm 3), mimari diyagramları (bölüm 7) ve test raporu (bölüm 8) eklendi; Hafta 5 çıktıları işlendi (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); gereksinimler kodla karşılaştırılıp **Kısmen** karşılananlar işaretlendi; eski bölüm 3-8, 4-10 olarak yeniden numaralandı; açık noktalar güncellendi (4 çözüldü, 9-15 yeni) |
-| 1.1 | 28 December 2026 | Week 6 regression update: resolved issues 8 and 9, updated requirement traceability and linked actual test evidence. |
+| 0.1 | 11 December 2026 | Initial draft (Week 3), extracted from existing code |
+| 0.2 | 16 December 2026 | Week 4 features added: notification system, comment/note system, Notification and Comment entities |
+| 0.3 | 17 December 2026 | Email notifications (FR-110–115) and user profile (FR-120–124, KAN-23) added; scheduled SLA refresh (FR-43, FR-97); email fields added to User entity and Flyway schema management (4.3); NFR-10, NFR-11; open issues updated against code (2 and 7 resolved, 3 partially, 8 new) |
+| 0.4 | 22 December 2026 | API documentation (FR-130, FR-131, KAN-27) added |
+| 1.0 | 28 December 2026 | Final version (KAN-32): use case model (Section 3), architecture diagrams (Section 7), and test report (Section 8) added; Week 5 outputs processed (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); requirements cross-referenced with code and **Partial** matches marked; old Sections 3-8 renumbered to 4-10; open issues updated (4 resolved, 9-15 new) |
+| 1.1 | 29 December 2026 | English translation; updated to reflect TDD fixes: resolution notes required before RESOLVED (FR-14), reopen limit of 3 (FR-21), MANAGER role blocked at registration (FR-03, item 5 fixed); V2 migration (reopenCount) noted in Section 5.1 and 5.3 |
