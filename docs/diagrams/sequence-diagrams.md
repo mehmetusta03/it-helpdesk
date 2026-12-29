@@ -79,7 +79,7 @@ sequenceDiagram
         V-->>S: InvalidTransitionException
     else User is not the responsible person or a manager
         V-->>S: UnauthorizedActionException
-    else RESOLVED without a note, or third reopening
+    else RESOLVED without a note, or fourth reopening
         V-->>S: InvalidTransitionException
     end
     S-->>C: exception, nothing is saved

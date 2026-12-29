@@ -11,7 +11,7 @@ stateDiagram-v2
     OPEN --> IN_PROGRESS : assigned technician or manager starts work
     IN_PROGRESS --> RESOLVED : assigned technician or manager [resolution note exists]
     RESOLVED --> CLOSED : requester or manager confirms
-    RESOLVED --> REOPENED : requester or manager [reopened fewer than 2 times]
+    RESOLVED --> REOPENED : requester or manager [reopened fewer than 3 times]
     REOPENED --> IN_PROGRESS : assigned technician or manager resumes work
 
     CLOSED --> [*]
@@ -37,7 +37,7 @@ stateDiagram-v2
 | OPEN | IN_PROGRESS | Assigned technician, MANAGER | – |
 | IN_PROGRESS | RESOLVED | Assigned technician, MANAGER | A resolution note exists |
 | RESOLVED | CLOSED | Requester, MANAGER | – |
-| RESOLVED | REOPENED | Requester, MANAGER | Reopened fewer than 2 times |
+| RESOLVED | REOPENED | Requester, MANAGER | Reopened fewer than 3 times |
 | REOPENED | IN_PROGRESS | Assigned technician, MANAGER | – |
 
 Every other transition is rejected. In particular, an OPEN request cannot be closed directly, and an IN_PROGRESS request

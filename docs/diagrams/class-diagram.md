@@ -36,6 +36,7 @@ classDiagram
         -User requester
         -User assignedTechnician
         +recordResponse(respondedAt) void
+        +incrementReopenCount() void
     }
 
     class AuditLog {

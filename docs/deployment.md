@@ -233,7 +233,7 @@ For a clean start, use `docker compose down -v`.
 
 ### Adding a new migration (team rule)
 1. When you change an entity (new field, new table, new enum value), add a new file under `db/migration`
-   **in the same commit**, with the next free version: `V4__add_xxx_column.sql`, `V5__...`.
+   **in the same commit**, with the next free version: `V5__add_xxx_column.sql`, `V6__...`.
 2. **Never change a migration file that has been applied**: Flyway reports a checksum error and the application does not
    start. If a correction is needed, write a new migration.
 3. Write SQL that runs on both PostgreSQL and H2 (the tests run the same migrations on H2).

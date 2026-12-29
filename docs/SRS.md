@@ -2,15 +2,15 @@
 
 **Project:** IT Help Desk & Service Request Workflow
 **Version:** 1.2
-**Date:** 28 December 2026
+**Date:** 29 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
-**Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
+**Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer); English version 1.1 by Mehmet Usta
 **Jira:** KAN-32, KAN-40
 
-> Version 1.0 was written against commit `0e5869a` (25 December 2026). Version 1.2 translates the document into
-> English and describes the workflow, access and registration rules of [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) (KAN-33 – KAN-38)
-> as of commit `d64cc6c`.
+> Version 1.0 was written against commit `0e5869a` (25 December 2026). Version 1.2 extends the
+> English version 1.1 and describes the workflow, access and registration rules of [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) (KAN-33 – KAN-38)
+> as of commit `003d3ce`, which are not on `main` until it is merged.
 > The requirements define the intended behavior. Where the code does not fully meet a requirement, its status is
 > **Partial** and refers to an item in section 9.
 
@@ -92,8 +92,9 @@ These measures describe the support requests in the product. The team's own Kanb
 The client is **simulated**: the IT unit of a university, as described in Topic 4 of the course guide. The unit wants one
 place to receive support requests, clear responsibility for each request, and visibility of overdue work.
 
-> The goals below come from the course topic and the team's analysis. **No client interview, feedback session or
-> independent requirement review has been recorded as of this version** (section 9, item 16).
+> The goals below come from the course topic and the team's analysis. [customer-feedback.md](customer-feedback.md)
+> summarizes comments from demos in weeks 3 and 5. **No client interview or independent review of these requirements has been
+> recorded as of this version** (section 9, item 16).
 
 | Stakeholder | Uses the system? | Goal | Decision authority |
 |---|---|---|---|
@@ -109,7 +110,7 @@ place to receive support requests, clear responsibility for each request, and vi
 |---|---|
 | Every requester sees their own problem as urgent; the unit has limited capacity. | The requester chooses the initial priority. It is raised only by the SLA rules, when the manager runs the escalation (FR-50 – FR-55). |
 | A technician wants to finish a request; the requester may not agree that it is solved. | The technician resolves with a note; only the requester or a manager closes or reopens (FR-26, FR-27). |
-| A requester wants to reopen without limit; the manager needs reliable figures. | At most 2 reopenings, then a new request (FR-28). The value 2 is a team decision to be confirmed in the client review. |
+| A requester wants to reopen without limit; the manager needs reliable figures. | At most 3 reopenings, then a new request (FR-28). The value 3 is a team decision to be confirmed in the client review. |
 | Technicians want to share diagnostic details; requesters should not see all of them. | Internal notes (FR-101, FR-102). |
 
 ### 2.2 User Roles
@@ -250,7 +251,7 @@ assigned to it are in sections 4.3 and 4.17.
 |---|---|
 | Precondition | The request is RESOLVED; the user is its requester or a manager. |
 | Main flow | 1. The user checks the solution. 2. The user moves the request to CLOSED. 3. The system records the closing time. |
-| Exceptions | 2a. The problem continues: the user moves the request to REOPENED. The resolution time and note are cleared, the old note stays in the audit log, and the request can go back to IN_PROGRESS. 2b. The request was already reopened 2 times: the third attempt is rejected, the request stays RESOLVED and the user opens a new request. 2c. A technician who is not the requester tries to close it: rejected. |
+| Exceptions | 2a. The problem continues: the user moves the request to REOPENED. The resolution time and note are cleared, the old note stays in the audit log, and the request can go back to IN_PROGRESS. 2b. The request was already reopened 3 times: the fourth attempt is rejected, the request stays RESOLVED and the user opens a new request. 2c. A technician who is not the requester tries to close it: rejected. |
 | Final state | CLOSED is final and cannot be undone. |
 
 **UC17: Run escalation**
@@ -274,7 +275,7 @@ section 4.18 records its classification, source, priority, dependencies, status,
 |---|---|---|
 | FR-01 | The system shall provide form-based sign-in with a user name and password (`/login`). | Every rule below depends on knowing who acts. |
 | FR-02 | Passwords shall be stored as BCrypt hashes. | A leaked database must not reveal passwords. |
-| FR-03 | The system shall provide a registration page (`/register`). Every new account shall get the EMPLOYEE role, with no role choice, and the password shall have at least 8 characters, checked on the server. | Free role choice made every other permission rule ineffective (defect D-11). |
+| FR-03 | The system shall provide a registration page (`/register`). Every new account shall get the EMPLOYEE role, with no role choice; a request that names another role shall be rejected. The password shall have at least 8 characters, checked on the server. | Free role choice made every other permission rule ineffective (defect D-11). |
 | FR-08 | If no MANAGER exists at startup and `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD` are set, the system shall create the first MANAGER account from them. An account that already has this name shall not be promoted, and a password shorter than 8 characters shall stop the startup. | After FR-03, nobody can register as a manager. Anyone can register a name, so a name alone must not give the role. |
 | FR-09 | A MANAGER shall be able to change the role of other users on `/manager/users`, but not their own role. The open sessions of the changed user shall end. | Technician accounts must come from an accountable person; a manager must not lock themselves out. A session keeps the role it was opened with. |
 | FR-04 | All pages except `/login`, `/register` and static resources (`/css`, `/js`, `/images`) shall require authentication. | Requests can contain internal information. |
@@ -303,13 +304,13 @@ section 4.18 records its classification, source, priority, dependencies, status,
 | FR-25 | Only the assigned technician or a MANAGER shall move a request to IN_PROGRESS or RESOLVED. | Work must be started and finished by the person responsible for it (defect D-10). |
 | FR-26 | Only the requester or a MANAGER shall move a request to CLOSED or REOPENED. | The person who reported the problem confirms the solution, not the person who wrote it. |
 | FR-27 | A request shall not become RESOLVED without a resolution note. Reopening shall clear the note and keep the old text in the audit log, so the next resolution needs a new note. | Topic 4 requires a resolution criterion. |
-| FR-28 | A request shall be reopened at most 2 times. A third attempt shall be rejected for every role, including MANAGER; the request stays RESOLVED and a new request is needed. | Topic 4 requires a reopening limit; a problem that returns a third time needs a new analysis. |
+| FR-28 | A request shall be reopened at most 3 times. A fourth attempt shall be rejected for every role, including MANAGER; the request stays RESOLVED and a new request is needed. | Topic 4 requires a reopening limit; a problem that keeps returning needs a new analysis. |
 
 ```
 OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
               ▲              │
               │              ▼
-              └──────── REOPENED   (at most 2 times)
+              └──────── REOPENED   (at most 3 times)
 ```
 
 Decision table DT-1 (section 4.17) combines these rules.
@@ -432,12 +433,12 @@ Decision table DT-1 (section 4.17) combines these rules.
 | Source of inputs | Form on the request detail page (`POST /requests/{id}/status`); user from the session |
 | Outputs | Updated request, or an error message with no change |
 | Destination | Database; request detail page; audit log; notifications of requester and assigned technician |
-| Action | 1. Load the request. 2. Check that the transition is valid (FR-21). 3. Check the user against DT-1. 4. For RESOLVED, check that a resolution note exists. For REOPENED, check that the request was reopened fewer than 2 times. 5. Save the new status. 6. Write the audit record and create the notifications. |
+| Action | 1. Load the request. 2. Check that the transition is valid (FR-21). 3. Check the user against DT-1. 4. For RESOLVED, check that a resolution note exists. For REOPENED, check that the request was reopened fewer than 3 times. 5. Save the new status. 6. Write the audit record and create the notifications. |
 | Requires | An existing request, a signed-in user, the current time |
 | Precondition | The request is not CLOSED. |
 | Postcondition on success | RESOLVED: resolution time set, SLA status MET or BREACHED. CLOSED: closing time set. REOPENED: resolution time and note cleared, reopening count increased. One audit record exists for the change. |
 | Postcondition on failure | Status, times, note and count are unchanged; no audit record and no notification. |
-| Boundary conditions | The second reopening is accepted, the third rejected. A resolution exactly at the SLA deadline is MET. A note of spaces only counts as missing. |
+| Boundary conditions | The third reopening is accepted, the fourth rejected. A resolution exactly at the SLA deadline is MET. A note of spaces only counts as missing. |
 | Side effects | An email for each recipient who turned it on (FR-110). |
 
 **FS-2: Escalate priority** (FR-50 – FR-56)
@@ -466,7 +467,7 @@ Decision table DT-1 (section 4.17) combines these rules.
 | Target status | – | IN_PROGRESS | RESOLVED | RESOLVED | CLOSED | REOPENED | REOPENED | any |
 | User is a MANAGER or the *responsible person* (*) | – | Yes | Yes | Yes | Yes | Yes | Yes | No |
 | Resolution note exists | – | – | Yes | No | – | – | – | – |
-| Already reopened 2 times | – | – | – | – | – | No | Yes | – |
+| Already reopened 3 times | – | – | – | – | – | No | Yes | – |
 | **Accept and save** | | X | X | | X | X | | |
 | **Reject, no change** | X | | | X | | | X | X |
 
@@ -520,7 +521,7 @@ The first draft of this SRS was extracted from existing code. Rationale, source,
 |---|---|---|---|---|---|---|
 | FR-01 | T4; KAN-13 | M | – | Implemented | 0.1 | SecurityIntegrationTest; manual sign-in (deployment.md 16) |
 | FR-02 | KAN-13 | M | FR-01 | Implemented | 0.1 | UserServiceTest |
-| FR-03 | T4; KAN-13, KAN-37; DEF D-11 | M | FR-02 | Implemented | 0.1, changed in 1.2 | RegistrationRulesTest |
+| FR-03 | T4; KAN-13, KAN-37; DEF D-11 | M | FR-02 | Implemented | 0.1, changed in 1.2 | RegistrationRulesTest; ManagerRoleRegistrationTest |
 | FR-08 | KAN-37 | M | FR-03 | Implemented | 1.2 | AdminAccountTest |
 | FR-09 | KAN-37 | M | FR-05, FR-08 | Implemented | 1.2 | AdminAccountTest |
 | FR-04 | KAN-13 | M | FR-01 | Implemented | 0.1 | SecurityIntegrationTest |
@@ -540,8 +541,8 @@ The first draft of this SRS was extracted from existing code. Rationale, source,
 | FR-24 | T4; KAN-15 | M | FR-21, FR-80 | Implemented | 0.1 | AuditLogIntegrationTest |
 | FR-25 | T4; KAN-35; DEF D-10 | M | FR-21, FR-30 | Implemented | 1.2 | WorkflowRulesTest |
 | FR-26 | T4; KAN-35; DEF D-10 | M | FR-21 | Implemented | 1.2 | WorkflowRulesTest |
-| FR-27 | T4; KAN-34 | M | FR-14, FR-21 | Implemented | 1.2 | WorkflowRulesTest |
-| FR-28 | T4; KAN-33 | M | FR-21, FR-26 | Implemented | 1.2 | WorkflowRulesTest |
+| FR-27 | T4; KAN-34 | M | FR-14, FR-21 | Implemented | 1.2 | WorkflowRulesTest; ResolutionNotesRequiredTest |
+| FR-28 | T4; KAN-33 | M | FR-21, FR-26 | Implemented | 1.2 | WorkflowRulesTest; ReopenLimitTest |
 | FR-30 | T4; KAN-10 | M | FR-05 | Implemented | 0.1 | StatusTransitionServiceTest; ServiceRequestWorkflowIntegrationTest |
 | FR-31 | KAN-15 | M | FR-30, FR-80 | Implemented | 0.1 | ServiceRequestWorkflowIntegrationTest |
 | FR-40 | T4 (D); KAN-7 | M | FR-10 | Implemented | 0.1 | SlaServiceTest |
@@ -646,7 +647,8 @@ serviceRequest (ServiceRequest).
 
 ### 5.3 Schema Management
 The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`): `V1__baseline_schema.sql`,
-`V2__add_reopen_count.sql` (the count of existing requests is taken from the audit log) and `V3__add_first_response.sql`. Hibernate does not change the schema; it only validates that the entities match it
+`V2__add_reopen_count.sql`, `V3__add_first_response.sql` and `V4__backfill_reopen_count.sql` (takes the count of existing
+requests from the audit log). Hibernate does not change the schema; it only validates that the entities match it
 (`ddl-auto=validate`). Demo users are loaded from a separate location, `db/seed/V1_1__seed_demo_users.sql`; in production this
 is turned off with `FLYWAY_LOCATIONS=classpath:db/migration`. The tests build the schema with the same migrations.
 
@@ -812,11 +814,12 @@ graph LR
 |---|---|---|---|---|
 | `0e5869a` (25 December) | 173 passed, 0 failed, 0 skipped | 93.7% (990 / 1,057) | 81.8% (239 / 292) | [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/51800433649); coverage from a separate run on 28 December |
 | `eba8bbb` (28 December) | 187 passed, 0 failed, 0 skipped | 93.44% (1,025 / 1,097) | 81.13% (245 / 302) | [Week 6 regression report](week6-regression-report.md); [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52299038844) |
-| `d64cc6c` (28 December, [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10)) | 225 passed, 0 failed | 95.6% (1,187 / 1,241) | 84.8% | Local run reported with the PR, not a CI run |
+| `cf15c6e` (29 December, `main`) | Not run: the tests do not compile (D-14) | – | – | [CI run](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52488862885) |
+| `003d3ce` (29 December, [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10)) | 240 passed, 0 failed | 95.5% | Not stated | Local run reported with the PR, not a CI run |
 
 | Criterion | Result | Target |
 |---|---|---|
-| Line coverage (JaCoCo) | Met in every revision above | 80% |
+| Line coverage (JaCoCo) | Met in every revision above in which the tests ran | 80% |
 | Browser tests (Playwright) | **78 passed**, 0 failed, 2 skipped (25 December) | All pass |
 | axe-core accessibility violations | **0** (25 December) | 0 |
 
@@ -894,9 +897,10 @@ on 28 December 2026 from that evidence, not at the time of each defect.
 | D-08 | A user could mark as read or delete another user's notification | SRS inspection | FR-94 | Authorization | Critical | `eba8bbb`, 28 December |
 | D-09 | A reopened request disappeared from both boards | SRS inspection | FR-60 | Requirement omission | High | `eba8bbb`, 28 December |
 | D-10 | Any technician could process any request; any employee could close or reopen another person's request | SRS inspection, audit trial | FR-25, FR-26 | Authorization | Critical | `a25fb45` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
-| D-11 | Anyone could register as MANAGER, even with a one-character password | SRS inspection, audit trial | FR-03 | Authorization | Critical | `5890bf7` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
+| D-11 | Anyone could register as MANAGER, even with a one-character password | SRS inspection, audit trial | FR-03 | Authorization | Critical | MANAGER: `99f703e`, 29 December; every other role and the password check: `5890bf7` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) |
 | D-12 | Any signed-in user could read another employee's request | SRS inspection, audit trial | FR-12 | Authorization | Critical | `6f49109` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
-| D-13 | A request could be resolved without a note and reopened without limit | Audit against Topic 4 | FR-27, FR-28 | Requirement omission | High | `bd0f43b`, `03d8f1f` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10), 28 December |
+| D-13 | A request could be resolved without a note and reopened without limit | Audit against Topic 4 | FR-27, FR-28 | Requirement omission | High | `99f703e`, 29 December; also `bd0f43b`, `03d8f1f` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) |
+| D-14 | CI red on `main` for 2 pushes on 29 December: the tests did not compile | CI | NFR-05, NFR-06 | Integration (test setup) | High | `003d3ce` in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) |
 
 **Analysis**
 
@@ -915,11 +919,12 @@ on 28 December 2026 from that evidence, not at the time of each defect.
 | D-11 | The form and the server accepted the role as an input. The password length was checked only in the browser. | FR-03, FR-08, FR-09. RegistrationRulesTest: 4 of 4 tests failed before the fix (`72b54b0`) and pass after it. AdminAccountTest covers FR-08 and FR-09. | Rule: permission and validation rules are checked on the server; the browser check is only a help for the user. |
 | D-12 | The detail page required only a signed-in user. | FR-12, FR-60, FR-100. In WorkflowRulesTest, 3 of 15 tests failed before the fix (`055fdb1`) and all pass after it. | Same rule as D-08. |
 | D-13 | The first SRS was extracted from the existing code, so rules missing in the code were also missing in the SRS. | FR-27, FR-28. In WorkflowRulesTest, 4 of 19 tests failed before the note rule (`095fabf`) and 2 of 21 before the limit (`2a7b8a6`); all pass after them. | Done: requirements now record their source, so they can be compared with the course topic (section 4.18). |
+| D-14 | Two test classes import `MockBean` from a package that does not exist in Spring Boot 3.2.1. | The import was corrected. All 240 tests pass in a local run. Failing run: [29 December](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52488862885). | Same as D-03. |
 
 The failure counts of D-10 – D-13 are taken from the TDD table in [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10); these commits have no CI run of their own.
 
-**Patterns.** Four of the 13 defects (D-08, D-10, D-11, D-12) are authorization defects with the same cause: the code checked that a
-user was signed in, or their role, but not their relation to the record. Four defects (D-01, D-03, D-04, D-07) reached `main` and
+**Patterns.** Four of the 14 defects (D-08, D-10, D-11, D-12) are authorization defects with the same cause: the code checked that a
+user was signed in, or their role, but not their relation to the record. Five defects (D-01, D-03, D-04, D-07, D-14) reached `main` and
 turned CI red because they were pushed before the full test suite had run successfully.
 
 ### 8.7 Not Covered
@@ -954,7 +959,7 @@ turned CI red because they were pushed before the full test suite had run succes
 
 ## 9. Known Limitations and Open Points
 
-Item numbers are the same as in earlier versions. Items 10 and 15 were confirmed on 28 December with temporary tests on the
+Statuses assume that [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) is merged. Item numbers are the same as in earlier versions. Items 10 and 15 were confirmed on 28 December with temporary tests on the
 running application; items 11 – 14 are based on inspection of the code and scan results.
 
 **Suggested order:** items 10 and 11 should be closed before real use.
@@ -976,7 +981,7 @@ running application; items 11 – 14 are based on inspection of the code and sca
 | 13 | Filtering and caching | **Open** (KAN-39 for caching) | The filter query exists but is not connected to the interface. The caching planned in KAN-24 was not implemented. |
 | 14 | Definition of cycle time | **Open** | The code measures cycle time from creation, not from the start of work. This differs from the common Kanban definition and includes the waiting time. |
 | 15 | SLA after escalation | **Open** | When the priority rises, the SLA deadline does not change, but the SLA status is calculated with the shorter duration of the new priority. Example: a LOW request opened 55 hours ago becomes BREACHED after it is raised to MEDIUM, although its deadline has not passed. |
-| 16 | Client validation | **Open** | No client or role-player has reviewed the requirements. The reopening limit, the first response times and the priorities in section 4.18 need confirmation. |
+| 16 | Client validation | **Open** | [customer-feedback.md](customer-feedback.md) lists comments from demos but gives no exact dates or names, and it is not a review of this document. No client or role-player has reviewed the requirements. The reopening limit, the first response times and the priorities in section 4.18 need confirmation. |
 | 17 | Simultaneous changes | **Open** | Requests have no version check. If two users change the same request at the same moment, the last save wins. |
 | 18 | Audit of role changes | **Open** | A role change (FR-09) is written only to the application log, without the manager who made it. The audit log page does not show it. |
 
@@ -1008,4 +1013,5 @@ Requirement changes with requester, reason, impact and decision are recorded in 
 | 0.4 | 22 December 2026 | API documentation (FR-130, FR-131, KAN-27) added |
 | 1.0 | 28 December 2026 | Final version (KAN-32): use case model (section 3), architecture diagrams (section 7) and test report (section 8) added; Week 5 results included (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); requirements compared with the code and partly met ones marked **Partial**; old sections 3-8 renumbered as 4-10; open points updated (4 resolved, 9-15 new) |
 | 1.1 | 28 December 2026 | Week 6 regression update: resolved issues 8 and 9, updated requirement traceability and linked actual test evidence. |
-| 1.2 | 28 December 2026 | Translated into English (KAN-40). Client, stakeholders, scope limits and user requirements added (2.1, 2.4); rationale and attributes for every requirement (4.18); measures for every NFR; two form-based specifications (4.16) and three decision tables (4.17); architecture decisions (7.2); defect log with severity, class, root cause and prevention (8.6); risks (9.1). New rules FR-08, FR-09, FR-25 – FR-28, FR-44, FR-45; FR-03, FR-12, FR-14, FR-60 and FR-100 changed; items 1, 5 and 6 resolved, 12 partly, 16 – 18 new. |
+| 1.1 | 29 December 2026 | English translation by Mehmet Usta; resolution note, limit of 3 reopenings and blocked MANAGER registration added (`99f703e`). |
+| 1.2 | 29 December 2026 | Version 1.1 extended (KAN-40). Client, stakeholders, scope limits and user requirements added (2.1, 2.4); rationale and attributes for every requirement (4.18); measures for every NFR; two form-based specifications (4.16) and three decision tables (4.17); architecture decisions (7.2); defect log with severity, class, root cause and prevention (8.6); risks (9.1). New rules FR-08, FR-09, FR-25 – FR-28, FR-44, FR-45; FR-03, FR-12, FR-14, FR-60 and FR-100 changed; items 1, 5 and 6 resolved, 12 partly, 16 – 18 new. |
