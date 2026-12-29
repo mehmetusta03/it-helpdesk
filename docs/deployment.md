@@ -104,8 +104,16 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --
 | Swagger UI / OpenAPI docs | On (requires login) | Off |
 | Log size | Unlimited | Max 3 × 10 MB per container |
 
-Since there are no demo users in production, create the first user from the `/register` page with the **MANAGER** role.
-This page is publicly accessible and allows role selection; if the server is internet-facing, restrict it as described in section 14.
+Since there are no demo users in production, set the first manager in `.env` before the first start:
+
+```bash
+HELPDESK_ADMIN_USERNAME=choose-a-name
+HELPDESK_ADMIN_PASSWORD=choose-a-password   # at least 8 characters
+```
+
+The account is created at startup only if no manager exists. A password that is too short stops the start with an error.
+After the first sign-in, change the password on the profile page and remove both values from `.env`.
+Everyone else registers on `/register` as EMPLOYEE, and a manager gives the technician or manager role on `/manager/users`.
 
 > **Do not carry a development database to production.** Production settings only *skip adding* demo users;
 > they don't delete existing ones: if the same `pgdata` volume was previously used with development settings,
@@ -122,6 +130,7 @@ All variables are read from the `.env` file (example: `.env.example`).
 | `POSTGRES_DB` | `ithelpdesk` | Database name |
 | `POSTGRES_USER` | `helpdesk_user` | Database user |
 | `POSTGRES_PASSWORD` | `helpdesk_pass` | Database password (**must be changed in production**) |
+| `HELPDESK_ADMIN_USERNAME`, `HELPDESK_ADMIN_PASSWORD` | (empty) | First manager, created at startup if no manager exists |
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. To disable demo users: `classpath:db/migration`. Always `classpath:db/migration` in production |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI docs (`/v3/api-docs`). Always `false` in production |
 | `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
@@ -300,8 +309,8 @@ If Gitleaks finds a value, deleting it from the file is not enough — it remain
 - Default passwords and demo users (`db/seed`, password `password123`) are for development only.
   Production settings (`docker-compose.prod.yml` / deploy script) automatically disable them.
 - In production, the PostgreSQL port is not exposed and `POSTGRES_PASSWORD` is required.
-- `/register` is publicly accessible and allows the user to select their own role (including MANAGER) (`docs/SRS.md`,
-  "Open Issues" section, item 5). Until the code is changed, restrict this page on internet-facing servers as described in section 14.
+- `/register` is publicly accessible and creates EMPLOYEE accounts only. If outsiders should not have accounts at all,
+  restrict this page on internet-facing servers as described in section 14.
 - The rate limiter identifies clients from the `X-Forwarded-For` header. If the application port is directly exposed,
   this header can be spoofed to bypass the limit; behind a reverse proxy, the proxy writes the header.
 - The application does not serve HTTPS on its own: passwords travel over the network in plain text. Apply section 14 before exposing to the internet.
@@ -444,12 +453,11 @@ Prerequisites: a domain name pointing to the server and ports 80 and 443 open to
    APP_PORT=127.0.0.1:8080
    ```
    This step is required: ports published by Docker bypass `ufw` rules on Linux.
-2. Run the deploy script and create the first MANAGER account as described in section 3 (remotely:
-   `ssh -L 8080:localhost:8080 user@server`, then `http://localhost:8080/register`).
+2. Set the first manager in `.env` as described in section 3 and run the deploy script.
 3. Install Caddy on the server and write to `/etc/caddy/Caddyfile`:
    ```
    helpdesk.example.org {
-       # Registration page allows role selection, so it's restricted from outside
+       # Optional: only people inside can create accounts
        @register path /register*
        respond @register 403
 
