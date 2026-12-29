@@ -7,7 +7,7 @@
 | **Team** | Group 4 / Team 37 |
 | **Topic** | Topic 4: IT Help Desk and Service Request Workflow |
 | **Method** | Kanban |
-| **Revision described** | `d64cc6c`, 28 December 2026: `main` at `eba8bbb` plus pull request 10, which is not merged yet |
+| **Revision described** | `003d3ce`, 29 December 2026: `main` at `cf15c6e` plus pull request 10, which is not merged yet |
 | **Release tag** | **[TEAM TO COMPLETE: no tag exists yet; add the tag and commit that will be assessed]** |
 
 **How to read this report.** Statements about the product were checked against the source code at the revision above. They become true for `main` only when pull request 10 is merged. Test and coverage figures come from a full `mvn -B clean verify` run of that revision. Process statements come from the Git history, GitHub Actions and the Jira board. Where no record exists, the report says so. Text marked **[TEAM TO COMPLETE]** or **[TEAM TO CONFIRM]** must be resolved by the team before submission.
@@ -38,7 +38,7 @@ Support requests that arrive by phone, e-mail or in person are hard to prioritis
 
 ### 1.4 Client, stakeholders and feedback
 
-The course guide names a university IT unit as the client for this topic. The repository contains no record of a client meeting, an elicitation session, an independent requirements review or a client acceptance decision. This report therefore makes no claim about client feedback.
+The course guide names a university IT unit as the client for this topic. `docs/customer-feedback.md`, added on 29 December, lists ten comments from two demo rounds. It names no participants and gives no exact dates, and one item, a date filter, is marked as fixed although no page has such a filter. The repository contains no other record of a client meeting, an independent requirements review or an acceptance decision. This report therefore makes no claim about client feedback until the team confirms the record (section 7.7).
 
 | Item | Record |
 |---|---|
@@ -70,7 +70,7 @@ The full requirements are in the SRS (`docs/SRS.md`). This section describes wha
 
 Pages under `/manager/**` require the MANAGER role. Other rules are checked in the controllers and services.
 
-**Accounts.** Registration always creates an EMPLOYEE, whatever role is sent, and the server requires a password of at least eight characters. If no manager exists, the application creates the first one at startup from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. A manager then gives other users their roles on `/manager/users`, but cannot change their own role. A role change ends the open sessions of that user. A manager cannot create, edit or remove accounts in other ways.
+**Accounts.** Registration always creates an EMPLOYEE. The form has no role field, a request that names another role is rejected, and the server requires a password of at least eight characters. If no manager exists, the application creates the first one at startup from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. A manager then gives other users their roles on `/manager/users`, but cannot change their own role. A role change ends the open sessions of that user. A manager cannot create, edit or remove accounts in other ways.
 
 ### 2.2 Request lifecycle
 
@@ -89,9 +89,9 @@ CLOSED is final. There is no cancellation from OPEN to CLOSED and no return from
 Two further conditions apply to every role, including managers:
 
 - **Resolution note.** A request cannot become RESOLVED without a note that is not blank. Reopening clears the note, so the next solution needs a new one. The old note stays in the audit log.
-- **Reopening limit.** A request can be reopened at most twice. A third attempt is rejected, the request stays RESOLVED, and a new request is needed.
+- **Reopening limit.** A request can be reopened at most three times. A fourth attempt is rejected, the request stays RESOLVED, and a new request is needed.
 
-The course names these kinds of rules but gives no values. The limit of two and the response times in section 2.3 are choices that the team and the client role-player still have to confirm.
+The course names these kinds of rules but gives no values. The limit of three and the response times in section 2.3 are choices that the team and the client role-player still have to confirm.
 
 ### 2.3 SLA tracking
 
@@ -333,7 +333,7 @@ erDiagram
     }
 ```
 
-*Figure 4. The five tables with their main columns. Migration V1 creates them; V2 adds `reopen_count` and V3 the two response columns.*
+*Figure 4. The five tables with their main columns. Migration V1 creates them; V2 adds `reopen_count`, V3 adds the two response columns, and V4 fills the counter from the audit log.*
 
 ### 4.4 Sequence: create and assign a request
 
@@ -489,7 +489,7 @@ stateDiagram-v2
     OPEN --> IN_PROGRESS : work started
     IN_PROGRESS --> RESOLVED : resolved, with a note
     RESOLVED --> CLOSED : closed
-    RESOLVED --> REOPENED : reopened, at most twice
+    RESOLVED --> REOPENED : reopened, at most 3 times
     REOPENED --> IN_PROGRESS : work resumed
     CLOSED --> [*]
 ```
@@ -545,16 +545,16 @@ flowchart TB
 
 ### 5.1 Results
 
-A complete run of `mvn -B clean verify` at `d64cc6c` on 28 December 2026 gave:
+A complete run of `mvn -B clean verify` at `003d3ce` on 29 December 2026 gave:
 
 | Measure | Result | Target |
 |---|---:|---:|
-| Tests passed | 225 of 225 | All |
-| Test classes | 30 | |
-| Line coverage | 95.2% (1,182 of 1,241) | 80% |
-| Branch coverage | 84.3% (334 of 396) | None set |
+| Tests passed | 240 of 240 | All |
+| Test classes | 35 | |
+| Line coverage | 95.3% (1,186 of 1,245) | 80% |
+| Branch coverage | 85.0% (340 of 400) | None set |
 
-Coverage was measured with JaCoCo over the whole application, with no exclusions configured. The run recorded in pull request 10 gave 95.6%. Such small differences can come from code that depends on elapsed time, such as the one-minute window of the rate limit filter. CI run 48 for this revision passed. For comparison, `main` at `eba8bbb` has 187 tests and 93.4% line coverage.
+Coverage was measured with JaCoCo over the whole application, with no exclusions configured. The run recorded in pull request 10 gave 95.5%. Such small differences can come from code that depends on elapsed time, such as the one-minute window of the rate limit filter. CI run 55 for this revision passed. For comparison, `eba8bbb` has 187 tests and 93.4% line coverage. **`main` itself does not pass at `cf15c6e`:** two of its new test classes do not compile, and pull request 10 corrects them (section 6.1).
 
 | Package | Line coverage |
 |---|---:|
@@ -571,10 +571,10 @@ The `exception` package contains only 16 lines. Several handlers in it are not r
 
 | Type | Tests | Examples |
 |---|---:|---|
-| Unit tests without a Spring context | 108 | State transitions, SLA limits, escalation, comments, reports |
+| Unit tests without a Spring context | 118 | State transitions, SLA limits, escalation, comments, reports |
 | Full application tests | 108 | Complete request workflow, the rules of sections 2.1 to 2.3, security, pagination, notifications, monitoring |
 | Persistence tests | 5 | Repository queries, stored audit history, two query performance tests |
-| Web layer tests | 4 | Registration form binding and error handling |
+| Web layer tests | 9 | Registration form binding, role check at registration, resolution without a note, error handling |
 
 In addition, the Week 5 report records a Playwright run with 78 passed and 2 skipped tests in five browser profiles, with no axe-core violations. That run covers the Week 5 revision. Browser tests are not part of the CI pipeline.
 
@@ -584,16 +584,34 @@ The performance tests load 1,000 synthetic requests into H2 and measure two page
 
 | Query | p95 in the Week 6 report | p95 in the run for this report | Limit |
 |---|---:|---:|---:|
-| Filtered request list | 0.99 ms | 3.87 ms | 500 ms |
-| Technician queue | 1.58 ms | 7.71 ms | 500 ms |
+| Filtered request list | 0.99 ms | 3.22 ms | 500 ms |
+| Technician queue | 1.58 ms | 6.12 ms | 500 ms |
 
 The figure 1,000 is the number of stored records, not the number of simultaneous users. No concurrency, load or PostgreSQL performance test was carried out.
 
 ### 5.4 Test-driven development
 
-The team planned to use Red-Green-Refactor cycles for the business rules. On `main`, the Git history does not contain separate Red and Green commits, so no cycle can be reproduced from it. The closest record there is the Week 6 regression report: three of six new tests first failed because of two real defects, but tests and fixes share one commit (`eba8bbb`).
+The team planned to use Red-Green-Refactor cycles for the business rules. Two sets of cycles exist, both from the last week. An earlier record, the Week 6 regression report, describes three tests that first failed because of two real defects, but tests and fixes share one commit (`eba8bbb`).
 
-Pull request 10 contains eight cycles with a failing-test commit followed by its fix. For this report, each Red commit was checked out again and its test class was run. The failures are failed assertions, not compilation errors.
+**Cycles on `main`.** Commit `da979ec` adds five test classes and commit `99f703e` adds the code. The commit message assigns the cycles to the members:
+
+| Cycle | Rule | Member named in the commit message |
+|---:|---|---|
+| 1 | A resolution note is required | Mehmet Usta |
+| 2 | At most three reopenings | Burakhan Gültoplar |
+| 3 | No registration as MANAGER | Utku Yüksel |
+| 4 | Reopening counter on the request | Ruhi Ensar Baştopçu |
+| 5 | Resolution note, checked at the controller | Mehmet Usta |
+
+These cycles are weak evidence as they stand:
+
+- Both commits come from one account and are seven seconds apart.
+- At `da979ec` the test code does not compile, partly because of a wrong import. No test ran, so no test failed for the intended reason.
+- The import was still wrong at `99f703e`, so the Green result could not be shown either. The five classes run and pass only after the corrections in pull request 10, which changed four of them.
+
+**[TEAM TO CONFIRM: did each named member write their cycle? If so, add the real Red and Green output. If not, each member still needs an own cycle.]**
+
+**Cycles in pull request 10.** This pull request contains eight cycles with a failing-test commit followed by its fix. For this report, each Red commit was checked out again and its test class was run. The failures are failed assertions, not compilation errors.
 
 | Rule | Red commit | Failed tests | Green commit |
 |---|---|---:|---|
@@ -606,7 +624,7 @@ Pull request 10 contains eight cycles with a failing-test commit followed by its
 | Registration (KAN-37) | `72b54b0` | 4 of 4 | `5890bf7` |
 | First manager and roles (KAN-37) | `cd8cd69` | 6 of 8 | `d64cc6c` |
 
-**These cycles were written by Claude at the request of Ruhi Ensar Baştopçu. They are not the individual TDD work of any team member.** The Red commits were run locally and have no CI run of their own. There are no separate Refactor commits. The history stays visible only if the pull request is merged with a merge commit and not squashed.
+**These cycles were written by Claude at the request of Ruhi Ensar Baştopçu. They are not the individual TDD work of any team member.** The Red commits were run locally and have no CI run of their own. There are no separate Refactor commits. The reopening cycle was written with a limit of two; merge commit `003d3ce` raises it to three to match `main`. The history stays visible only if the pull request is merged with a merge commit and not squashed.
 
 | Required evidence | Status |
 |---|---|
@@ -624,7 +642,7 @@ Pull request 10 contains eight cycles with a failing-test commit followed by its
 
 The Docker job runs only if the tests pass. Reports are uploaded even after a failed test run. The image is built as a check but is not published, and deployment to a test environment is manual. The JAR artifact is kept for 14 days.
 
-When `main` was last updated on 28 December, the CI Pipeline had run 42 times: **32 runs passed and 10 failed**. All ten failures were on `main`. They came from four causes:
+Up to run 54 on 29 December, the CI Pipeline had **40 passed, 12 failed and 2 cancelled runs**. All twelve failures were on `main`. They came from five causes:
 
 | Runs | Date | Cause | Correction |
 |---|---|---|---|
@@ -632,14 +650,15 @@ When `main` was last updated on 28 December, the CI Pipeline had run 42 times: *
 | 9 to 11 | 14 December | A test did not load the new `NotificationService` dependency | `19034b5`, 16 December |
 | 25 to 28 | 23 December | Five tests used an account that did not exist in the test database | `2e1415d`, 24 December |
 | 39 | 28 December | A general error handler redirected unknown pages instead of returning 404 | `fd59d4b`, the same day |
+| 53, 54 | 29 December | Two new test classes import a package that Spring Boot 3.2.1 does not have, so the tests do not compile | Pull request 10, not merged yet |
 
-`main` stayed red for about 20, 46 and 23 hours in the first three cases, and for 10 minutes in the last. The last run on `main` at `eba8bbb` (run 41) passed.
+`main` stayed red for about 20, 46 and 23 hours in the first three cases, and for 10 minutes in the fourth. It is red again since 29 December and stays so until pull request 10 is merged. The last passing run on `main` is run 41 at `eba8bbb`.
 
 ### 6.2 Packaging and deployment
 
 The Docker image is built in two stages, with Maven for the build and an Alpine-based Java 17 runtime. The application runs as a non-root user. Docker Compose starts PostgreSQL and the application. A production override requires a database password, closes the database port, disables the API documentation and skips the demo accounts. The scripts `deploy.sh` and `deploy.ps1` run the deployment and wait for the health check.
 
-The deployment guide records a trial on 28 December 2026 with Linux and Docker. It covered installation, sign-in, request creation, backup and restore, and a return to the previous commit followed by an update. The rollback had no database migration between the two versions; if one exists, the backup must be restored as well. This applies to pull request 10, which adds migrations V2 and V3. According to that pull request, an existing demo database on PostgreSQL 16 was upgraded with its data kept. Not tried: `deploy.ps1`, a real SMTP server and a certificate for a real domain.
+The deployment guide records a trial on 28 December 2026 with Linux and Docker. It covered installation, sign-in, request creation, backup and restore, and a return to the previous commit followed by an update. The rollback had no database migration between the two versions; if one exists, the backup must be restored as well. This applies to pull request 10, after which the database has migrations V2 to V4. According to that pull request, all four versions were applied in order on PostgreSQL 16, and an earlier version of the branch upgraded an existing demo database with its data kept. Not tried: `deploy.ps1`, a real SMTP server and a certificate for a real domain.
 
 | Required evidence | Status |
 |---|---|
@@ -690,9 +709,9 @@ Cards were moved in groups, so these values describe card handling more than dev
 
 ### 7.4 Integration and code review
 
-`main` contains 53 commits. Of these, 39 were pushed directly and 14 arrived through five merged pull requests. The five pull requests have no review and no review comment, and each was merged by the person who opened it. `main` has no branch protection. Pull requests 6 (Week 6 interface polish and user guide), 7 (process evidence), 8 (English documents and SRS 1.2), 9 (this report) and 10 (workflow rules) were open at the time of writing.
+`main` contains 57 commits. Of these, 43 were pushed directly and 14 arrived through five merged pull requests. The five pull requests have no review and no review comment, and each was merged by the person who opened it. `main` has no branch protection. Pull requests 6 (Week 6 interface polish and user guide), 7 (process evidence), 8 (English documents and SRS 1.2), 9 (this report) and 10 (workflow rules) were open at the time of writing.
 
-Peer review was planned but there is no evidence that it took place. **[TEAM TO COMPLETE: once reviews exist, list the pull request, reviewer and main finding.]**
+Peer review was planned, but GitHub contains no evidence that it took place. `docs/pr-review-records.md` states otherwise (section 7.7). **[TEAM TO COMPLETE: once reviews exist, list the pull request, reviewer and main finding.]**
 
 ### 7.5 Significant defects
 
@@ -718,13 +737,25 @@ Two further measures, WIP limits and real reviews, are proposed but have no resu
 
 The main lessons are that tests and tools do not replace a visible process, that a board is useful only if it is updated when the work happens, and that role checks alone are not enough without ownership checks.
 
+### 7.7 Records that do not agree
+
+Three documents were added to `main` on 29 December (`cf15c6e`). They differ from GitHub and Jira. This report uses the GitHub and Jira records.
+
+| Document | What it states | What GitHub, Jira or the code show |
+|---|---|---|
+| `docs/pr-review-records.md` | 22 pull requests, all merged after a review by another member | 10 pull requests, five of them merged, none with a review. The numbers and titles also differ: pull request 1, for example, is the profile page |
+| `docs/kanban-metrics.md` | 58 completed cards, an active WIP limit of three, at least 95% compliance | 29 cards on the board on 28 December, no WIP limit configured, five cards in progress together from 23 to 25 December |
+| `docs/customer-feedback.md` | Ten comments from two demos, nine of them resolved | No names, exact dates or forms. A date filter is listed as added, but no page offers one; the code has only a query that nothing uses |
+
+**[TEAM TO CONFIRM: for each document, add the original evidence, or correct or remove it before submission.]**
+
 ## 8. Plan deviations and requirement changes
 
 ### 8.1 Deviations from the plan
 
 | Plan | Outcome | Effect |
 |---|---|---|
-| Short-lived branches and reviewed pull requests | 39 of 53 commits went directly to `main`; no reviews | Errors reached `main`, including all ten failed CI runs |
+| Short-lived branches and reviewed pull requests | 43 of 57 commits went directly to `main`; no reviews on GitHub | Errors reached `main`, including all twelve failed CI runs |
 | Board with six columns and WIP limits | Four columns, no limits | Overload and waiting time were not visible |
 | Pagination and caching (KAN-24) | Pagination delivered, caching not | No measured need, but the card was closed although part of it is missing |
 | Search and filtering | The query exists, but no page uses it | Users can only browse paginated lists |
@@ -756,11 +787,11 @@ CR-03 changes a rule that was already implemented:
 
 ### 8.3 Rule changes in pull request 10
 
-A review of the product on 28 December found gaps in the rules required for this topic. Ruhi Ensar Baştopçu asked for them to be closed. The changes are implemented in pull request 10. No other member and no client has approved them yet.
+A review of the product on 28 December found gaps in the rules required for this topic. Ruhi Ensar Baştopçu asked for them to be closed. The changes are implemented in pull request 10. On 29 December, Mehmet Usta's commit `99f703e` added first versions of three of them to `main`: the resolution note, a limit of three reopenings, and no registration as MANAGER. Pull request 10 now contains both, with the limit from `main`. No approval of the combined rules is recorded.
 
-| ID | Card | Before | Now |
+| ID | Card | Before (`eba8bbb`) | Now |
 |---|---|---|---|
-| CR-04 | KAN-33 | Reopening was not limited | At most two reopenings, for every role |
+| CR-04 | KAN-33 | Reopening was not limited | At most three reopenings, for every role |
 | CR-05 | KAN-34 | A request could be resolved without a note | A note is required; reopening asks for a new one |
 | CR-06 | KAN-35 | Status changes depended only on the role | The assigned technician or a manager starts and resolves; the requester or a manager closes and reopens |
 | CR-07 | KAN-36 | Any signed-in user could open any request | An employee sees only their own requests |
@@ -773,7 +804,7 @@ A review of the product on 28 December found gaps in the rules required for this
 
 ## 9. Known limitations
 
-The list describes revision `d64cc6c`. Until pull request 10 is merged, `main` also has the gaps in the "Before" column of section 8.3. The first two points should be closed before any real use.
+The list describes revision `003d3ce`. Until pull request 10 is merged, `main` also has these gaps: its tests do not compile, any signed-in user can open any request, status changes depend only on the role, a new user can register as TECHNICIAN, password length is not checked on the server, and there is no first-response deadline. The first two points should be closed before any real use.
 
 | # | Limitation | Practical effect |
 |---:|---|---|
@@ -786,17 +817,17 @@ The list describes revision `d64cc6c`. Until pull request 10 is merged, `main` a
 | 7 | Cycle time in the product reports starts at creation, not at the start of work | The value includes waiting time and is higher than the usual Kanban measure |
 | 8 | Caching is not implemented (KAN-39), and the filter query is not connected to a page | No measured need for caching at the tested size; users can only browse the lists |
 | 9 | The reopening limit and the response times were not confirmed by a client | They may need to change after a real review |
-| 10 | The interface is in Turkish only | Users who do not read Turkish cannot use it without help |
+| 10 | The interface is in Turkish, with a few new error messages in English | Users who do not read Turkish cannot use it without help, and the language is mixed |
 
 Not tested: simultaneous changes to the same request, load with many users, PostgreSQL performance and real e-mail delivery. The browser tests were not run again after pull request 10.
 
 ## 10. Team contributions
 
-This section lists only work that can be linked to a commit or pull request. Commit counts are given for traceability and are not a measure of performance. They include merge commits and add up to 53. The 16 commits of pull request 10 are not on `main` and are not counted for any member, because Claude wrote them.
+This section lists only work that can be linked to a commit or pull request. Commit counts are given for traceability and are not a measure of performance. They include merge commits and add up to 57. The commits of pull request 10 are not on `main` and are not counted for any member, because Claude wrote them.
 
 | Member | Commits on `main` | Main evidence |
 |---|---:|---|
-| Mehmet Usta | 14 | Project setup, domain model, state machine and SLA (`ae61bb1`); services, controllers, security and pages (`23f1b4c`); audit log, reports and escalation (`b84ca3b`); in-app notifications and comments (`dfda6c0`); pagination, XSS and rate limit filters (`1062f17`); error handling and Week 6 fixes (`e4c1fdf`, `fd59d4b`) |
+| Mehmet Usta | 18 | Project setup, domain model, state machine and SLA (`ae61bb1`); services, controllers, security and pages (`23f1b4c`); audit log, reports and escalation (`b84ca3b`); in-app notifications and comments (`dfda6c0`); pagination, XSS and rate limit filters (`1062f17`); error handling and Week 6 fixes (`e4c1fdf`, `fd59d4b`); resolution note, reopening limit and registration check with tests (`da979ec`, `99f703e`); English SRS 1.1 (`3a83235`); process documents (`cf15c6e`) |
 | Ruhi Ensar Baştopçu | 22 | Docker build and Compose (`65509c6`); SRS; deployment guide; Flyway (`daa5f2d`, PR 2); CI improvements (`988c962`); deployment scripts (`b13a1f0`); security scans (`ad38aa4`); OpenAPI (`557c36b`); monitoring (`f490c46`) |
 | Burakhan Gültoplar | 7 | Profile page and 16 tests (`1054c3f`, `9fbcf59`, PR 1); shared accessible layout, working sign-out and role-based lists (`e676bbd`); Playwright and accessibility tests and report (`6b90b44`, `baeb82e`, PR 3); Week 6 interface polish and user guide (PR 6, open) |
 | Utku Yüksel | 10 | Report calculation fix and audit integration test (`970dce0`, `85bac39`); SLA notifications (`7b65e61`); e-mail notifications and preferences (`30ab71a`, `5da89c5`); workflow and performance tests (`82856ff`); notification ownership, reopened column and regression report (`eba8bbb`) |
@@ -806,6 +837,7 @@ This section lists only work that can be linked to a commit or pull request. Com
 | Burakhan Gültoplar, Weeks 1 to 3 | **[TEAM TO CONFIRM: no commit before 16 December, and the member's contribution file leaves these weeks open. Describe the work or state that there was none]** |
 | Ruhi Ensar Baştopçu and Utku Yüksel, Weeks 1 and 2 | **[TEAM TO CONFIRM: both contribution files mark the items as done, but the first commits are dated 11 and 10 December]** |
 | Assignees of the Week 1 to 3 cards | **[TEAM TO CONFIRM: assignees were set on 14 December, after the work. Several cards name members other than the author of the first commit]** |
+| Authors of the five TDD cycles on `main` | **[TEAM TO CONFIRM: the commit message names all four members, but both commits come from Mehmet Usta's account]** |
 | Work done in pairs or together | **[TEAM TO COMPLETE: participants, work item and date]** |
 | Requirements, implementation, test and review contribution of each member | **[TEAM TO COMPLETE: reviews are missing for every member]** |
 
@@ -813,7 +845,7 @@ This section lists only work that can be linked to a commit or pull request. Com
 
 The course guide requires the purpose and the adopted outputs to be recorded. The repository shows the following:
 
-- Ten commits on `main` name Claude as co-author.
+- Eleven commits on `main` name Claude as co-author.
 - Pull requests 2, 4 and 5 state that they were made with Claude Code.
 - The open pull requests 6 to 10 also state that they were made with Claude Code. Claude wrote the rules and tests of pull request 10 at the request of Ruhi Ensar Baştopçu.
 - The Week 6 regression report states that ChatGPT helped to find the two defects, draft the tests, implement the fixes and write the report.
@@ -830,9 +862,9 @@ Co-author lines are not a complete record, because AI assistance can be used wit
 
 ## 12. Conclusion
 
-The team delivered a working request workflow: an employee can open a request, a manager can assign it, a technician can resolve it, and the requester can close or reopen it. With pull request 10, the rules for permissions, resolution, reopening and response deadlines are enforced on the server. SLA tracking, escalation, notifications, an audit log and manager reports support this workflow. All 225 automated tests pass, and line coverage is above the course target.
+The team delivered a working request workflow: an employee can open a request, a manager can assign it, a technician can resolve it, and the requester can close or reopen it. With pull request 10, the rules for permissions, resolution, reopening and response deadlines are enforced on the server. SLA tracking, escalation, notifications, an audit log and manager reports support this workflow. All 240 automated tests pass at that revision, and line coverage is above the course target.
 
-The product is suitable for a demonstration with synthetic data. It is not ready for real use until login attempts are limited and the vulnerable libraries are upgraded (section 9). The process evidence is weaker than the product: reviews, client feedback and TDD cycles by the members are not recorded.
+The product is suitable for a demonstration with synthetic data. It is not ready for real use until login attempts are limited and the vulnerable libraries are upgraded (section 9). The process evidence is weaker than the product: reviews, client feedback and TDD cycles by the members are not recorded reliably (sections 5.4 and 7.7).
 
 ## Appendix A. Evidence locations
 
@@ -848,4 +880,4 @@ The product is suitable for a demonstration with synthetic data. It is not ready
 | Week 6 regression report | `docs/week6-regression-report.md` |
 | Contribution files | `docs/contributors/` |
 | Evidence index, Kanban policy, flow measures, change log | `docs/process/` (pull request 7, open) |
-| Client feedback | **[TEAM TO COMPLETE]** |
+| Client feedback | `docs/customer-feedback.md` **[TEAM TO CONFIRM: see section 7.7]** |
