@@ -147,3 +147,51 @@ jobs:
             echo "- Boyut: $((size / 1024 / 1024)) MB"
             echo "- Durum: build başarılı (push edilmedi)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  smoke-test:
+    name: Smoke Test (Docker Compose)
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Starts the application with PostgreSQL, as in the README
+      - name: Start the application
+        run: docker compose up --build -d --wait --wait-timeout 300
+
+      - name: Request lifecycle
+        run: |
+          pip install -q requests
+          python3 scripts/smoke/lifecycle.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Browser tests
+        working-directory: ui-tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox
+          npx playwright test --project=chromium --project=firefox --project=mobile-chrome
+
+      - name: Restart with existing data
+        run: |
+          docker compose down
+          docker compose up -d --wait --wait-timeout 200
+          curl -sf -o /dev/null http://localhost:8080/login
+
+      - name: Application log
+        if: failure()
+        run: docker compose logs --tail 200
+
+      - name: Upload browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: ui-tests/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
