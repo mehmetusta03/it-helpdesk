@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -39,11 +40,15 @@ class ResolutionNotesRequiredTest {
     private ServiceRequestService service;
     private StatusTransitionService transitionService;
 
+    private User actor;
+
     @BeforeEach
     void setUp() {
+        actor = new User("actor", "pass", "Test Actor", Role.TECHNICIAN);
+        actor.setId(1L);
         transitionService = new StatusTransitionService();
         service = new ServiceRequestService(requestRepo, userRepo, slaService,
-                transitionService, auditLogService, notificationService);
+                transitionService, auditLogService, notificationService, Clock.systemDefaultZone());
     }
 
     private ServiceRequest inProgressRequest() {
@@ -54,6 +59,7 @@ class ResolutionNotesRequiredTest {
         req.setDescription("Printer not working");
         req.setCategory(RequestCategory.HARDWARE);
         req.setSlaDeadline(LocalDateTime.now().plusHours(24));
+        req.setAssignedTechnician(actor);
         return req;
     }
 
@@ -65,7 +71,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.findById(1L)).thenReturn(Optional.of(req));
 
         assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null));
+                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, actor));
     }
 
     @Test
@@ -76,7 +82,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.findById(1L)).thenReturn(Optional.of(req));
 
         assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null));
+                service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, actor));
     }
 
     @Test
@@ -88,7 +94,7 @@ class ResolutionNotesRequiredTest {
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
         when(slaService.evaluateSlaStatus(any(), any())).thenReturn(SlaStatus.MET);
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, null);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, actor);
 
         assertEquals(RequestStatus.RESOLVED, result.getStatus());
         assertNotNull(result.getResolvedAt());

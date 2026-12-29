@@ -89,6 +89,7 @@ class ServiceRequestWorkflowIntegrationTest {
     @Test
     void technicianResolvesRequestAndEmployeeReopensItWithFreshSlaState() throws Exception {
         Long id = openRequest();
+        service.assignTechnician(id, technician.getId(), Role.MANAGER, manager);
         changeStatus(id, technician, RequestStatus.IN_PROGRESS);
         mvc.perform(post("/requests/{id}/resolve", id).with(asUser(technician)).with(csrf())
                         .param("resolutionNotes", "Replaced cable"))

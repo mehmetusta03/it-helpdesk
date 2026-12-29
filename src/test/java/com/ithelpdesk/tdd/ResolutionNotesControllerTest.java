@@ -5,6 +5,7 @@ import com.ithelpdesk.model.*;
 import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.ServiceRequestService;
+import com.ithelpdesk.service.StatusTransitionService;
 import com.ithelpdesk.service.UserService;
 import com.ithelpdesk.exception.InvalidTransitionException;
 import org.junit.jupiter.api.DisplayName;
@@ -41,6 +42,7 @@ class ResolutionNotesControllerTest {
     @MockBean private UserService userService;
     @MockBean private AuditLogService auditLogService;
     @MockBean private CommentService commentService;
+    @MockBean private StatusTransitionService transitionService;
 
     @Test
     @WithMockUser(username = "tech1")

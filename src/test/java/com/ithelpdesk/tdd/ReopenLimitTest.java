@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -38,11 +39,15 @@ class ReopenLimitTest {
 
     private ServiceRequestService service;
 
+    private User actor;
+
     @BeforeEach
     void setUp() {
+        actor = new User("actor", "pass", "Test Actor", Role.EMPLOYEE);
+        actor.setId(1L);
         StatusTransitionService transitionService = new StatusTransitionService();
         service = new ServiceRequestService(requestRepo, userRepo, slaService,
-                transitionService, auditLogService, notificationService);
+                transitionService, auditLogService, notificationService, Clock.systemDefaultZone());
     }
 
     private ServiceRequest resolvedRequest(int reopenCount) {
@@ -54,6 +59,7 @@ class ReopenLimitTest {
         req.setCategory(RequestCategory.NETWORK);
         req.setSlaDeadline(LocalDateTime.now().plusHours(8));
         req.setReopenCount(reopenCount);
+        req.setRequester(actor);
         return req;
     }
 
@@ -64,7 +70,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
 
         InvalidTransitionException ex = assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null));
+                service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, actor));
 
         assertTrue(ex.getMessage().contains("Maximum reopen limit reached"));
     }
@@ -76,7 +82,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null);
+        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, actor);
 
         assertEquals(RequestStatus.REOPENED, result.getStatus());
         assertEquals(3, result.getReopenCount());
@@ -89,7 +95,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null);
+        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, actor);
 
         assertEquals(1, result.getReopenCount());
     }

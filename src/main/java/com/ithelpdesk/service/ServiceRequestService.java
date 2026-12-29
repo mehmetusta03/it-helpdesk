@@ -10,6 +10,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,19 +24,22 @@ public class ServiceRequestService {
     private final StatusTransitionService transitionService;
     private final AuditLogService auditLogService;
     private final NotificationService notificationService;
+    private final Clock clock;
 
     public ServiceRequestService(ServiceRequestRepository requestRepository,
                                   UserRepository userRepository,
                                   SlaService slaService,
                                   StatusTransitionService transitionService,
                                   AuditLogService auditLogService,
-                                  NotificationService notificationService) {
+                                  NotificationService notificationService,
+                                  Clock clock) {
         this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.slaService = slaService;
         this.transitionService = transitionService;
         this.auditLogService = auditLogService;
         this.notificationService = notificationService;
+        this.clock = clock;
     }
 
     // --- Create ---
@@ -50,8 +54,10 @@ public class ServiceRequestService {
         request.setStatus(RequestStatus.OPEN);
         request.setSlaStatus(SlaStatus.ON_TRACK);
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
+        request.setCreatedAt(now);
         request.setSlaDeadline(slaService.calculateDeadline(now, priority));
+        request.setResponseDeadline(now.plus(priority.getResponseDuration()));
 
         ServiceRequest saved = requestRepository.save(request);
 
@@ -67,6 +73,20 @@ public class ServiceRequestService {
     public ServiceRequest getById(Long id) {
         return requestRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Service request not found: " + id));
+    }
+
+    /** Employees may open only their own requests; technicians and managers may open all of them. */
+    public ServiceRequest getVisibleTo(Long id, User viewer) {
+        ServiceRequest request = getById(id);
+        if (!isVisibleTo(request, viewer)) {
+            throw new UnauthorizedActionException("Bu talebi görüntüleme yetkiniz yok.");
+        }
+        return request;
+    }
+
+    private boolean isVisibleTo(ServiceRequest request, User viewer) {
+        return viewer.getRole() != Role.EMPLOYEE
+                || (request.getRequester() != null && request.getRequester().getId().equals(viewer.getId()));
     }
 
     public List<ServiceRequest> getAll() {
@@ -111,43 +131,37 @@ public class ServiceRequestService {
 
     // --- Status Transition ---
 
-    private static final int MAX_REOPEN_COUNT = 3;
-
     public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole, User performedBy) {
         ServiceRequest request = getById(requestId);
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
+        transitionService.validateActor(request, newStatus, performedBy);
+        transitionService.validateConditions(request, newStatus);
 
-        // Enforce resolution notes before resolving
-        if (newStatus == RequestStatus.RESOLVED) {
-            if (request.getResolutionNotes() == null || request.getResolutionNotes().isBlank()) {
-                throw new InvalidTransitionException(
-                        "Resolution notes are required before resolving a request");
-            }
-        }
-
-        // Enforce reopen limit
-        if (newStatus == RequestStatus.REOPENED) {
-            if (request.getReopenCount() >= MAX_REOPEN_COUNT) {
-                throw new InvalidTransitionException(
-                        "Request has already been reopened " + MAX_REOPEN_COUNT
-                                + " times. Maximum reopen limit reached.");
-            }
-        }
-
+        LocalDateTime now = LocalDateTime.now(clock);
+        String details = "Status changed from " + oldStatus + " to " + newStatus;
         request.setStatus(newStatus);
 
+        if (newStatus == RequestStatus.IN_PROGRESS) {
+            request.recordResponse(now);
+        }
+
         if (newStatus == RequestStatus.RESOLVED) {
-            request.setResolvedAt(LocalDateTime.now());
-            request.setSlaStatus(slaService.evaluateSlaStatus(request, LocalDateTime.now()));
+            request.setResolvedAt(now);
+            request.setSlaStatus(slaService.evaluateSlaStatus(request, now));
         }
 
         if (newStatus == RequestStatus.CLOSED) {
-            request.setClosedAt(LocalDateTime.now());
+            request.setClosedAt(now);
         }
 
         if (newStatus == RequestStatus.REOPENED) {
             request.incrementReopenCount();
+            // The next solution needs its own note; the rejected one is kept in the audit log.
+            if (request.getResolutionNotes() != null) {
+                details += ". Previous resolution: " + request.getResolutionNotes();
+            }
+            request.setResolutionNotes(null);
             request.setResolvedAt(null);
             request.setClosedAt(null);
             request.setSlaStatus(SlaStatus.ON_TRACK);
@@ -159,18 +173,12 @@ public class ServiceRequestService {
                 ? AuditAction.REQUEST_REOPENED : AuditAction.STATUS_CHANGED;
         auditLogService.log(action, "ServiceRequest", saved.getId(),
                 oldStatus.name(), newStatus.name(),
-                "Status changed from " + oldStatus + " to " + newStatus, performedBy);
+                details, performedBy);
 
         // Send notifications for status change
         notificationService.notifyStatusChange(saved, oldStatus, newStatus);
 
         return saved;
-    }
-
-    /** @deprecated Use changeStatus(Long, RequestStatus, Role, User) instead */
-    @Deprecated
-    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole) {
-        return changeStatus(requestId, newStatus, userRole, null);
     }
 
     // --- Assignment ---
@@ -209,16 +217,31 @@ public class ServiceRequestService {
 
     // --- Update Resolution Notes ---
 
-    public ServiceRequest addResolutionNotes(Long requestId, String notes) {
+    public ServiceRequest addResolutionNotes(Long requestId, String notes, User author) {
         ServiceRequest request = getById(requestId);
-        request.setResolutionNotes(notes);
-        return requestRepository.save(request);
+        transitionService.validateWorker(request, author);
+        if (notes == null || notes.isBlank()) {
+            throw new IllegalArgumentException("Çözüm notu boş olamaz.");
+        }
+        request.setResolutionNotes(notes.strip());
+        ServiceRequest saved = requestRepository.save(request);
+
+        auditLogService.log(AuditAction.RESOLUTION_ADDED, "ServiceRequest", saved.getId(),
+                null, null, saved.getResolutionNotes(), author);
+
+        return saved;
+    }
+
+    // --- First Response ---
+
+    public SlaStatus getResponseStatus(ServiceRequest request) {
+        return slaService.evaluateResponseStatus(request, LocalDateTime.now(clock));
     }
 
     // --- SLA Refresh ---
 
     public void refreshSlaStatuses() {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         List<ServiceRequest> activeRequests = requestRepository.findByStatus(RequestStatus.OPEN);
         activeRequests.addAll(requestRepository.findByStatus(RequestStatus.IN_PROGRESS));
         activeRequests.addAll(requestRepository.findByStatus(RequestStatus.REOPENED));
@@ -239,14 +262,20 @@ public class ServiceRequestService {
 
     // --- Kanban Board Data ---
 
-    public KanbanBoard getKanbanBoard() {
+    public KanbanBoard getKanbanBoard(User viewer) {
         return new KanbanBoard(
-                requestRepository.findByStatus(RequestStatus.OPEN),
-                requestRepository.findByStatus(RequestStatus.REOPENED),
-                requestRepository.findByStatus(RequestStatus.IN_PROGRESS),
-                requestRepository.findByStatus(RequestStatus.RESOLVED),
-                requestRepository.findByStatus(RequestStatus.CLOSED)
+                column(RequestStatus.OPEN, viewer),
+                column(RequestStatus.REOPENED, viewer),
+                column(RequestStatus.IN_PROGRESS, viewer),
+                column(RequestStatus.RESOLVED, viewer),
+                column(RequestStatus.CLOSED, viewer)
         );
+    }
+
+    private List<ServiceRequest> column(RequestStatus status, User viewer) {
+        return requestRepository.findByStatus(status).stream()
+                .filter(request -> isVisibleTo(request, viewer))
+                .toList();
     }
 
     // --- Inner class for Kanban view ---

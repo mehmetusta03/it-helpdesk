@@ -4,6 +4,7 @@ import com.ithelpdesk.model.*;
 import com.ithelpdesk.service.AuditLogService;
 import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.ServiceRequestService;
+import com.ithelpdesk.service.StatusTransitionService;
 import com.ithelpdesk.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,15 +25,18 @@ public class ServiceRequestController {
     private final UserService userService;
     private final AuditLogService auditLogService;
     private final CommentService commentService;
+    private final StatusTransitionService transitionService;
 
     public ServiceRequestController(ServiceRequestService requestService,
                                      UserService userService,
                                      AuditLogService auditLogService,
-                                     CommentService commentService) {
+                                     CommentService commentService,
+                                     StatusTransitionService transitionService) {
         this.requestService = requestService;
         this.userService = userService;
         this.auditLogService = auditLogService;
         this.commentService = commentService;
+        this.transitionService = transitionService;
     }
 
     // --- Create ---
@@ -47,7 +51,7 @@ public class ServiceRequestController {
 
     @PostMapping("/new")
     @Operation(summary = "Talep oluştur",
-            description = "Talep OPEN durumunda açılır; SLA son tarihi önceliğe göre hesaplanır.")
+            description = "Talep OPEN durumunda açılır; çözüm (SLA) ve ilk yanıt son tarihleri önceliğe göre hesaplanır.")
     public String createRequest(@RequestParam String description,
                                  @RequestParam RequestCategory category,
                                  @RequestParam Priority priority,
@@ -67,16 +71,19 @@ public class ServiceRequestController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Talep detayı",
-            description = "Dahili notlar EMPLOYEE rolüne gösterilmez.")
+            description = "EMPLOYEE yalnızca kendi talebini açabilir ve dahili notları görmez.")
     public String requestDetail(@PathVariable Long id,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  Model model) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
 
         model.addAttribute("request", request);
         model.addAttribute("user", user);
-        model.addAttribute("statuses", RequestStatus.values());
+        model.addAttribute("statuses", transitionService.allowedTargets(request, user));
+        model.addAttribute("canWork", transitionService.canWorkOn(request, user));
+        model.addAttribute("responseStatus", requestService.getResponseStatus(request));
+        model.addAttribute("maxReopenings", StatusTransitionService.MAX_REOPENINGS);
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
 
@@ -92,7 +99,9 @@ public class ServiceRequestController {
     @PostMapping("/{id}/status")
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
-                    + "EMPLOYEE, talebi IN_PROGRESS veya RESOLVED yapamaz.")
+                    + "IN_PROGRESS ve RESOLVED için atanmış teknisyen, CLOSED ve REOPENED için talep sahibi olmak gerekir; "
+                    + "MANAGER hepsini yapabilir. Çözüm notu olmadan RESOLVED yapılamaz; "
+                    + "bir talep en fazla " + StatusTransitionService.MAX_REOPENINGS + " kez yeniden açılabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,
@@ -137,7 +146,7 @@ public class ServiceRequestController {
                               @AuthenticationPrincipal UserDetails userDetails,
                               RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
-        ServiceRequest request = requestService.getById(id);
+        ServiceRequest request = requestService.getVisibleTo(id, user);
         try {
             commentService.addComment(request, user, content, internal);
             redirectAttributes.addFlashAttribute("success",
@@ -169,7 +178,7 @@ public class ServiceRequestController {
 
     @PostMapping("/{id}/resolve")
     @Operation(summary = "Çözüm notu ekle",
-            description = "Yalnızca TECHNICIAN ve MANAGER çözüm notu ekleyebilir.")
+            description = "Yalnızca talebe atanmış TECHNICIAN veya MANAGER çözüm notu ekleyebilir; not boş olamaz.")
     public String addResolutionNotes(@PathVariable Long id,
                                       @RequestParam String resolutionNotes,
                                       @AuthenticationPrincipal UserDetails userDetails,
@@ -179,8 +188,12 @@ public class ServiceRequestController {
             redirectAttributes.addFlashAttribute("error", "Çözüm notu ekleme yetkiniz yok.");
             return "redirect:/requests/" + id;
         }
-        requestService.addResolutionNotes(id, resolutionNotes);
-        redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
+        try {
+            requestService.addResolutionNotes(id, resolutionNotes, user);
+            redirectAttributes.addFlashAttribute("success", "Çözüm notu eklendi.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/requests/" + id;
     }
 }

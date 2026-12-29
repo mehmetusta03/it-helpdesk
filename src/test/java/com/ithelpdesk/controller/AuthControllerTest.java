@@ -1,7 +1,6 @@
 package com.ithelpdesk.controller;
 
 import com.ithelpdesk.config.SecurityConfig;
-import com.ithelpdesk.model.Role;
 import com.ithelpdesk.service.CustomUserDetailsService;
 import com.ithelpdesk.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -12,7 +11,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-import static org.hamcrest.Matchers.arrayContaining;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -27,11 +25,11 @@ class AuthControllerTest {
 
     private MockHttpServletRequestBuilder registration() {
         return post("/register").param("username", "sam").param("password", "test-pass")
-                .param("fullName", "Sam Doe").param("role", "EMPLOYEE");
+                .param("fullName", "Sam Doe");
     }
 
     @Test
-    void registrationFormOffersTheSupportedRoles() throws Exception {
+    void registrationFormIsPublic() throws Exception {
         mvc.perform(get("/register"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"))
@@ -43,12 +41,12 @@ class AuthControllerTest {
         mvc.perform(registration().with(csrf()))
                 .andExpect(redirectedUrl("/login"))
                 .andExpect(flash().attributeExists("success"));
-        verify(users).register("sam", "test-pass", "Sam Doe", Role.EMPLOYEE);
+        verify(users).register("sam", "test-pass", "Sam Doe");
     }
 
     @Test
     void duplicateUsernameReturnsToFormWithError() throws Exception {
-        when(users.register("sam", "test-pass", "Sam Doe", Role.EMPLOYEE))
+        when(users.register("sam", "test-pass", "Sam Doe"))
                 .thenThrow(new IllegalArgumentException("Username already exists: sam"));
 
         mvc.perform(registration().with(csrf()))

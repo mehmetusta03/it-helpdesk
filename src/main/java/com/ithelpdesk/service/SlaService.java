@@ -46,4 +46,20 @@ public class SlaService {
         }
         return SlaStatus.ON_TRACK;
     }
+
+    /**
+     * A response at the deadline still meets it. Returns null for requests that were
+     * opened before response deadlines existed.
+     */
+    public SlaStatus evaluateResponseStatus(ServiceRequest request, LocalDateTime now) {
+        LocalDateTime deadline = request.getResponseDeadline();
+        if (deadline == null) {
+            return null;
+        }
+        LocalDateTime respondedAt = request.getFirstRespondedAt();
+        if (respondedAt != null) {
+            return respondedAt.isAfter(deadline) ? SlaStatus.BREACHED : SlaStatus.MET;
+        }
+        return now.isAfter(deadline) ? SlaStatus.BREACHED : SlaStatus.ON_TRACK;
+    }
 }

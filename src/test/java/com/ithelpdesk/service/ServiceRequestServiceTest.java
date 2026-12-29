@@ -10,8 +10,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -30,6 +32,7 @@ class ServiceRequestServiceTest {
     @Mock private StatusTransitionService transitionService;
     @Mock private AuditLogService auditLogService;
     @Mock private NotificationService notificationService;
+    @Spy private Clock clock = Clock.systemDefaultZone();
 
     @InjectMocks
     private ServiceRequestService service;
@@ -110,7 +113,7 @@ class ServiceRequestServiceTest {
         when(slaService.evaluateSlaStatus(any(), any())).thenReturn(SlaStatus.MET);
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.RESOLVED, Role.TECHNICIAN, technician);
 
         assertEquals(RequestStatus.RESOLVED, result.getStatus());
         assertNotNull(result.getResolvedAt());
@@ -127,7 +130,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(request));
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.CLOSED, Role.EMPLOYEE);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.CLOSED, Role.EMPLOYEE, employee);
 
         assertEquals(RequestStatus.CLOSED, result.getStatus());
         assertNotNull(result.getClosedAt());
@@ -144,7 +147,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findById(1L)).thenReturn(Optional.of(request));
         when(requestRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(1L, RequestStatus.REOPENED, Role.MANAGER);
+        ServiceRequest result = service.changeStatus(1L, RequestStatus.REOPENED, Role.MANAGER, manager);
 
         assertNull(result.getResolvedAt());
         assertNull(result.getClosedAt());
@@ -194,7 +197,7 @@ class ServiceRequestServiceTest {
         when(requestRepository.findByStatus(RequestStatus.RESOLVED)).thenReturn(List.of());
         when(requestRepository.findByStatus(RequestStatus.CLOSED)).thenReturn(List.of());
 
-        ServiceRequestService.KanbanBoard board = service.getKanbanBoard();
+        ServiceRequestService.KanbanBoard board = service.getKanbanBoard(manager);
 
         assertEquals(1, board.open().size());
         assertEquals(List.of(reopened), board.reopened());

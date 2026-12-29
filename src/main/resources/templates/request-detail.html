@@ -49,6 +49,14 @@
                         <dt class="detail-label">SLA Deadline</dt>
                         <dd th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></dd>
                     </div>
+                    <div th:if="${responseStatus != null}" class="detail-row">
+                        <dt class="detail-label">İlk Yanıt</dt>
+                        <dd><span class="badge" th:classappend="${'badge-' + responseStatus.name().toLowerCase().replace('_','-')}"
+                                  th:text="${responseStatus}"></span>
+                            <span th:text="${request.firstRespondedAt != null
+                                    ? #temporals.format(request.firstRespondedAt, 'dd.MM.yyyy HH:mm')
+                                    : 'Son tarih: ' + #temporals.format(request.responseDeadline, 'dd.MM.yyyy HH:mm')}"></span></dd>
+                    </div>
                     <div class="detail-row">
                         <dt class="detail-label">Talep Eden</dt>
                         <dd th:text="${request.requester.fullName}"></dd>
@@ -65,6 +73,10 @@
                         <dt class="detail-label">Çözüm Tarihi</dt>
                         <dd th:text="${#temporals.format(request.resolvedAt, 'dd.MM.yyyy HH:mm')}"></dd>
                     </div>
+                    <div th:if="${request.reopenCount > 0}" class="detail-row">
+                        <dt class="detail-label">Yeniden Açılma</dt>
+                        <dd th:text="${request.reopenCount + ' / ' + maxReopenings}"></dd>
+                    </div>
                     <div th:if="${request.resolutionNotes != null}" class="detail-row">
                         <dt class="detail-label">Çözüm Notu</dt>
                         <dd th:text="${request.resolutionNotes}"></dd>
@@ -77,7 +89,7 @@
         <div>
             <!-- Status Change -->
             <section class="card" aria-labelledby="status-title"
-                     th:if="${user.role.name() != 'EMPLOYEE' || request.status.name() == 'RESOLVED'}">
+                     th:if="${!statuses.isEmpty()}">
                 <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
                     <div class="form-group">
@@ -85,7 +97,6 @@
                         <select id="status" name="status" required>
                             <option value="">Seçiniz...</option>
                             <option th:each="s : ${statuses}"
-                                    th:if="${request.status.canTransitionTo(s)}"
                                     th:value="${s}" th:text="${s}"></option>
                         </select>
                     </div>
@@ -110,14 +121,16 @@
             </section>
 
             <!-- Resolution Notes (Technician / Manager) -->
-            <section class="card" aria-labelledby="resolution-title" th:if="${user.role.name() != 'EMPLOYEE'}">
+            <section class="card" aria-labelledby="resolution-title" th:if="${canWork}">
                 <h2 id="resolution-title" class="section-heading">Çözüm Notu Ekle</h2>
                 <form th:action="@{/requests/{id}/resolve(id=${request.id})}" method="post">
                     <div class="form-group">
                         <label for="resolutionNotes">Çözüm notu</label>
-                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3"
+                        <textarea id="resolutionNotes" name="resolutionNotes" rows="3" required
+                                  aria-describedby="resolution-help"
                                   placeholder="Çözüm notunu yazınız..."
                                   th:text="${request.resolutionNotes}"></textarea>
+                        <small id="resolution-help" class="form-help">Talep, çözüm notu olmadan RESOLVED yapılamaz.</small>
                     </div>
                     <button type="submit" class="btn btn-warning btn-sm">Kaydet</button>
                 </form>

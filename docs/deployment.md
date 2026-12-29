@@ -1,56 +1,58 @@
-# Deployment Guide
+# Deployment Rehberi
 
-**Version:** 1.0 (final, 28 December 2026) · **Jira:** KAN-30 · **Prepared by:** Ruhi Ensar Baştopçu
+**Sürüm:** 1.0 (final, 28 Aralık 2026) · **Jira:** KAN-30 · **Hazırlayan:** Ruhi Ensar Baştopçu
 
-This document explains how to set up, update, back up, and monitor the application in both development and production environments.
+Bu doküman uygulamanın geliştirme ve üretim ortamında kurulmasını, güncellenmesini, yedeklenmesini ve
+izlenmesini anlatır.
 
-| What do you want to do? | Section |
+| Ne yapmak istiyorsunuz? | Bölüm |
 |---|---|
-| Try the application on my computer | [2](#2-quick-start) |
-| Deploy to a server | [3](#3-production-deployment-automated-script), then [the checklist in section 15](#15-go-live-checklist) |
-| Change settings or email | [4](#4-environment-variables) |
-| Take a backup or restore | [12](#12-backup-and-restore) |
-| Upgrade to a new version or roll back | [13](#13-upgrade-and-rollback) |
-| Add a domain name and HTTPS | [14](#14-https-and-domain-name) |
-| Troubleshoot an issue | [9](#9-troubleshooting) |
+| Uygulamayı kendi bilgisayarımda denemek | [2](#2-hızlı-başlangıç) |
+| Sunucuya kurmak | [3](#3-üretim-deploymentı-otomatik-script), ardından [15. bölümdeki kontrol listesi](#15-canlıya-alma-kontrol-listesi) |
+| Ayarları veya e-postayı değiştirmek | [4](#4-ortam-değişkenleri) |
+| Yedek almak veya geri yüklemek | [12](#12-yedekleme-ve-geri-yükleme) |
+| Yeni sürüme geçmek veya eskisine dönmek | [13](#13-güncelleme-ve-geri-alma) |
+| Alan adı ve HTTPS eklemek | [14](#14-https-ve-alan-adı) |
+| Bir hatayı çözmek | [9](#9-sorun-giderme) |
 
-## 1. Requirements
-- Docker and Docker Compose **v2.24 or later** (Docker Desktop or Docker Engine + Compose plugin on Linux).
-  Check the version with `docker compose version`.
-- Available ports: **8080** (application) and **5432** (PostgreSQL) in development.
-  In production settings (section 3), the PostgreSQL port is not exposed externally.
-- For the deploy script: `bash` on Linux/macOS, PowerShell 5.1+ on Windows (included with Windows), and `git`.
+## 1. Gereksinimler
+- Docker ve Docker Compose **v2.24 veya üstü** (Docker Desktop veya Linux'ta Docker Engine + Compose eklentisi).
+  Sürümü `docker compose version` ile kontrol edin.
+- Boş portlar: **8080** (uygulama) ve geliştirme ortamında **5432** (PostgreSQL).
+  Üretim ayarlarında (bölüm 3) PostgreSQL portu dışarı açılmaz.
+- Deploy script'i için: Linux/macOS'ta `bash`, Windows'ta PowerShell 5.1+ (Windows ile birlikte gelir) ve `git`.
 
-## 2. Quick Start
+## 2. Hızlı Başlangıç
 
 ```bash
 git clone https://github.com/mehmetusta03/it-helpdesk.git
 cd it-helpdesk
 
-# (Optional) set your own passwords
+# (İsteğe bağlı) kendi şifrelerinizi ayarlayın
 cp .env.example .env
-# Edit the .env file
+# .env dosyasını düzenleyin
 
 docker compose up --build
 ```
 
-The application opens at `http://localhost:8080`. The first build may take several minutes to download
-dependencies; subsequent builds are faster thanks to Docker layer caching.
+Uygulama `http://localhost:8080` adresinde açılır. İlk build, bağımlılıkları indirdiği için birkaç
+dakika sürebilir; sonraki build'ler Docker katman önbelleği sayesinde daha hızlıdır.
 
-If you don't create a `.env` file, the default (development) values in `docker-compose.yml` are used.
+`.env` oluşturmazsanız `docker-compose.yml` içindeki varsayılan (geliştirme) değerler kullanılır.
 
-This command is for **development**: demo users are loaded and the PostgreSQL port is exposed.
-For server deployment, use the deploy script in section 3.
+Bu komut **geliştirme** içindir: demo kullanıcıları yüklenir ve PostgreSQL portu dışarı açılır.
+Sunucuya kurulum için bölüm 3'teki deploy script'ini kullanın.
 
-## 3. Production Deployment (Automated Script)
+## 3. Üretim Deployment'ı (otomatik script)
 
-Production setup is done with a single command. The script pulls the latest code, builds the image,
-starts containers with production settings, and waits until the application is healthy.
+Üretim kurulumu tek komutla yapılır. Script en son kodu çeker, imajı derler, konteynerleri üretim
+ayarlarıyla başlatır ve uygulama sağlıklı (healthy) olana kadar bekler.
 
 ```bash
-# First-time setup (once):
+# İlk kurulumda bir kez:
 cp .env.example .env              # Windows: Copy-Item .env.example .env
-# In .env, change at least POSTGRES_PASSWORD to a strong password.
+# .env içinde en az POSTGRES_PASSWORD'ü güçlü bir şifreyle değiştirin ve
+# HELPDESK_ADMIN_USERNAME ile HELPDESK_ADMIN_PASSWORD'e ilk yönetici hesabını yazın.
 
 # Linux / macOS / Git Bash
 ./scripts/deploy.sh
@@ -59,399 +61,405 @@ cp .env.example .env              # Windows: Copy-Item .env.example .env
 .\scripts\deploy.ps1
 ```
 
-For subsequent updates, simply run the same command again. Data persists in the `pgdata` volume
-and is not deleted; new migrations are applied automatically when the application starts.
+Sonraki her güncellemede aynı komutu tekrar çalıştırmanız yeterlidir. Veriler `pgdata` volume'unda
+kaldığı için silinmez; yeni migration'lar uygulama açılırken otomatik uygulanır.
 
-### Script Steps
-1. **Pre-checks:** Verifies that `docker`, `docker compose`, and the Docker service are running; that the
-   `.env` file exists; and that `POSTGRES_PASSWORD` is not empty or set to a default value (`change-me`, `helpdesk_pass`).
-2. **`git pull --ff-only`:** Pulls the latest code. If there are local changes or diverged history, the script
-   stops (it does not silently merge code on the server).
+### Script'in adımları
+1. **Ön kontroller:** `docker`, `docker compose` ve Docker servisinin çalıştığı; `.env` dosyasının var olduğu
+   ve `POSTGRES_PASSWORD`'ün boş ya da varsayılan değerde (`change-me`, `helpdesk_pass`) olmadığı kontrol edilir.
+2. **`git pull --ff-only`:** En son kod çekilir. Yerel değişiklik veya ayrışmış geçmiş varsa script durur
+   (sunucudaki kodu sessizce birleştirmez).
 3. **Build:** `docker compose build`
-4. **Start:** `docker compose up -d --remove-orphans --wait`. Containers start in the background, and the
-   script waits for both the database and application health checks.
-5. **Result:** On success, container status and address are printed, and old untagged images are cleaned up
-   (`docker image prune -f`). If the timeout expires, the last 100 log lines of the application are shown,
-   and the script exits with **error code 1** (allowing error capture when called from CI or another script).
+4. **Başlatma:** `docker compose up -d --remove-orphans --wait`. Konteynerler arka planda başlar, script
+   hem veritabanının hem uygulamanın sağlık kontrolünü bekler.
+5. **Sonuç:** Başarılıysa konteyner durumu ve adres yazdırılır, eski etiketsiz imajlar temizlenir
+   (`docker image prune -f`). Süre dolarsa uygulamanın son 100 log satırı gösterilir ve script
+   **1 hata koduyla** çıkar (CI veya başka bir script'ten çağrıldığında hata yakalanabilir).
 
-### Options
+### Seçenekler
 
-| Bash (`deploy.sh`) | PowerShell (`deploy.ps1`) | Description |
+| Bash (`deploy.sh`) | PowerShell (`deploy.ps1`) | Açıklama |
 |---|---|---|
-| `--skip-pull` | `-SkipPull` | Deploy with existing code without running `git pull` |
-| `--timeout 300` | `-Timeout 300` | Maximum wait time for health check (seconds, default 180). In Bash, the `DEPLOY_TIMEOUT` environment variable can also be used |
-| `--dev` | `-Dev` | Run with development settings, without `docker-compose.prod.yml` |
-| `--help` | `Get-Help .\scripts\deploy.ps1` | Show usage information |
+| `--skip-pull` | `-SkipPull` | `git pull` yapmadan mevcut kodla deploy eder |
+| `--timeout 300` | `-Timeout 300` | Sağlık kontrolü için en fazla bekleme süresi (saniye, varsayılan 180). Bash'te `DEPLOY_TIMEOUT` ortam değişkeni de kullanılabilir |
+| `--dev` | `-Dev` | `docker-compose.prod.yml` olmadan, geliştirme ayarlarıyla çalıştırır |
+| `--help` | `Get-Help .\scripts\deploy.ps1` | Kullanım bilgisini gösterir |
 
-If you get the error `running scripts is disabled on this system` on Windows:
+Windows'ta `running scripts is disabled on this system` hatası alırsanız:
 `powershell -ExecutionPolicy Bypass -File .\scripts\deploy.ps1`
 
-### Production Settings (`docker-compose.prod.yml`)
-The script applies the `docker-compose.prod.yml` file on top of `docker-compose.yml`. To run manually:
+### Üretim ayarları (`docker-compose.prod.yml`)
+Script, `docker-compose.yml`'nin üzerine `docker-compose.prod.yml` dosyasını uygular. Elle çalıştırmak isterseniz:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
 ```
 
-| Setting | Development (`docker-compose.yml`) | Production (`+ docker-compose.prod.yml`) |
+| Ayar | Geliştirme (`docker-compose.yml`) | Üretim (`+ docker-compose.prod.yml`) |
 |---|---|---|
-| PostgreSQL port | `5432` exposed | Not exposed; only the app container can access it |
-| `POSTGRES_PASSWORD` | `helpdesk_pass` if not set | **Required**; compose won't start without it in `.env` |
-| Demo users (`db/seed`) | Loaded | **Not loaded** (`FLYWAY_LOCATIONS=classpath:db/migration`, value in `.env` is ignored) |
-| Restart policy | None | `restart: unless-stopped` (auto-restart after crash or server reboot) |
-| Application port | `8080` | `APP_PORT` (default `8080`) |
-| Thymeleaf template cache | Off | On |
-| Swagger UI / OpenAPI docs | On (requires login) | Off |
-| Log size | Unlimited | Max 3 × 10 MB per container |
+| PostgreSQL portu | `5432` dışarı açık | Açık değil; yalnızca uygulama konteyneri erişir |
+| `POSTGRES_PASSWORD` | Yoksa `helpdesk_pass` | **Zorunlu**; `.env`'de yoksa compose başlamaz |
+| Demo kullanıcıları (`db/seed`) | Yüklenir | **Yüklenmez** (`FLYWAY_LOCATIONS=classpath:db/migration`, `.env`'deki değer dikkate alınmaz) |
+| Yeniden başlatma | Yok | `restart: unless-stopped` (çökme veya sunucu yeniden başlatmasından sonra otomatik açılır) |
+| Uygulama portu | `8080` | `APP_PORT` (varsayılan `8080`) |
+| Thymeleaf şablon önbelleği | Kapalı | Açık |
+| Swagger UI / OpenAPI dokümanı | Açık (giriş ister) | Kapalı |
+| Log boyutu | Sınırsız | Konteyner başına en fazla 3 x 10 MB |
 
-Since there are no demo users in production, create the first user from the `/register` page with the **MANAGER** role.
-This page is publicly accessible and allows role selection; if the server is internet-facing, restrict it as described in section 14.
+#### İlk yönetici hesabı
+Üretimde demo kullanıcısı yoktur ve `/register` her hesabı **EMPLOYEE** rolüyle açar. İlk MANAGER hesabı `.env` dosyasındaki
+`HELPDESK_ADMIN_USERNAME` ve `HELPDESK_ADMIN_PASSWORD` (en az 8 karakter) değerleriyle uygulama açılırken oluşturulur:
 
-> **Do not carry a development database to production.** Production settings only *skip adding* demo users;
-> they don't delete existing ones: if the same `pgdata` volume was previously used with development settings,
-> `zeynep.kaya` (MANAGER) can still log in to production with `password123`. Also, due to the `V1_1` record,
-> when a new migration like `V2` is added later, the application won't start (`Detected applied migration not resolved locally: 1.1`).
-> Start production with an empty volume. If you don't need the existing data: `docker compose down -v`.
+- Yalnızca veritabanında hiç MANAGER yoksa çalışır. Sonraki açılışlarda şifreyi değiştirmez, yeni hesap eklemez.
+- Kullanıcı adı daha önce alınmışsa o hesap yönetici yapılmaz; logda uyarı görünür, başka bir ad seçin.
+- Değerler boşsa uygulama açılır ama logda `No MANAGER account exists` uyarısı görünür. Şifre kısaysa uygulama açılmaz.
 
-## 4. Environment Variables
+İlk girişten sonra şifreyi `/profile` sayfasından değiştirin ve `HELPDESK_ADMIN_PASSWORD` değerini `.env` dosyasından silin.
+Teknisyenler ve diğer yöneticiler `/register` ile kayıt olur, ardından yönetici rollerini `/manager/users` sayfasından verir.
 
-All variables are read from the `.env` file (example: `.env.example`).
+> **Geliştirme veritabanını üretime taşımayın.** Üretim ayarları demo kullanıcılarını yalnızca *eklemez*, var
+> olanları silmez: aynı `pgdata` volume'u daha önce geliştirme ayarlarıyla kullanıldıysa `zeynep.kaya` (MANAGER)
+> `password123` ile üretimde de giriş yapabilir. Ayrıca `V1_1` kaydı yüzünden uygulama açılmaz
+> (`Detected applied migration not resolved locally: 1.1`).
+> Üretime boş bir volume ile başlayın. İçindeki veriler gerekmiyorsa: `docker compose down -v`.
 
-| Variable | Default | Description |
+## 4. Ortam Değişkenleri
+
+Tüm değişkenler `.env` dosyasından okunur (örnek: `.env.example`).
+
+| Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `POSTGRES_DB` | `ithelpdesk` | Database name |
-| `POSTGRES_USER` | `helpdesk_user` | Database user |
-| `POSTGRES_PASSWORD` | `helpdesk_pass` | Database password (**must be changed in production**) |
-| `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. To disable demo users: `classpath:db/migration`. Always `classpath:db/migration` in production |
-| `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI docs (`/v3/api-docs`). Always `false` in production |
-| `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
-| `COMPOSE_PROFILES` | (empty) | Set to `monitoring` to also start Prometheus and Grafana (section 11) |
-| `GRAFANA_ADMIN_PASSWORD` | `admin` | Initial password for the Grafana `admin` user |
-| `APP_PORT` | `8080` | Production only: the port the application is published on. If set to `127.0.0.1:8080`, the application is accessible only from the server itself (section 14) |
+| `POSTGRES_DB` | `ithelpdesk` | Veritabanı adı |
+| `POSTGRES_USER` | `helpdesk_user` | Veritabanı kullanıcısı |
+| `POSTGRES_PASSWORD` | `helpdesk_pass` | Veritabanı şifresi (**üretimde mutlaka değiştirin**) |
+| `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration klasörleri. Demo kullanıcılarını kapatmak için `classpath:db/migration`. Üretim ayarlarında her zaman `classpath:db/migration` |
+| `HELPDESK_ADMIN_USERNAME` | (boş) | İlk MANAGER hesabının kullanıcı adı. Yalnızca hiç MANAGER yoksa kullanılır (bölüm 3) |
+| `HELPDESK_ADMIN_PASSWORD` | (boş) | İlk MANAGER hesabının şifresi, en az 8 karakter. İlk girişten sonra silin |
+| `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) ve OpenAPI dokümanı (`/v3/api-docs`). Üretim ayarlarında her zaman `false` |
+| `LOG_LEVEL` | `INFO` | Uygulama log seviyesi (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
+| `COMPOSE_PROFILES` | (boş) | `monitoring` olunca Prometheus ve Grafana da başlar (bölüm 11) |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Grafana `admin` kullanıcısının ilk şifresi |
+| `APP_PORT` | `8080` | Yalnızca üretim ayarlarında: uygulamanın sunucuda yayınlanacağı port. `127.0.0.1:8080` yazılırsa yalnızca sunucunun kendisinden erişilir (bölüm 14) |
 
-Compose passes `POSTGRES_*` values to the application as `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`,
-and `SPRING_DATASOURCE_PASSWORD`; you don't need to define these separately. A variable written in `.env`
-but not referenced in the compose file won't reach the application.
+Compose, `POSTGRES_*` değerlerini uygulamaya `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` ve
+`SPRING_DATASOURCE_PASSWORD` olarak aktarır; bunları ayrıca tanımlamanız gerekmez. `.env`'ye yazılan ama
+compose dosyasında geçmeyen bir değişken uygulamaya ulaşmaz.
 
-### Changing the Database Password
-`POSTGRES_PASSWORD` is only used when the volume is first created. Simply changing it in `.env` afterward is not enough;
-first change the password in the database:
+### Veritabanı şifresini değiştirme
+`POSTGRES_PASSWORD` yalnızca volume ilk oluşturulurken kullanılır. Sonradan `.env`'de değiştirmek tek başına yetmez,
+önce veritabanındaki şifreyi değiştirin:
 
 ```bash
-docker compose exec db psql -U helpdesk_user -d ithelpdesk -c "ALTER USER helpdesk_user PASSWORD 'new-password'"
-# Update POSTGRES_PASSWORD in .env to the same value, then:
+docker compose exec db psql -U helpdesk_user -d ithelpdesk -c "ALTER USER helpdesk_user PASSWORD 'yeni-sifre'"
+# .env içindeki POSTGRES_PASSWORD'ü aynı değerle güncelleyin, sonra:
 ./scripts/deploy.sh --skip-pull
 ```
 
-### Email Notifications (Optional)
-Email sending is disabled by default. To enable it, set the following in the `.env` file and
-re-run the deploy script (details: `README.md` > "Email notifications").
+### E-posta bildirimleri (isteğe bağlı)
+E-posta gönderimi varsayılan olarak kapalıdır. Açmak için `.env` dosyasında aşağıdakileri ayarlayıp
+deploy script'ini tekrar çalıştırın (ayrıntılar: `README.md` > "E-posta bildirimleri").
 
-| Variable | Default | Description |
+| Değişken | Varsayılan | Açıklama |
 |---|---|---|
-| `HELPDESK_MAIL_ENABLED` | `false` | When `true`, notifications are also sent via email |
-| `HELPDESK_MAIL_FROM` | (empty) | Sender address. **Required** when `HELPDESK_MAIL_ENABLED=true`; if empty, the application won't start |
-| `SPRING_MAIL_HOST` | `localhost` | SMTP server |
-| `SPRING_MAIL_PORT` | `587` | SMTP port |
-| `SPRING_MAIL_USERNAME` | (empty) | SMTP username |
-| `SPRING_MAIL_PASSWORD` | (empty) | SMTP password / app password (**do not write anywhere other than `.env`**) |
-| `SMTP_AUTH` | `true` | SMTP authentication |
-| `SMTP_STARTTLS` | `true` | Enables and enforces STARTTLS. Set to `false` for a test server without encryption |
+| `HELPDESK_MAIL_ENABLED` | `false` | `true` olunca bildirimler e-postayla da gönderilir |
+| `HELPDESK_MAIL_FROM` | (boş) | Gönderici adresi. `HELPDESK_MAIL_ENABLED=true` iken **zorunludur**, boşsa uygulama açılmaz |
+| `SPRING_MAIL_HOST` | `localhost` | SMTP sunucusu |
+| `SPRING_MAIL_PORT` | `587` | SMTP portu |
+| `SPRING_MAIL_USERNAME` | (boş) | SMTP kullanıcı adı |
+| `SPRING_MAIL_PASSWORD` | (boş) | SMTP şifresi / uygulama şifresi (**`.env` dışında hiçbir yere yazmayın**) |
+| `SMTP_AUTH` | `true` | SMTP kimlik doğrulaması |
+| `SMTP_STARTTLS` | `true` | STARTTLS'i açar ve zorunlu kılar. Şifreleme kullanmayan bir test sunucusu için `false` |
 
-SMTP connection, read, and write timeouts are 5 seconds (`application.properties`). An SMTP error
-does not stop the application; in-app notifications are still created.
+SMTP bağlantı, okuma ve yazma zaman aşımları 5 saniyedir (`application.properties`). SMTP hatası
+uygulamayı durdurmaz; uygulama içi bildirim yine oluşturulur.
 
-## 5. Docker Image
-The `Dockerfile` has two stages:
-1. **build:** Dependencies are downloaded (separate layer) and the jar is compiled in a Maven image.
-2. **runtime:** The jar runs with a non-root user in a lightweight JRE-only image.
+## 5. Docker İmajı
+`Dockerfile` iki aşamalıdır:
+1. **build:** Maven imajında bağımlılıklar indirilir (ayrı katman) ve jar derlenir.
+2. **runtime:** Yalnızca JRE içeren hafif imajda, root olmayan kullanıcıyla jar çalıştırılır.
 
-The container health check queries `http://localhost:8081/actuator/health/readiness` (defined in both `Dockerfile`
-and `docker-compose.yml`). If the database connection drops, the container becomes `unhealthy` (section 11).
-The container becomes `healthy` once the application starts; this can be seen with `docker compose ps`.
-The application won't start until PostgreSQL is ready (`depends_on` + `pg_isready` check).
+Konteyner sağlık kontrolü `http://localhost:8081/actuator/health/readiness` adresini sorgular (hem `Dockerfile`'da
+hem `docker-compose.yml`'de tanımlıdır). Veritabanı bağlantısı koparsa konteyner `unhealthy` olur (bölüm 11).
+Uygulama açıldıktan sonra konteyner `healthy` olur; `docker compose ps` ile görülebilir.
+PostgreSQL hazır olana kadar uygulama başlamaz (`depends_on` + `pg_isready` kontrolü).
 
-## 6. Database and Migrations (Flyway)
+## 6. Veritabanı ve Migration'lar (Flyway)
 
-The schema is managed through versioned migrations with **Flyway**. On every startup, the application
-applies pending migrations in order, then Hibernate validates that entities match the schema
-(`spring.jpa.hibernate.ddl-auto=validate`). Hibernate no longer modifies the schema itself; if there's a
-mismatch, the application won't start and logs the error.
+Şema **Flyway** ile sürümlü migration'lar üzerinden yönetilir. Uygulama her açılışta bekleyen
+migration'ları sırayla uygular, ardından Hibernate entity'lerin şemayla uyumlu olduğunu doğrular
+(`spring.jpa.hibernate.ddl-auto=validate`). Hibernate artık şemayı kendisi değiştirmez; uyumsuzluk varsa
+uygulama açılmaz ve hatayı loglar.
 
-### Directories
+### Klasörler
 
-| Directory | Content | When it runs |
+| Klasör | İçerik | Ne zaman çalışır |
 |---|---|---|
-| `src/main/resources/db/migration` | Schema migrations (`V1__baseline_schema.sql`, ...) | In all environments (including tests) |
-| `src/main/resources/db/seed` | Demo users (`V1_1__seed_demo_users.sql`) | Only when `FLYWAY_LOCATIONS` includes this directory |
+| `src/main/resources/db/migration` | Şema migration'ları (`V1__baseline_schema.sql`, ...) | Her ortamda (testler dahil) |
+| `src/main/resources/db/seed` | Demo kullanıcıları (`V1_1__seed_demo_users.sql`) | Yalnızca `FLYWAY_LOCATIONS` bu klasörü içerdiğinde |
 
-Applied migrations are recorded in the `flyway_schema_history` table in the database:
+Uygulanan migration'lar veritabanındaki `flyway_schema_history` tablosunda tutulur:
 
 ```bash
 docker compose exec db psql -U helpdesk_user -d ithelpdesk \
   -c "select version, description, success from flyway_schema_history order by installed_rank"
 ```
 
-### Demo Users
-With the default setting (`FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed`), the following users
-are added, all with the password **`password123`**:
+### Demo kullanıcıları
+Varsayılan ayarda (`FLYWAY_LOCATIONS=classpath:db/migration,classpath:db/seed`) şu kullanıcılar eklenir,
+hepsinin şifresi **`password123`**'tür:
 
-| Username | Role |
+| Kullanıcı adı | Rol |
 |---|---|
 | `ahmet.yilmaz` | EMPLOYEE |
 | `elif.demir` | TECHNICIAN |
 | `can.ozturk` | TECHNICIAN |
 | `zeynep.kaya` | MANAGER |
 
-The old `data.sql` has been removed: it never worked on PostgreSQL and its BCrypt hash didn't match `password123`.
-The hash in the new seed file has been verified. If the same username already exists, the row is skipped.
+Eski `data.sql` kaldırıldı: PostgreSQL'de hiç çalışmıyordu ve içindeki BCrypt hash'i `password123` ile
+eşleşmiyordu. Yeni seed dosyasındaki hash doğrulanmıştır. Aynı kullanıcı adı zaten varsa satır atlanır.
 
-Production settings (`docker-compose.prod.yml`) automatically disable demo users. To disable without
-using production settings, add `FLYWAY_LOCATIONS=classpath:db/migration` to the `.env` file.
+Üretim ayarları (`docker-compose.prod.yml`) demo kullanıcılarını kendiliğinden kapatır. Üretim ayarlarını kullanmadan
+kapatmak için `.env` dosyasına `FLYWAY_LOCATIONS=classpath:db/migration` yazın.
 
-### Existing (Pre-Flyway) Databases
-In a database created before Flyway with `ddl-auto=update`, the tables already exist.
-Thanks to `spring.flyway.baseline-on-migrate=true` and `baseline-version=1`, Flyway marks this
-database as V1, skips V1, and continues from subsequent migrations (e.g. demo users).
-No data is lost; no additional steps are required. To start fresh, use `docker compose down -v`.
+### Mevcut (Flyway öncesi) veritabanları
+Flyway'den önce `ddl-auto=update` ile oluşturulmuş bir veritabanında tablolar zaten vardır.
+`spring.flyway.baseline-on-migrate=true` ve `baseline-version=1` sayesinde Flyway bu veritabanını
+V1 olarak işaretler, V1'i atlar ve sonraki migration'lardan (ör. demo kullanıcıları) devam eder.
+Veri kaybı olmaz; ek bir işlem gerekmez. Temiz başlamak isterseniz `docker compose down -v` kullanın.
 
-### Adding a New Migration (Team Rule)
-1. When you make a change to an entity (new field, new table, new enum value), add a new file under
-   `db/migration` **in the same commit**: `V2__add_xxx_column.sql`, `V3__...` with an incrementing version.
-2. **Never modify an applied migration file**: Flyway will produce a checksum error and the application won't start.
-   If a fix is needed, write a new migration.
-3. Write SQL that works on both PostgreSQL and H2 (tests run the same migrations on H2).
-   If `mvn -B clean verify` passes, the migration has been validated on H2.
-4. Enum columns have `CHECK` constraints (e.g. `users_role_check`). If you add a new value to an enum,
-   update the constraint as well:
+### Yeni migration ekleme (takım kuralı)
+1. Entity'de değişiklik yaptığınızda (yeni alan, yeni tablo, yeni enum değeri) **aynı commit'te**
+   `db/migration` altına yeni bir dosya ekleyin: `V2__add_xxx_column.sql`, `V3__...` şeklinde artan sürümle.
+2. **Uygulanmış bir migration dosyasını asla değiştirmeyin**: Flyway checksum hatası verir ve uygulama açılmaz.
+   Düzeltme gerekiyorsa yeni bir migration yazın.
+3. SQL'i hem PostgreSQL hem H2'de çalışacak şekilde yazın (testler H2 üzerinde aynı migration'ları çalıştırır).
+   `mvn -B clean verify` geçiyorsa migration H2'de doğrulanmış demektir.
+4. Enum sütunlarında `CHECK` kısıtı vardır (ör. `users_role_check`). Bir enum'a yeni değer eklerseniz
+   kısıtı da güncelleyin:
    ```sql
    ALTER TABLE service_requests DROP CONSTRAINT service_requests_status_check;
    ALTER TABLE service_requests ADD CONSTRAINT service_requests_status_check
-       CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'REOPENED', 'NEW_VALUE'));
+       CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'REOPENED', 'YENI_DEGER'));
    ```
 
-### Resetting Data
-Data is stored in the `pgdata` Docker volume. The following command **permanently deletes all data**; take a
-backup (section 12) before using in production:
+### Verileri sıfırlama
+Veriler `pgdata` Docker volume'unda saklanır. Aşağıdaki komut **bütün verileri kalıcı olarak siler**; üretimde
+kullanmadan önce yedek alın (bölüm 12):
 ```bash
 docker compose down -v
 ```
-On the next startup, Flyway recreates the schema (and demo users in development settings) from scratch.
+Sonraki açılışta Flyway şemayı (geliştirme ayarlarında demo kullanıcılarını da) baştan oluşturur.
 
-## 7. Running Locally (Without Docker)
-PostgreSQL must be running on `localhost:5432` with the credentials in `application.properties`:
+## 7. Yerelde Çalıştırma (Docker olmadan)
+PostgreSQL'in `localhost:5432` üzerinde, `application.properties` içindeki bilgilerle çalışması gerekir:
 
 ```bash
 mvn spring-boot:run
 ```
 
-Tests run with the H2 database. The test profile sets up the schema using the same Flyway migrations
-(excluding demo users), so each test run also validates the migrations:
+Testler H2 veritabanı ile çalışır. Test profili şemayı aynı Flyway migration'larıyla kurar
+(demo kullanıcıları hariç), böylece her test çalışması migration'ları da doğrular:
 
 ```bash
 mvn -B clean verify
 ```
 
 ## 8. CI
-GitHub Actions (`.github/workflows/ci.yml`) runs two jobs on every push to the `main` and `develop` branches
-and on every PR to `main`:
+GitHub Actions (`.github/workflows/ci.yml`), `main` ve `develop` branch'lerine yapılan her push'ta ve
+`main`'e açılan her PR'da iki job çalıştırır:
 
-| Job | What it does |
+| Job | Ne yapar |
 |---|---|
-| Build, Test & Coverage | Runs `mvn -B clean verify` with JDK 17; writes test and coverage summaries to the job page; uploads JaCoCo report, test reports, and JAR as artifacts retained for 14 days |
-| Docker Image Build Check | Builds the Docker image if tests pass. The image is not pushed to any registry |
+| Build, Test & Coverage | JDK 17 ile `mvn -B clean verify`; test ve kapsama özetini job sayfasına yazar; JaCoCo raporunu, test raporlarını ve JAR'ı 14 gün saklanan artifact olarak yükler |
+| Docker Image Build Check | Testler geçerse Docker imajını derler. İmaj hiçbir registry'ye gönderilmez |
 
-CI does not automatically deploy to a server. New versions are deployed by running the deploy script on the server (section 13).
-Browser tests (`ui-tests/`) are not run in CI; they are run manually.
+CI sunucuya otomatik kurulum yapmaz. Yeni sürüm, sunucuda deploy script'i çalıştırılarak alınır (bölüm 13).
+Tarayıcı testleri (`ui-tests/`) CI'da çalışmaz, elle çalıştırılır.
 
-### Security Scanning
-A separate workflow (`.github/workflows/security.yml`) runs on the same pushes and PRs, and also every Monday at 06:00 (TRT):
+### Güvenlik taraması
+Ayrı bir workflow (`.github/workflows/security.yml`) aynı push ve PR'larda, ayrıca her Pazartesi 06:00'da (TSİ) çalışır:
 
-| Job | What it scans | On findings |
+| Job | Neyi tarar | Bulgu olursa |
 |---|---|---|
-| Secret Scan (Gitleaks) | Entire git history for passwords, tokens, and keys | Job fails |
-| Code Scan (CodeQL) | Java source code | Results written to Security > Code scanning tab |
-| Dependency & Image Scan (Trivy) | Dockerfile settings, Docker image, and Maven dependencies in the JAR (HIGH/CRITICAL) | Job fails on Dockerfile issues; vulnerabilities are written to the job summary and Security tab but don't fail the job |
+| Secret Scan (Gitleaks) | Tüm git geçmişinde şifre, token ve anahtar | Job kırmızı olur |
+| Code Scan (CodeQL) | Java kaynak kodu | Security > Code scanning sekmesine yazılır |
+| Dependency & Image Scan (Trivy) | Dockerfile ayarları, Docker imajı ve JAR içindeki Maven bağımlılıkları (HIGH/CRITICAL) | Dockerfile hatasında job kırmızı olur; zafiyetler job özetine ve Security sekmesine yazılır, job'ı durdurmaz |
 
-If Gitleaks finds a value, deleting it from the file is not enough — it remains in history: first revoke and rotate that password or token.
+Gitleaks bir değer bulursa dosyadan silmek yetmez, geçmişte kalır: önce o şifreyi veya token'ı iptal edip yenileyin.
 
-## 9. Troubleshooting
+## 9. Sorun Giderme
 
-| Symptom | Possible cause | Solution |
+| Belirti | Olası neden | Çözüm |
 |---|---|---|
-| `port is already allocated` | 8080 or 5432 is in use by another process | Stop that process or change the port mapping in `docker-compose.yml` |
-| `password authentication failed for user` | Volume was previously created with a different password | Sync the database password with the one in `.env` (section 4, "Changing the Database Password"). If data is not needed: `docker compose down -v` |
-| Cannot download dependencies during build | Internet / proxy issue | Check connectivity and try `docker compose build --no-cache` |
-| Cannot log in | Database is empty, no users | In development, try with demo users (`password123`); in production there are no demo users, create one from `/register`. Check `docker compose logs app` for errors |
-| `429 - Too Many Requests` | More than 100 requests per minute from the same IP (CSS and JS files are also counted) | Wait one minute. The limit is hardcoded in `RateLimitFilter` and cannot be changed via environment variables |
-| `Detected applied migration not resolved locally: 1.1` | Development database is being used with production settings and a new migration has been added | Set up production with an empty volume (section 3) |
-| `Schema-validation: missing column/table` | Entity changed but no migration was added | Add a new `V<n>__...sql` file under `db/migration` (section 6) |
-| `Validate failed: Migration checksum mismatch` | An applied migration file has been modified | Revert the file to its original state; write the change as a new migration |
-| Deploy script says `POSTGRES_PASSWORD ... is at default value` | `.env` was copied from the example without changing the password | Set a strong password in `.env`. If the volume was previously created with a different password, follow the "Changing the Database Password" steps in section 4 |
-| `required variable POSTGRES_PASSWORD is missing a value` | Production settings were run without `.env` | Create `.env` and define `POSTGRES_PASSWORD` |
-| `services.db.ports ... !reset` / yaml error | Docker Compose older than 2.24 | Update Docker Desktop / Compose plugin |
-| Script exits saying `did not reach healthy state` | Application couldn't start (migration, schema, SMTP config, etc.) or slow server | Check the logs shown by the script; for slowness only, try `--timeout 300` / `-Timeout 300` |
-| `git pull failed` | Local changes exist on the server code | Check with `git status`; revert changes or use `--skip-pull` |
-| `/usr/bin/env: 'bash\r'` error | `deploy.sh` was saved with Windows line endings (CRLF) | `.gitattributes` prevents this; refresh the file with `git checkout -- scripts/deploy.sh` |
-| `IllegalArgumentException: Set HELPDESK_MAIL_FROM` | Email is enabled but sender address is empty | Set `HELPDESK_MAIL_FROM` in `.env` or set `HELPDESK_MAIL_ENABLED=false` |
-| Log warning `Flyway upgrade recommended: PostgreSQL 16 ...` | Spring Boot 3.2's Flyway version (9.22) doesn't officially list PG16 | This is only a warning; tested and working on PostgreSQL 16 |
+| `port is already allocated` | 8080 veya 5432 başka bir süreçte kullanılıyor | O süreci durdurun veya `docker-compose.yml` içindeki port eşleşmesini değiştirin |
+| `password authentication failed for user` | Volume daha önce farklı bir şifreyle oluşturulmuş | Veritabanındaki şifreyi `.env`'dekiyle eşitleyin (bölüm 4, "Veritabanı şifresini değiştirme"). Veriler gerekmiyorsa `docker compose down -v` |
+| Build sırasında bağımlılık indirilemiyor | İnternet / proxy sorunu | Bağlantıyı kontrol edip `docker compose build --no-cache` deneyin |
+| Giriş yapılamıyor | Veritabanı boş, hiç kullanıcı yok | Geliştirmede demo kullanıcılarıyla (`password123`) deneyin; üretimde demo kullanıcısı yoktur, ilk yönetici hesabını `.env` ile oluşturun (bölüm 3). `docker compose logs app` ile hatalara bakın |
+| `429 - Çok Fazla İstek` | Aynı IP adresinden dakikada 100'den fazla istek geldi (CSS ve JS dosyaları da sayılır) | Bir dakika bekleyin. Sınır `RateLimitFilter` içinde sabittir, ortam değişkeniyle değişmez |
+| `Detected applied migration not resolved locally: 1.1` | Geliştirme veritabanı üretim ayarlarıyla kullanılıyor ve yeni bir migration eklendi | Üretimi boş bir volume ile kurun (bölüm 3) |
+| `Schema-validation: missing column/table` | Entity değişti ama migration eklenmedi | `db/migration` altına yeni `V<n>__...sql` ekleyin (bölüm 6) |
+| `Validate failed: Migration checksum mismatch` | Uygulanmış bir migration dosyası değiştirilmiş | Dosyayı eski haline getirin, değişikliği yeni bir migration olarak yazın |
+| Deploy script'i `POSTGRES_PASSWORD ... varsayılan değerde` diyor | `.env` örnekten kopyalandı, şifre değiştirilmedi | `.env` içinde güçlü bir şifre verin. Volume daha önce başka şifreyle oluşturulduysa bölüm 4'teki "Veritabanı şifresini değiştirme" adımlarını izleyin |
+| `required variable POSTGRES_PASSWORD is missing a value` | Üretim ayarları `.env` olmadan çalıştırıldı | `.env` oluşturup `POSTGRES_PASSWORD` tanımlayın |
+| `services.db.ports ... !reset` / yaml hatası | Docker Compose 2.24'ten eski | Docker Desktop'ı / Compose eklentisini güncelleyin |
+| Script `sağlıklı duruma geçmedi` diyerek çıkıyor | Uygulama açılamadı (migration, şema, SMTP ayarı vb.) veya yavaş sunucu | Script'in gösterdiği loglara bakın; yalnızca yavaşlıksa `--timeout 300` / `-Timeout 300` deneyin |
+| `git pull başarısız` | Sunucudaki kodda yerel değişiklik var | `git status` ile kontrol edin; değişiklikleri geri alın veya `--skip-pull` kullanın |
+| `/usr/bin/env: 'bash\r'` hatası | `deploy.sh` Windows satır sonlarıyla (CRLF) kaydedildi | `.gitattributes` bunu engeller; dosyayı `git checkout -- scripts/deploy.sh` ile yenileyin |
+| `IllegalArgumentException: Set HELPDESK_MAIL_FROM` | E-posta açık ama gönderici adresi boş | `.env`'de `HELPDESK_MAIL_FROM` verin veya `HELPDESK_MAIL_ENABLED=false` yapın |
+| Logda `Flyway upgrade recommended: PostgreSQL 16 ...` uyarısı | Spring Boot 3.2'nin Flyway sürümü (9.22) PG16'yı resmi olarak listelemiyor | Yalnızca uyarıdır; PostgreSQL 16 üzerinde test edildi ve çalışıyor |
 
-## 10. Security Notes
-- Default passwords and demo users (`db/seed`, password `password123`) are for development only.
-  Production settings (`docker-compose.prod.yml` / deploy script) automatically disable them.
-- In production, the PostgreSQL port is not exposed and `POSTGRES_PASSWORD` is required.
-- `/register` is publicly accessible and allows the user to select their own role (including MANAGER) (`docs/SRS.md`,
-  "Open Issues" section, item 5). Until the code is changed, restrict this page on internet-facing servers as described in section 14.
-- The rate limiter identifies clients from the `X-Forwarded-For` header. If the application port is directly exposed,
-  this header can be spoofed to bypass the limit; behind a reverse proxy, the proxy writes the header.
-- The application does not serve HTTPS on its own: passwords travel over the network in plain text. Apply section 14 before exposing to the internet.
-- Backup files contain user information and password hashes; do not commit them to the repo; restrict access.
-- Never commit the `.env` file (it is defined in `.gitignore`).
+## 10. Güvenlik Notları
+- Varsayılan şifreler ve demo kullanıcıları (`db/seed`, şifre `password123`) yalnızca geliştirme içindir.
+  Üretim ayarları (`docker-compose.prod.yml` / deploy script'i) bunları otomatik olarak kapatır.
+- Üretimde PostgreSQL portu dışarı açılmaz ve `POSTGRES_PASSWORD` zorunludur.
+- `/register` herkese açıktır ama yalnızca EMPLOYEE hesabı açar. Rolleri yalnızca MANAGER, `/manager/users` sayfasından değiştirir.
+  Kuruma dışarıdan kimsenin kayıt olmasını istemiyorsanız sayfayı bölüm 14'teki gibi kapatın.
+- İstek sınırı istemciyi `X-Forwarded-For` başlığından tanır. Uygulama portu doğrudan dışarı açıksa bu başlık
+  uydurularak sınır aşılabilir; ters vekil (reverse proxy) arkasında başlığı vekil yazar.
+- Uygulama kendi başına HTTPS sunmaz: şifreler ağdan düz metin geçer. İnternete açmadan önce bölüm 14'ü uygulayın.
+- Yedek dosyaları kullanıcı bilgilerini ve şifre hash'lerini içerir; repoya koymayın, erişimini sınırlayın.
+- `.env` dosyasını asla commit'lemeyin (`.gitignore`'da tanımlıdır).
 
-## 11. Monitoring and Logging
+## 11. İzleme ve Loglama
 
-### Health Check and Metrics
-The application serves Spring Boot Actuator endpoints on a separate management port (**8081**):
+### Sağlık kontrolü ve metrikler
+Uygulama, Spring Boot Actuator uçlarını ayrı bir yönetim portunda (**8081**) sunar:
 
-| Address | Content |
+| Adres | İçerik |
 |---|---|
-| `/actuator/health` | Overall status and components |
-| `/actuator/health/readiness` | Is the application and database connection ready (container health check uses this) |
-| `/actuator/health/liveness` | Is the application alive |
-| `/actuator/prometheus` | Metrics in Prometheus format |
+| `/actuator/health` | Genel durum ve bileşenler |
+| `/actuator/health/readiness` | Uygulama ve veritabanı bağlantısı hazır mı (konteyner sağlık kontrolü bunu kullanır) |
+| `/actuator/health/liveness` | Uygulama ayakta mı |
+| `/actuator/prometheus` | Prometheus biçiminde metrikler |
 
-This port does not require authentication, so it **must not be exposed externally**: do not add it
-under `ports` in `docker-compose.yml`. When running outside Docker, it is accessible only from `localhost`.
-The port can be changed with the `MANAGEMENT_PORT` environment variable and the listening address with
-`MANAGEMENT_ADDRESS`. To check manually in Docker:
+Bu port giriş istemez, bu yüzden **dışarı açılmamalıdır**: `docker-compose.yml` içinde `ports` altına
+eklemeyin. Docker dışında çalışırken yalnızca `localhost`'tan erişilir. Port `MANAGEMENT_PORT`, dinlenen
+adres `MANAGEMENT_ADDRESS` ortam değişkeniyle değişir. Docker'da elle bakmak için:
 
 ```bash
 docker compose exec app wget -qO- http://localhost:8081/actuator/health
 ```
 
-In addition to built-in metrics (HTTP requests, JVM, connection pool, scheduled tasks):
+Hazır gelen metriklere (HTTP istekleri, JVM, bağlantı havuzu, zamanlanmış görevler) ek olarak:
 
-| Metric | Description |
+| Metrik | Açıklama |
 |---|---|
-| `helpdesk_requests{status}` | Request count by status |
-| `helpdesk_requests_active{sla}` | Count of unresolved requests by SLA status |
+| `helpdesk_requests{status}` | Duruma göre talep sayısı |
+| `helpdesk_requests_active{sla}` | Çözülmemiş taleplerin SLA durumuna göre sayısı |
 
-### Prometheus and Grafana (Optional)
-Add the following to the `.env` file and restart the application or deploy script:
+### Prometheus ve Grafana (isteğe bağlı)
+`.env` dosyasına şunları yazıp uygulamayı veya deploy script'ini yeniden çalıştırın:
 
 ```bash
 COMPOSE_PROFILES=monitoring
-GRAFANA_ADMIN_PASSWORD=strong-password
+GRAFANA_ADMIN_PASSWORD=guclu-bir-sifre
 ```
 
-- **Grafana:** `http://localhost:3000` (user `admin`). The "IT Help Desk" dashboard comes pre-configured.
-- **Prometheus:** `http://localhost:9090`. Alerts are on the `/alerts` page: application unreachable,
-  more than 5% of requests returning server errors, and SLA breach.
+- **Grafana:** `http://localhost:3000` (kullanıcı `admin`). "IT Help Desk" panosu hazır gelir.
+- **Prometheus:** `http://localhost:9090`. Uyarılar `/alerts` sayfasındadır: uygulamaya erişilememesi,
+  isteklerin %5'inden fazlasının sunucu hatası vermesi ve SLA ihlali.
 
-Both are accessible only from the machine where they are installed. On a remote server, use an SSH tunnel:
-`ssh -L 3000:localhost:3000 user@server`. Alerts are only visible on this page; no email is sent.
-`GRAFANA_ADMIN_PASSWORD` is effective only on the first startup; change the password later from within Grafana.
-To shut down, first run `docker compose --profile monitoring stop prometheus grafana`, then
-remove the `COMPOSE_PROFILES` line.
+İkisi de yalnızca kurulu oldukları bilgisayardan açılır. Uzak sunucuda SSH tüneli kullanın:
+`ssh -L 3000:localhost:3000 kullanici@sunucu`. Uyarılar yalnızca bu sayfada görünür, e-posta gönderilmez.
+`GRAFANA_ADMIN_PASSWORD` yalnızca ilk açılışta geçerlidir; şifreyi sonra Grafana içinden değiştirin.
+Kapatmak için önce `docker compose --profile monitoring stop prometheus grafana` çalıştırın, sonra
+`COMPOSE_PROFILES` satırını silin.
 
-### Logs
+### Loglar
 ```bash
-docker compose logs -f app                        # live monitoring
-docker compose logs app | grep "request-id"       # all lines for a single request
+docker compose logs -f app                        # canlı izleme
+docker compose logs app | grep "istek-kimligi"    # tek bir isteğin bütün satırları
 ```
 
-| Event | Example line |
+| Olay | Örnek satır |
 |---|---|
-| Each request (excluding CSS/JS) | `GET /requests/5 200 21ms` |
-| Login | `login succeeded user=... ip=...` / `login failed reason=BadCredentialsException ip=...` |
-| Audit-logged operation | `audit action=STATUS_CHANGED entity=ServiceRequest#5 userId=2` |
+| Her istek (CSS/JS hariç) | `GET /requests/5 200 21ms` |
+| Giriş | `login succeeded user=... ip=...` / `login failed reason=BadCredentialsException ip=...` |
+| Audit kaydı oluşturan işlem | `audit action=STATUS_CHANGED entity=ServiceRequest#5 userId=2` |
 
-Each line contains a request ID in brackets. The same ID is also returned in the response's `X-Request-Id` header;
-when a user reports an error, the related log lines and error details can be found using this value.
+Her satırda köşeli parantez içinde istek kimliği bulunur. Aynı kimlik yanıtın `X-Request-Id` başlığında da
+döner; kullanıcı hata bildirdiğinde bu değerle ilgili satırlar ve hata ayrıntısı bulunur.
 
-Passwords, form fields, query parameters, and request descriptions are not written to request and audit log lines.
-Usernames are also not logged on failed logins, because a user might accidentally type their password in the username field.
+Şifreler, form alanları, sorgu parametreleri ve talep açıklamaları istek ve audit satırlarına yazılmaz. Hatalı
+girişlerde kullanıcı adı da yazılmaz, çünkü bu alana yanlışlıkla şifre girilebilir.
 
-To write to a file outside Docker, set `LOGGING_FILE_NAME=logs/helpdesk.log`. Files rotate at 10 MB,
-are retained for 14 days with a total limit of 200 MB.
+Docker dışında dosyaya yazmak için `LOGGING_FILE_NAME=logs/helpdesk.log` verin. Dosyalar 10 MB'ta döner,
+14 gün ve toplam 200 MB saklanır.
 
-## 12. Backup and Restore
+## 12. Yedekleme ve Geri Yükleme
 
-All persistent data is in PostgreSQL. Also keep the `.env` file stored separately in a safe location.
+Bütün kalıcı veri PostgreSQL'dedir. `.env` dosyasını da ayrıca güvenli bir yerde saklayın.
 
-### Taking a Backup
-Backups can be taken while the application is running. Commands are the same on Linux, macOS, and PowerShell:
+### Yedek alma
+Uygulama çalışırken alınabilir. Komutlar Linux, macOS ve PowerShell'de aynıdır:
 
 ```bash
-mkdir ../helpdesk-backup      # first time only; outside the repo directory
+mkdir ../helpdesk-yedek      # yalnızca ilk seferde; repo klasörünün dışında
 docker compose exec db pg_dump -U helpdesk_user -d ithelpdesk -Fc -f /tmp/helpdesk.dump
-docker compose cp db:/tmp/helpdesk.dump ../helpdesk-backup/helpdesk-2026-12-28.dump
+docker compose cp db:/tmp/helpdesk.dump ../helpdesk-yedek/helpdesk-2026-12-28.dump
 ```
 
-If you changed `POSTGRES_USER` or `POSTGRES_DB` in `.env`, update the names in the commands accordingly. In PowerShell 5.1,
-do not use `pg_dump ... > file`: the redirect corrupts the binary file. Also copy the backup to a location other than the server.
+`.env`'de `POSTGRES_USER` veya `POSTGRES_DB`'yi değiştirdiyseniz komutlardaki adları da değiştirin. PowerShell 5.1'de
+`pg_dump ... > dosya` kullanmayın: yönlendirme ikili dosyayı bozar. Yedeği sunucudan başka bir yere de kopyalayın.
 
-### Restoring
-**Deletes the existing database** and replaces it with the backup. First take a backup of the current state.
+### Geri yükleme
+**Mevcut veritabanını siler** ve yerine yedeği koyar. Önce şu anki halin de yedeğini alın.
 
 ```bash
 docker compose stop app
-docker compose cp ../helpdesk-backup/helpdesk-2026-12-28.dump db:/tmp/restore.dump
+docker compose cp ../helpdesk-yedek/helpdesk-2026-12-28.dump db:/tmp/geri.dump
 docker compose exec db dropdb -U helpdesk_user ithelpdesk
 docker compose exec db createdb -U helpdesk_user ithelpdesk
-docker compose exec db pg_restore -U helpdesk_user -d ithelpdesk --exit-on-error /tmp/restore.dump
+docker compose exec db pg_restore -U helpdesk_user -d ithelpdesk --exit-on-error /tmp/geri.dump
 docker compose start app
 ```
 
-Then verify that `docker compose ps` shows `healthy` and log in to check the latest requests.
+Ardından `docker compose ps` çıktısında `healthy` görün ve giriş yapıp son talepleri kontrol edin.
 
-## 13. Upgrade and Rollback
+## 13. Güncelleme ve Geri Alma
 
-### Upgrading to a New Version
-1. Verify that the latest CI run on `main` is green.
-2. Take a backup (section 12) and note the current version: `git log -1 --format=%h`
-3. Run `./scripts/deploy.sh` (Windows: `.\scripts\deploy.ps1`). There is a brief downtime while the container
-   is being replaced, and users need to log in again because sessions are stored in memory.
+### Yeni sürüme geçme
+1. `main`'deki son CI çalışmasının yeşil olduğunu kontrol edin.
+2. Yedek alın (bölüm 12) ve çalışan sürümü not edin: `git log -1 --format=%h`
+3. `./scripts/deploy.sh` (Windows: `.\scripts\deploy.ps1`) çalıştırın. Konteyner yenilenirken kısa bir kesinti olur
+   ve kullanıcıların yeniden giriş yapması gerekir, çünkü oturumlar bellekte tutulur.
 
-### Rolling Back to a Previous Version
+### Önceki sürüme dönme
 ```bash
-git checkout <previous-commit>
+git checkout <önceki-commit>
 ./scripts/deploy.sh --skip-pull      # Windows: .\scripts\deploy.ps1 -SkipPull
 ```
 
-Flyway does not roll back migrations. If migration files were added under `db/migration` between the two versions,
-the old code may not start with the new schema; in that case, also restore the backup taken before the upgrade.
-Data entered after the backup will be lost.
+Flyway migration'ları geri almaz. İki sürüm arasında `db/migration` altına dosya eklendiyse eski kod yeni şemayla
+açılmayabilir; o durumda güncellemeden önce alınan yedeği de geri yükleyin. Yedekten sonra girilen veriler kaybolur.
 
-After the issue is resolved, return to the branch with `git switch main`; otherwise the next `git pull` will fail.
+Sorun düzelince `git switch main` ile dala dönün, yoksa sonraki `git pull` başarısız olur.
 
-### Stopping
+### Durdurma
 ```bash
-docker compose --profile monitoring down      # removes containers, data persists
+docker compose --profile monitoring down      # konteynerleri kaldırır, veriler kalır
 ```
 
-To restart, use the deploy script. Do not run `docker compose up` alone in production: it applies
-development settings, which opens the PostgreSQL port and may load demo users.
+Yeniden başlatmak için deploy script'ini kullanın. Üretimde tek başına `docker compose up` çalıştırmayın: geliştirme
+ayarlarını uygular, yani PostgreSQL portunu açar ve demo kullanıcılarını yükleyebilir.
 
-## 14. HTTPS and Domain Name
+## 14. HTTPS ve Alan Adı
 
-The application speaks HTTP; HTTPS requires a reverse proxy in front. The example below uses
-[Caddy](https://caddyserver.com/docs/), which obtains and renews certificates automatically.
-Prerequisites: a domain name pointing to the server and ports 80 and 443 open to the outside.
+Uygulama HTTP konuşur; HTTPS için önüne bir ters vekil konur. Aşağıdaki örnek, sertifikayı kendisi alıp yenileyen
+[Caddy](https://caddyserver.com/docs/) içindir. Ön koşullar: sunucuya yönlenen bir alan adı ve dışarı açık 80 ile 443 portları.
 
-1. Restrict the application to the server itself. In `.env`:
+1. Uygulamayı yalnızca sunucunun kendisine açın. `.env` içinde:
    ```bash
    APP_PORT=127.0.0.1:8080
    ```
-   This step is required: ports published by Docker bypass `ufw` rules on Linux.
-2. Run the deploy script and create the first MANAGER account as described in section 3 (remotely:
-   `ssh -L 8080:localhost:8080 user@server`, then `http://localhost:8080/register`).
-3. Install Caddy on the server and write to `/etc/caddy/Caddyfile`:
+   Bu adım gereklidir: Docker'ın yayınladığı portlar Linux'ta `ufw` kurallarını atlar.
+2. `.env` içinde ilk yönetici hesabını tanımlayın (bölüm 3) ve deploy script'ini çalıştırın.
+3. Sunucuya Caddy kurun ve `/etc/caddy/Caddyfile` dosyasına yazın:
    ```
    helpdesk.example.org {
-       # Registration page allows role selection, so it's restricted from outside
-       @register path /register*
-       respond @register 403
+       # İsteğe bağlı: dışarıdan kayıt olunmasını engeller
+       @kayit path /register*
+       respond @kayit 403
 
        reverse_proxy 127.0.0.1:8080 {
            header_down Location ^http:// https://
@@ -459,46 +467,47 @@ Prerequisites: a domain name pointing to the server and ports 80 and 443 open to
        }
    }
    ```
-4. Load with `sudo systemctl reload caddy` and log in at `https://helpdesk.example.org/login`.
+4. `sudo systemctl reload caddy` ile yükleyin ve `https://helpdesk.example.org/login` adresinden giriş yapın.
 
-The `header_down` lines are required: since the application doesn't know it's behind HTTPS, it writes
-redirects with `http://` and doesn't add `Secure` to session cookies.
+`header_down` satırları gereklidir: uygulama HTTPS arkasında olduğunu bilmediği için yönlendirmeleri `http://` ile
+yazar ve oturum çerezine `Secure` eklemez.
 
-With `/register` restricted, new accounts are managed by the administrator through the SSH tunnel from step 2.
-In this setup, the `ip=` field in login logs shows the Docker network address, not the user's; for real
-addresses, enable Caddy's access log.
+`/register` kapalıyken yeni hesaplar SSH tüneliyle açılır (`ssh -L 8080:localhost:8080 kullanici@sunucu`, sonra
+`http://localhost:8080/register`). Bu kurulumda giriş loglarındaki `ip=`
+alanı kullanıcının değil, Docker ağının adresini gösterir; gerçek adresler için Caddy'nin erişim logunu açın.
 
-## 15. Go-Live Checklist
+## 15. Canlıya Alma Kontrol Listesi
 
-**Before Setup**
-- [ ] `docker compose version` is 2.24 or later
-- [ ] CI is green for `main`, findings in the Security tab have been reviewed
-- [ ] Strong `POSTGRES_PASSWORD` in `.env`; if monitoring is enabled, `GRAFANA_ADMIN_PASSWORD` is also changed
-- [ ] `pgdata` volume was not used in development
-- [ ] If email is enabled, `HELPDESK_MAIL_FROM` and SMTP credentials are entered
+**Kurulumdan önce**
+- [ ] `docker compose version` 2.24 veya üstü
+- [ ] `main` için CI yeşil, Security sekmesindeki bulgular gözden geçirildi
+- [ ] `.env` içinde güçlü `POSTGRES_PASSWORD`; izleme açılacaksa `GRAFANA_ADMIN_PASSWORD` da değiştirildi
+- [ ] `pgdata` volume'u geliştirmede kullanılmamış
+- [ ] E-posta açılacaksa `HELPDESK_MAIL_FROM` ve SMTP bilgileri girildi
 
-**After Setup**
-- [ ] Deploy script printed `Deployment successful`; `docker compose ps` shows `app` and `db` as `healthy`
-- [ ] `docker compose ps` output shows no published ports for `5432` and `8081`
-- [ ] MANAGER account created, logged in, test request created
-- [ ] Login with `ahmet.yilmaz` / `password123` is **rejected**, `/swagger-ui.html` returns 404
-- [ ] If internet-facing: HTTPS works, `/register` returns 403 from outside, `http://server:8080` doesn't open
-- [ ] First backup taken and test-restored in a separate environment
+**Kurulumdan sonra**
+- [ ] Deploy script'i `Deployment başarılı` yazdı; `docker compose ps` içinde `app` ve `db` `healthy`
+- [ ] `docker compose ps` çıktısında `5432` ve `8081` için yayınlanmış port yok
+- [ ] İlk MANAGER hesabıyla giriş yapıldı, şifresi değiştirildi, `HELPDESK_ADMIN_PASSWORD` `.env`'den silindi
+- [ ] Bir teknisyen hesabına `/manager/users` sayfasından rol verildi, deneme talebi açıldı
+- [ ] `ahmet.yilmaz` / `password123` ile giriş **reddediliyor**, `/swagger-ui.html` 404 veriyor
+- [ ] İnternete açıksa: HTTPS çalışıyor, kayıt kapatıldıysa dışarıdan `/register` 403 veriyor, `http://sunucu:8080` açılmıyor
+- [ ] İlk yedek alındı ve bir deneme ortamında geri yüklendi
 
-## 16. Verification Record
+## 16. Doğrulama Kaydı
 
-Tested on 28 December 2026 on `main` (`0e5869a`) with Linux, Docker Engine 29.10 and Compose 5.8:
+28 Aralık 2026'da `main` (`0e5869a`) üzerinde, Linux, Docker Engine 29.10 ve Compose 5.8 ile denendi:
 
-| Tested | Result |
+| Denenen | Sonuç |
 |---|---|
-| `deploy.sh`: rejecting default password, clean volume deployment, re-deploy | Worked |
-| Registration, login, request creation (on PostgreSQL) | Worked |
-| Demo users: logging in during development, not loaded in production | Verified |
-| Swagger 404 in production, `5432` and `8081` not exposed | Verified |
-| Taking a backup, corrupting data and restoring, changing database password | Worked |
-| Rolling back to a previous commit and re-upgrading (no migration in between) | Worked |
-| Prometheus reading from the application, Grafana dashboard loading | Worked |
-| HTTPS with Caddy, redirect, `Secure` cookie, `/register` 403 | Worked (with local certificate) |
+| `deploy.sh`: varsayılan şifreyi reddetme, boş volume'a kurulum, yeniden deploy | Çalıştı |
+| Kayıt, giriş, talep açma (PostgreSQL üzerinde) | Çalıştı |
+| Demo kullanıcıları: geliştirmede giriş yapıyor, üretimde yüklenmiyor | Doğrulandı |
+| Üretimde Swagger 404, `5432` ve `8081` dışarıya kapalı | Doğrulandı |
+| Yedek alma, veriyi bozup geri yükleme, veritabanı şifresi değiştirme | Çalıştı |
+| Önceki commit'e dönüp yeniden güncelleme (arada migration yok) | Çalıştı |
+| Prometheus uygulamayı okuyor, Grafana panosu yükleniyor | Çalıştı |
+| Caddy ile HTTPS, yönlendirme, `Secure` çerez, `/register` 403 | Çalıştı (yerel sertifikayla) |
 
-Not tested: `deploy.ps1` (Windows), a real SMTP server, certificate acquisition with a real domain. Maven
-dependencies were provided pre-downloaded in the image due to network restrictions in the test environment; the `Dockerfile` was not modified.
+Denenmeyenler: `deploy.ps1` (Windows), gerçek bir SMTP sunucusu, gerçek alan adıyla sertifika alma. Maven
+bağımlılıkları test ortamındaki ağ kısıtı nedeniyle imaja önceden indirilmiş olarak verildi; `Dockerfile` değiştirilmedi.

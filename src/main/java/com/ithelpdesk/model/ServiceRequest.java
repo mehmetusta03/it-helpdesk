@@ -40,7 +40,10 @@ public class ServiceRequest {
     private LocalDateTime resolvedAt;
     private LocalDateTime closedAt;
 
-    private int reopenCount = 0;
+    private int reopenCount;
+
+    private LocalDateTime responseDeadline;
+    private LocalDateTime firstRespondedAt;
 
     @ManyToOne
     @JoinColumn(name = "requester_id")
@@ -52,8 +55,10 @@ public class ServiceRequest {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        this.updatedAt = this.createdAt;
     }
 
     @PreUpdate
@@ -99,13 +104,25 @@ public class ServiceRequest {
     public LocalDateTime getClosedAt() { return closedAt; }
     public void setClosedAt(LocalDateTime closedAt) { this.closedAt = closedAt; }
 
+    public int getReopenCount() { return reopenCount; }
+    public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
+    public void incrementReopenCount() { this.reopenCount++; }
+
+    public LocalDateTime getResponseDeadline() { return responseDeadline; }
+    public void setResponseDeadline(LocalDateTime responseDeadline) { this.responseDeadline = responseDeadline; }
+
+    public LocalDateTime getFirstRespondedAt() { return firstRespondedAt; }
+
+    /** Later responses do not move the time of the first one. */
+    public void recordResponse(LocalDateTime respondedAt) {
+        if (firstRespondedAt == null) {
+            firstRespondedAt = respondedAt;
+        }
+    }
+
     public User getRequester() { return requester; }
     public void setRequester(User requester) { this.requester = requester; }
 
     public User getAssignedTechnician() { return assignedTechnician; }
     public void setAssignedTechnician(User assignedTechnician) { this.assignedTechnician = assignedTechnician; }
-
-    public int getReopenCount() { return reopenCount; }
-    public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
-    public void incrementReopenCount() { this.reopenCount++; }
 }
