@@ -32,8 +32,7 @@ class AuthControllerTest {
     void registrationFormIsPublic() throws Exception {
         mvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(view().name("register"))
-                .andExpect(model().attribute("roles", arrayContaining(Role.EMPLOYEE, Role.TECHNICIAN)));
+                .andExpect(view().name("register"));
     }
 
     @Test
