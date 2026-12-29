@@ -16,7 +16,9 @@
         <span aria-current="page" th:text="${'Talep #' + request.id}">Talep</span>
     </nav>
 
-    <div class="detail-grid">
+    <!--/* Çalışanın yapabileceği bir işlem yoksa sağ sütun boş kalmasın. */-->
+    <div class="detail-grid"
+         th:classappend="${user.role.name() == 'EMPLOYEE' and request.status.name() != 'RESOLVED'} ? 'detail-grid-single'">
         <!-- Left: Details -->
         <div>
             <section class="card" aria-labelledby="request-title">
@@ -29,24 +31,24 @@
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Kategori</dt>
-                        <dd th:text="${request.category}"></dd>
+                        <dd th:text="${ui.label(request.category)}"></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Öncelik</dt>
                         <dd><span class="badge" th:classappend="${'badge-' + request.priority.name().toLowerCase()}"
-                                  th:text="${request.priority}"></span></dd>
+                                  th:text="${ui.label(request.priority)}"></span></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">Durum</dt>
-                        <dd th:text="${request.status}"></dd>
+                        <dd th:text="${ui.label(request.status)}"></dd>
                     </div>
                     <div class="detail-row">
                         <dt class="detail-label">SLA Durumu</dt>
                         <dd><span class="badge" th:classappend="${'badge-' + request.slaStatus.name().toLowerCase().replace('_','-')}"
-                                  th:text="${request.slaStatus}"></span></dd>
+                                  th:text="${ui.label(request.slaStatus)}"></span></dd>
                     </div>
                     <div class="detail-row">
-                        <dt class="detail-label">SLA Deadline</dt>
+                        <dt class="detail-label">SLA Son Tarihi</dt>
                         <dd th:text="${request.slaDeadline != null ? #temporals.format(request.slaDeadline, 'dd.MM.yyyy HH:mm') : '-'}"></dd>
                     </div>
                     <div th:if="${responseStatus != null}" class="detail-row">
@@ -97,7 +99,8 @@
                         <select id="status" name="status" required>
                             <option value="">Seçiniz...</option>
                             <option th:each="s : ${statuses}"
-                                    th:value="${s}" th:text="${s}"></option>
+                                    th:if="${request.status.canTransitionTo(s)}"
+                                    th:value="${s}" th:text="${ui.label(s)}"></option>
                         </select>
                     </div>
                     <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
@@ -167,7 +170,7 @@
                 th:classappend="${comment.internal ? ' comment-internal' : ''}">
                 <div class="comment-meta">
                     <strong th:text="${comment.author.fullName}"></strong>
-                    <span th:text="${' · ' + comment.author.role}"></span>
+                    <span th:text="${' · ' + ui.label(comment.author.role)}"></span>
                     <span> · </span><time th:datetime="${comment.createdAt}"
                           th:text="${#temporals.format(comment.createdAt, 'dd.MM.yyyy HH:mm')}"></time>
                     <span th:if="${comment.internal}" class="comment-internal-label">
@@ -206,9 +209,9 @@
                 <tbody>
                     <tr th:each="log : ${auditLogs}">
                         <td th:text="${#temporals.format(log.performedAt, 'dd.MM.yyyy HH:mm')}"></td>
-                        <td><span class="badge badge-default" th:text="${log.action}"></span></td>
-                        <td th:text="${log.oldValue ?: '-'}"></td>
-                        <td th:text="${log.newValue ?: '-'}"></td>
+                        <td><span class="badge badge-default" th:attr="data-action=${log.action}" th:text="${ui.label(log.action)}"></span></td>
+                        <td th:text="${ui.value(log.oldValue)}"></td>
+                        <td th:text="${ui.value(log.newValue)}"></td>
                         <td th:text="${log.performedBy != null ? log.performedBy.fullName : 'Sistem'}"></td>
                     </tr>
                 </tbody>

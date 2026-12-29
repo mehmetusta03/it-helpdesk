@@ -34,7 +34,7 @@
                                               (${log.action.name() == 'PRIORITY_ESCALATED'} ? 'badge-escalated' :
                                               (${log.action.name() == 'REQUEST_CREATED'} ? 'badge-created' :
                                               (${log.action.name() == 'TECHNICIAN_ASSIGNED'} ? 'badge-assigned' : 'badge-default')))"
-                              th:text="${log.action}"></span>
+                              th:attr="data-action=${log.action}" th:text="${ui.label(log.action)}"></span>
                     </td>
                     <td>
                         <a th:if="${log.entityType == 'ServiceRequest'}"
@@ -43,8 +43,8 @@
                         <span th:unless="${log.entityType == 'ServiceRequest'}"
                               th:text="${log.entityType + ' #' + log.entityId}"></span>
                     </td>
-                    <td th:text="${log.oldValue ?: '-'}"></td>
-                    <td th:text="${log.newValue ?: '-'}"></td>
+                    <td th:text="${ui.value(log.oldValue)}"></td>
+                    <td th:text="${ui.value(log.newValue)}"></td>
                     <td th:text="${log.details ?: '-'}"></td>
                     <td th:text="${log.performedBy != null ? log.performedBy.fullName : 'Sistem'}"></td>
                 </tr>
