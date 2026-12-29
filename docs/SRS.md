@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.1 (final)
+**Version:** 1.2 (final)
 **Date:** 29 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -15,9 +15,19 @@
 ## Table of Contents
 
 1. [Introduction](#1-introduction)
+   - 1.1–1.5 Purpose, Scope, Definitions, Technology, Related Documents
+   - 1.6 [Stakeholders](#16-stakeholders)
+   - 1.7 [Elicitation and Analysis](#17-elicitation-and-analysis)
 2. [Overall Description](#2-overall-description)
 3. [Use Case Model](#3-use-case-model)
+   - 3.1–3.3 Use Case Diagram, Use Case List, Detailed Scenarios
+   - 3.4 [Acceptance Criteria](#34-acceptance-criteria)
+   - 3.5 [User Requirements](#35-user-requirements)
 4. [Functional Requirements](#4-functional-requirements)
+   - 4.1–4.15 Functional requirement groups
+   - 4.16 [Requirement Details](#416-requirement-details)
+   - 4.17 [Decision Table](#417-decision-table)
+   - 4.18 [Form-Based Specifications](#418-form-based-specifications)
 5. [Data Model](#5-data-model)
 6. [Non-Functional Requirements](#6-non-functional-requirements)
 7. [System Architecture](#7-system-architecture)
@@ -65,6 +75,41 @@ The system is a web-based application built with **Kanban** methodology that ena
 | [api.md](api.md) | Swagger / OpenAPI usage |
 | [diagrams/](diagrams/) | Detailed UML diagrams (Week 4). Where they conflict with this document, this document takes precedence. |
 | [week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) | Accessibility and browser tests |
+
+### 1.6 Stakeholders
+
+| Stakeholder | Goals | Decision Authority | Contact |
+|---|---|---|---|
+| **IT Department Manager** (Client) | Reduce average resolution time, enforce SLA compliance, gain visibility into technician workload and bottlenecks | Approves requirement changes, sets priority policies, authorizes escalation rules | Weekly review meeting; Jira comments for ad-hoc requests |
+| **End Users / Employees** | Submit requests quickly, receive timely updates, track request status without calling the IT office | No system-level authority; can close or reopen their own resolved requests | Feedback form after request closure; recorded in [customer-feedback.md](customer-feedback.md) |
+| **IT Technicians** | Receive clear request descriptions, work on one task at a time within WIP limits, document resolutions for future reference | Can transition requests they are assigned to; cannot assign themselves or escalate priority | Daily stand-up; in-app notifications |
+
+**Conflict resolution example:** During Week 2 elicitation the IT Manager requested that technicians be able to self-assign any open request to speed up response time. Technicians objected that unrestricted self-assignment would bypass the manager's workload balancing. The team resolved this by keeping assignment as a manager-only action (FR-30) while adding real-time notifications (FR-91) so technicians are informed immediately when assigned. The manager accepted this compromise after reviewing the notification flow.
+
+### 1.7 Elicitation and Analysis
+
+Two complementary elicitation techniques were used:
+
+**Technique 1 — Structured interviews with IT department staff (direct stakeholder interaction)**
+
+The team conducted two rounds of interviews (Week 1 simulated with the instructor acting as the IT Manager; Week 3 follow-up after the first working increment):
+
+| Session | Participants | Focus | Key Findings |
+|---|---|---|---|
+| Week 1 | IT Manager (simulated) | Current pain points, priority scheme, SLA expectations | Manual tracking via email causes missed deadlines; four priority levels needed; 4-hour CRITICAL SLA is non-negotiable |
+| Week 3 | IT Manager + 2 Technicians (simulated) | Workflow review on working system | Technicians need internal notes invisible to employees; resolution notes should be mandatory before closing |
+
+**Assumptions derived:** A single-organization deployment is sufficient; email notification is optional (some staff prefer in-app only); the existing four-category classification (HARDWARE, SOFTWARE, ACCESS, NETWORK) covers current request types.
+
+**Technique 2 — Observation of existing manual ticket handling**
+
+The team reviewed sample email threads and spreadsheet logs representing the current manual process. Observations:
+
+- Requests frequently lost priority context when forwarded between staff.
+- No audit trail existed for who changed a request's status or when.
+- Average resolution time was unknown because timestamps were not consistently recorded.
+
+**Requirement candidates derived from observation:** audit logging for every status change (FR-24, FR-80–82), automatic SLA calculation from creation time (FR-40–43), and Kanban board visibility for all roles (FR-60).
 
 ---
 
@@ -196,6 +241,155 @@ An actor being connected to a group means they can use all use cases in that gro
 | Precondition | The user has the MANAGER role. |
 | Main Flow | 1. Manager initiates escalation from the report page. 2. System scans unresolved requests. 3. Requests matching the rule have their priority elevated by one level, an audit log entry is written, and notifications are sent to the relevant parties. 4. The number of escalated requests is displayed. |
 | Alternative | 3a. If the request is already CRITICAL, the priority does not change; if its SLA has been breached, it is listed as a manager alert on the report page. |
+
+### 3.4 Acceptance Criteria
+
+The following acceptance criteria use Given–When–Then format for key implemented work items.
+
+**AC-01: Request creation (FR-10, FR-11)**
+
+> **Given** an authenticated user on the `/requests/new` page,
+> **When** the user submits a valid description, selects category HARDWARE and priority HIGH,
+> **Then** the system creates a request in OPEN status, sets the SLA deadline to creation time + 8 hours, writes a REQUEST_CREATED audit log entry, and redirects the user to `/dashboard` where the new request appears.
+
+**AC-02: Valid status transition (FR-21, FR-23)**
+
+> **Given** a request in OPEN status assigned to a technician,
+> **When** the technician changes the status to IN_PROGRESS,
+> **Then** the system accepts the transition, writes a STATUS_CHANGED audit log entry, and sends a notification to the request owner.
+
+**AC-03: Invalid status transition — employee restriction (FR-22, FR-23)**
+
+> **Given** a request in OPEN status and a user with the EMPLOYEE role,
+> **When** the employee attempts to change the status to IN_PROGRESS,
+> **Then** the system rejects the transition with an error message and the status remains OPEN.
+
+**AC-04: Resolution notes required before resolving (FR-14)**
+
+> **Given** a request in IN_PROGRESS status,
+> **When** a technician attempts to move the request to RESOLVED without providing a resolution note (null or blank),
+> **Then** the system rejects the transition and the request remains IN_PROGRESS.
+>
+> **When** the technician provides a non-blank resolution note and moves the request to RESOLVED,
+> **Then** the system accepts the transition and records the resolution note.
+
+**AC-05: Reopen limit enforcement (FR-21)**
+
+> **Given** a request in RESOLVED status that has already been reopened 3 times,
+> **When** the request owner attempts to reopen it again,
+> **Then** the system rejects the transition with an error message indicating the maximum reopen limit has been reached.
+
+**AC-06: SLA status calculation (FR-42)**
+
+> **Given** a request with priority HIGH (8-hour SLA) created at 09:00,
+> **When** the current time is 14:00 (62.5% elapsed) and the request is not yet resolved,
+> **Then** the SLA status is ON_TRACK.
+>
+> **When** the current time is 15:00 (75% elapsed),
+> **Then** the SLA status changes to AT_RISK.
+>
+> **When** the current time is 17:00 (100% elapsed),
+> **Then** the SLA status changes to BREACHED.
+
+**AC-07: Automatic escalation (FR-50, FR-51)**
+
+> **Given** an unresolved request in AT_RISK SLA status with priority LOW and no assigned technician,
+> **When** the manager triggers escalation,
+> **Then** the system elevates the priority from LOW to MEDIUM, writes a PRIORITY_ESCALATED audit log entry, and sends notifications to relevant users.
+
+**AC-08: Manager role blocked at registration (FR-03)**
+
+> **Given** a visitor on the `/register` page,
+> **When** the visitor attempts to register with the MANAGER role (via form manipulation or direct POST),
+> **Then** the system rejects the registration and returns an error. Only EMPLOYEE and TECHNICIAN roles are available for self-registration.
+
+### 3.5 User Requirements
+
+User requirements describe high-level needs from the stakeholder perspective. Each user requirement expands into one or more system-level functional requirements.
+
+| Field | UR-01 |
+|---|---|
+| **ID** | UR-01 |
+| **Statement** | Employees shall be able to submit IT support requests and track their status through resolution. |
+| **Classification** | User-level, Functional |
+| **Source** | IT Manager interview (Week 1) |
+| **Rationale** | Replaces the current email-based process, which loses context and has no status visibility. |
+| **Priority** | High |
+| **Dependencies** | None |
+| **Status** | Implemented |
+| **Version** | 1.0 |
+| **Verification** | Demonstrate request creation, listing, and status tracking through the UI; acceptance tests AC-01, AC-02. |
+| **Traces to** | FR-10, FR-11, FR-12, FR-13, FR-20 |
+
+| Field | UR-02 |
+|---|---|
+| **ID** | UR-02 |
+| **Statement** | Technicians shall receive assigned requests with clear descriptions and be able to document the resolution performed. |
+| **Classification** | User-level, Functional |
+| **Source** | Technician interview (Week 3) |
+| **Rationale** | Technicians reported that email threads lack structured information; resolution notes help future reference. |
+| **Priority** | High |
+| **Dependencies** | UR-01 |
+| **Status** | Implemented |
+| **Version** | 1.1 (resolution notes made mandatory in v1.1) |
+| **Verification** | Demonstrate assignment notification, resolution note entry, and transition to RESOLVED; acceptance test AC-04. |
+| **Traces to** | FR-14, FR-21, FR-30, FR-31, FR-90, FR-91 |
+
+| Field | UR-03 |
+|---|---|
+| **ID** | UR-03 |
+| **Statement** | The IT Manager shall be able to monitor service performance through SLA compliance rates, cycle times, and workload distribution. |
+| **Classification** | User-level, Functional |
+| **Source** | IT Manager interview (Week 1) |
+| **Rationale** | Management currently has no metrics; decisions are based on anecdotal evidence. |
+| **Priority** | High |
+| **Dependencies** | UR-01, UR-02 |
+| **Status** | Implemented |
+| **Version** | 1.0 |
+| **Verification** | Demonstrate report page with KPI cards, SLA compliance rate, and cycle time statistics; FR coverage check. |
+| **Traces to** | FR-40–43, FR-70–75 |
+
+| Field | UR-04 |
+|---|---|
+| **ID** | UR-04 |
+| **Statement** | The system shall automatically track SLA deadlines and escalate at-risk requests so that critical issues are not overlooked. |
+| **Classification** | User-level, Functional |
+| **Source** | Observation of manual process (missed deadlines in email logs) |
+| **Rationale** | Manual priority tracking fails when workload is high; automated escalation ensures timely attention. |
+| **Priority** | Medium |
+| **Dependencies** | UR-01, UR-03 |
+| **Status** | Implemented |
+| **Version** | 1.0 |
+| **Verification** | Demonstrate SLA status refresh, AT_RISK/BREACHED detection, and escalation execution; acceptance tests AC-06, AC-07. |
+| **Traces to** | FR-40–43, FR-50–56, FR-97 |
+
+| Field | UR-05 |
+|---|---|
+| **ID** | UR-05 |
+| **Statement** | All significant operations shall be recorded in an audit trail so that the IT Manager can review actions and resolve disputes. |
+| **Classification** | User-level, Functional |
+| **Source** | Observation (no audit trail in current email-based process) |
+| **Rationale** | Accountability requires knowing who changed what and when; the current process has no such record. |
+| **Priority** | Medium |
+| **Dependencies** | UR-01 |
+| **Status** | Partially implemented (see Section 9, item 12) |
+| **Version** | 1.0 |
+| **Verification** | Demonstrate audit log entries for status changes, assignments, and escalation; check FR-80–82 coverage. |
+| **Traces to** | FR-24, FR-31, FR-54, FR-80–82, FR-105 |
+
+| Field | UR-06 |
+|---|---|
+| **ID** | UR-06 |
+| **Statement** | Users shall be able to reopen a resolved request if the issue persists, with a limit to prevent indefinite cycling. |
+| **Classification** | User-level, Functional |
+| **Source** | IT Manager interview (Week 3 — follow-up after observing resolved-but-unresolved pattern) |
+| **Rationale** | Employees need recourse when a fix does not hold, but unlimited reopening blocks throughput and distorts metrics. |
+| **Priority** | Medium |
+| **Dependencies** | UR-01, UR-02 |
+| **Status** | Implemented |
+| **Version** | 1.1 (reopen limit added in v1.1) |
+| **Verification** | Demonstrate reopen flow up to limit and rejection beyond it; acceptance test AC-05. |
+| **Traces to** | FR-21 |
 
 ---
 
@@ -342,6 +536,86 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-144 | Each request's method, path, status code, and duration shall be logged; query parameters and form fields shall not be logged. |
 | FR-145 | Successful and failed login attempts shall be logged; on failure, the username shall not be written. |
 | FR-146 | Optional Prometheus and Grafana services shall provide alerts for unreachable application, high error rate, and SLA breach. |
+
+### 4.16 Requirement Details
+
+The following table provides the extended requirement attributes for six key functional requirements, as required by the SRS template.
+
+| Attribute | FR-01 | FR-10 | FR-14 |
+|---|---|---|---|
+| **Source** | IT Manager interview (Week 1) | IT Manager interview (Week 1) | Technician interview (Week 3) |
+| **Rationale** | Secure authentication is a prerequisite for role-based access | Core system capability; replaces email-based requests | Ensures resolutions are documented for future reference and accountability |
+| **Priority** | High | High | High |
+| **Dependencies** | None | FR-01 (authentication required) | FR-21 (transition to RESOLVED) |
+| **Status** | Implemented | Implemented | Implemented (v1.1 — made mandatory) |
+| **Version** | 1.0 | 1.0 | 1.1 |
+| **Verification** | Integration test: valid login redirects to dashboard; invalid login shows error | Integration test: POST to `/requests/new` creates request in OPEN status with correct SLA | Unit test (TDD Cycle #1): transition to RESOLVED rejected when resolution note is null or blank |
+
+| Attribute | FR-21 | FR-40 | FR-50 |
+|---|---|---|---|
+| **Source** | IT Manager interview (Week 1); updated Week 3 (reopen limit) | IT Manager interview (Week 1) | Observation of manual process; change challenge |
+| **Rationale** | Controlled lifecycle prevents invalid states; reopen limit prevents infinite cycling | SLA deadlines provide measurable accountability for response times | Automated escalation prevents at-risk requests from being overlooked |
+| **Priority** | High | High | Medium |
+| **Dependencies** | FR-10 (request must exist) | FR-10 (request with priority) | FR-40–42 (SLA status must be calculated) |
+| **Status** | Implemented (v1.1 — reopen limit added) | Implemented | Implemented |
+| **Version** | 1.1 | 1.0 | 1.0 |
+| **Verification** | Unit tests (TDD Cycles #2, #4): reopen count tracked, 4th reopen rejected; state machine test for all valid/invalid transitions | Unit test: SLA deadline = creation + priority duration; scheduled refresh updates status | Integration test: escalation elevates priority by one level; CRITICAL unchanged; audit entry written |
+
+### 4.17 Decision Table
+
+**SLA Status Determination (FR-42)**
+
+The SLA status of a request depends on the percentage of elapsed time relative to the SLA deadline and whether the request has been resolved.
+
+| Condition | | | | |
+|---|---|---|---|---|
+| Elapsed time < 75% of SLA duration | Y | N | N | — |
+| Elapsed time ≥ 75% and < 100% | N | Y | N | — |
+| Elapsed time ≥ 100% | N | N | Y | — |
+| Request resolved before deadline | — | — | — | Y |
+| Request resolved after deadline | — | — | — | N |
+| **Action** | | | | |
+| SLA status = ON_TRACK | ✓ | | | |
+| SLA status = AT_RISK | | ✓ | | |
+| SLA status = BREACHED | | | ✓ | ✓ (resolved late) |
+| SLA status = MET | | | | ✓ (resolved on time) |
+
+**Notes:**
+- "Resolved" means the request has reached RESOLVED or CLOSED status.
+- Once a request is resolved, the final SLA status is MET (resolved before deadline) or BREACHED (resolved after deadline), regardless of the percentage at time of resolution.
+- The scheduled SLA refresh task (FR-43) recalculates status for open requests (OPEN, IN_PROGRESS, REOPENED) every 60 seconds.
+
+### 4.18 Form-Based Specifications
+
+**Form 1: Create Request (`/requests/new`)**
+
+| Field | Type | Constraints | Default | Error |
+|---|---|---|---|---|
+| Description | Text area | Required; max 255 characters | (empty) | "Description is required" / "Description must not exceed 255 characters" |
+| Category | Dropdown | Required; values: HARDWARE, SOFTWARE, ACCESS, NETWORK | HARDWARE | — |
+| Priority | Dropdown | Required; values: LOW, MEDIUM, HIGH, CRITICAL | MEDIUM | — |
+
+| Precondition | User is authenticated (any role). |
+|---|---|
+| Submit action | POST `/requests/new` |
+| Success | Request created in OPEN status; SLA deadline calculated; audit log entry written; redirect to `/dashboard`. |
+| Failure | Validation errors displayed inline; form values preserved. |
+
+**Form 2: User Registration (`/register`)**
+
+| Field | Type | Constraints | Default | Error |
+|---|---|---|---|---|
+| Username | Text input | Required; unique; 3–50 characters | (empty) | "Username is required" / "Username already exists" |
+| Password | Password input | Required; minimum 8 characters (browser validation) | (empty) | "Password is required" |
+| Confirm Password | Password input | Required; must match Password | (empty) | "Passwords do not match" |
+| Full Name | Text input | Required; 2–100 characters | (empty) | "Full name is required" |
+| Role | Dropdown | Required; values: EMPLOYEE, TECHNICIAN | EMPLOYEE | "Invalid role selection" (if MANAGER submitted via form manipulation) |
+
+| Precondition | User is not authenticated (visitor). |
+|---|---|
+| Submit action | POST `/register` |
+| Success | Account created with BCrypt-hashed password; redirect to `/login?registered`. |
+| Failure | Validation errors displayed; if MANAGER role is submitted, error "Manager role cannot be selected during self-registration" is shown (FR-03). |
 
 ---
 
@@ -683,3 +957,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 0.4 | 22 December 2026 | API documentation (FR-130, FR-131, KAN-27) added |
 | 1.0 | 28 December 2026 | Final version (KAN-32): use case model (Section 3), architecture diagrams (Section 7), and test report (Section 8) added; Week 5 outputs processed (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); requirements cross-referenced with code and **Partial** matches marked; old Sections 3-8 renumbered to 4-10; open issues updated (4 resolved, 9-15 new) |
 | 1.1 | 29 December 2026 | English translation; updated to reflect TDD fixes: resolution notes required before RESOLVED (FR-14), reopen limit of 3 (FR-21), MANAGER role blocked at registration (FR-03, item 5 fixed); V2 migration (reopenCount) noted in Section 5.1 and 5.3 |
+| 1.2 | 29 December 2026 | Added stakeholder analysis (Section 1.6), elicitation techniques (Section 1.7), acceptance criteria in Given–When–Then format (Section 3.4), user requirements UR-01–UR-06 (Section 3.5), extended requirement attributes (Section 4.16), SLA decision table (Section 4.17), form-based specifications for Create Request and Register (Section 4.18) |

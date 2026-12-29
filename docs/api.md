@@ -1,32 +1,31 @@
-# API Dokümantasyonu (Swagger / OpenAPI)
+# API Documentation (Swagger / OpenAPI)
 
-Endpoint'lerin güncel listesi koddan üretilir (springdoc-openapi), bu dosyada tekrar edilmez.
+The up-to-date list of endpoints is generated from the code (springdoc-openapi) and is not repeated in this document.
 
-| Adres | İçerik |
+| Address | Content |
 |---|---|
-| `/swagger-ui.html` | Swagger arayüzü |
-| `/v3/api-docs` | OpenAPI dokümanı (JSON) |
-| `/v3/api-docs.yaml` | OpenAPI dokümanı (YAML) |
+| `/swagger-ui.html` | Swagger UI |
+| `/v3/api-docs` | OpenAPI document (JSON) |
+| `/v3/api-docs.yaml` | OpenAPI document (YAML) |
 
-Bu adresler giriş yapmış her kullanıcıya açıktır. Yerelde demo kullanıcılarından biriyle
-(ör. `zeynep.kaya` / `password123`) `/login` sayfasından giriş yapıp arayüzü açın.
+These addresses are accessible to any authenticated user. In local development, sign in through the `/login` page with one of the demo users (e.g. `zeynep.kaya` / `password123`) and open the UI.
 
-## Bilinmesi gerekenler
-- Uygulama JSON REST API değildir. GET istekleri HTML sayfası döndürür, POST istekleri form verisi alır
-  ve başka bir sayfaya yönlendirir (302).
-- Her POST isteği `_csrf` değerini içermelidir; içermeyen istek 403 alır. Bu yüzden Swagger arayüzünde
-  **Try it out** yalnızca GET istekleri için açıktır.
-- İş kuralı hataları (geçersiz durum geçişi, yetersiz rol) HTTP hata kodu olarak değil, yönlendirilen
-  sayfada hata mesajı olarak gösterilir.
+## Important Notes
+- The application is not a JSON REST API. GET requests return HTML pages, POST requests accept form data
+  and redirect (302) to another page.
+- Every POST request must include a `_csrf` value; requests without it receive a 403 error. Because of this,
+  **Try it out** in the Swagger UI is available only for GET requests.
+- Business rule errors (invalid status transition, insufficient role) are not returned as HTTP error codes
+  but are displayed as error messages on the redirected page.
 
-## Açma ve kapatma
-`API_DOCS_ENABLED=false` arayüzü ve dokümanı kapatır (404). Üretim ayarlarında
-(`docker-compose.prod.yml`) her zaman kapalıdır.
+## Enabling and Disabling
+`API_DOCS_ENABLED=false` disables the UI and the documentation (returns 404). In production settings
+(`docker-compose.prod.yml`) it is always disabled.
 
-## Yeni endpoint ekleme (takım kuralı)
-1. Controller sınıfına `@Tag(name = "...")`, metoda `@Operation(summary = "...")` ekleyin.
-   `@Operation` olmayan endpoint dokümanda görünmez.
-2. `OpenApiDocsTest`, belgelenmemiş endpoint varsa hangisi olduğunu söyleyerek başarısız olur.
-3. Form alanları, CSRF, 302/403 yanıtları ve oturum gereksinimi `OpenApiConfig` tarafından otomatik eklenir.
-4. Giriş gerektirmeyen yeni bir sayfa eklerseniz `SecurityConfig` ile birlikte `OpenApiConfig` içindeki
-   `PUBLIC_PATHS` listesini de güncelleyin.
+## Adding a New Endpoint (Team Rule)
+1. Add `@Tag(name = "...")` to the controller class and `@Operation(summary = "...")` to the method.
+   Endpoints without `@Operation` do not appear in the documentation.
+2. `OpenApiDocsTest` will fail and report which endpoint is undocumented.
+3. Form fields, CSRF, 302/403 responses, and session requirements are added automatically by `OpenApiConfig`.
+4. If you add a new page that does not require authentication, update the `PUBLIC_PATHS` list in
+   `OpenApiConfig` alongside `SecurityConfig`.
