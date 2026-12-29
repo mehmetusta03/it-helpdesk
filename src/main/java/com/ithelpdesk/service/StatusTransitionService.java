@@ -16,7 +16,7 @@ import java.util.Set;
 public class StatusTransitionService {
 
     /** After this many reopenings the problem needs a new request. */
-    public static final int MAX_REOPENINGS = 2;
+    public static final int MAX_REOPENINGS = 3;
 
     private static final Set<RequestStatus> TECHNICIAN_ALLOWED_TARGETS = Set.of(
             RequestStatus.IN_PROGRESS, RequestStatus.RESOLVED
@@ -55,11 +55,11 @@ public class StatusTransitionService {
     /** Conditions on the request itself, which apply to every role. */
     public void validateConditions(ServiceRequest request, RequestStatus target) {
         if (target == RequestStatus.RESOLVED && isBlank(request.getResolutionNotes())) {
-            throw new InvalidTransitionException("Talebi çözüldü yapmadan önce çözüm notu ekleyin.");
+            throw new InvalidTransitionException("Resolution notes are required before resolving a request");
         }
         if (target == RequestStatus.REOPENED && isReopenLimitReached(request)) {
-            throw new InvalidTransitionException("Bir talep en fazla " + MAX_REOPENINGS
-                    + " kez yeniden açılabilir. Sorun sürüyorsa yeni bir talep oluşturun.");
+            throw new InvalidTransitionException("Request has already been reopened " + MAX_REOPENINGS
+                    + " times. Maximum reopen limit reached. Please create a new request.");
         }
     }
 

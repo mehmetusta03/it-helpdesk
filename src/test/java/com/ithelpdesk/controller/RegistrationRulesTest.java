@@ -43,14 +43,14 @@ class RegistrationRulesTest {
     }
 
     @Test
-    void aForgedRoleParameterIsIgnored() throws Exception {
+    void aForgedRoleParameterIsRejected() throws Exception {
         for (Role role : new Role[]{Role.MANAGER, Role.TECHNICIAN}) {
             String username = "forged." + role.name().toLowerCase();
             mvc.perform(registration("12345678").param("role", role.name())
-                    .with(request -> { request.setParameter("username", username); return request; }));
+                    .with(request -> { request.setParameter("username", username); return request; }))
+                    .andExpect(redirectedUrl("/register")).andExpect(flash().attributeExists("error"));
 
-            assertThat(users.findByUsername(username)).get()
-                    .satisfies(user -> assertThat(user.getRole()).isEqualTo(Role.EMPLOYEE));
+            assertThat(users.findByUsername(username)).isEmpty();
         }
     }
 

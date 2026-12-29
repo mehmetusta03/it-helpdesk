@@ -101,7 +101,7 @@ public class ServiceRequestController {
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
                     + "IN_PROGRESS ve RESOLVED için atanmış teknisyen, CLOSED ve REOPENED için talep sahibi olmak gerekir; "
                     + "MANAGER hepsini yapabilir. Çözüm notu olmadan RESOLVED yapılamaz; "
-                    + "bir talep en fazla 2 kez yeniden açılabilir.")
+                    + "bir talep en fazla " + StatusTransitionService.MAX_REOPENINGS + " kez yeniden açılabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,

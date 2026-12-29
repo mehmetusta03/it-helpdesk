@@ -1,7 +1,9 @@
 package com.ithelpdesk.controller;
 
+import com.ithelpdesk.model.Role;
 import com.ithelpdesk.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,7 +40,16 @@ public class AuthController {
     public String register(@RequestParam String username,
                            @RequestParam String password,
                            @RequestParam String fullName,
+                           @Parameter(description = "Gönderilmesi gerekmez; EMPLOYEE dışındaki değerler reddedilir")
+                           @RequestParam(required = false) Role role,
                            RedirectAttributes redirectAttributes) {
+        // The form has no role field: another role can only come from a forged request.
+        if (role != null && role != Role.EMPLOYEE) {
+            redirectAttributes.addFlashAttribute("error",
+                    role + " role cannot be selected during self-registration. "
+                            + "Contact an existing manager to be promoted.");
+            return "redirect:/register";
+        }
         try {
             userService.register(username, password, fullName);
             redirectAttributes.addFlashAttribute("success", "Kayıt başarılı! Giriş yapabilirsiniz.");

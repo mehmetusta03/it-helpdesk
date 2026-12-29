@@ -334,10 +334,11 @@ class WorkflowRulesTest {
     }
 
     @Test
-    void requestCanBeReopenedTwiceButNotAThirdTime() throws Exception {
+    void requestCannotBeReopenedMoreOftenThanTheLimit() throws Exception {
         Long id = resolvedRequest();
-        reopenAndResolveAgain(id);
-        reopenAndResolveAgain(id);
+        for (int i = 0; i < StatusTransitionService.MAX_REOPENINGS; i++) {
+            reopenAndResolveAgain(id);
+        }
 
         for (User actor : List.of(owner, manager)) {
             assertThatThrownBy(() -> change(id, RequestStatus.REOPENED, actor))
@@ -351,7 +352,9 @@ class WorkflowRulesTest {
     void detailPageStopsOfferingReopenedAtTheLimit() throws Exception {
         String option = "<option value=\"REOPENED\"";
         Long id = resolvedRequest();
-        reopenAndResolveAgain(id);
+        for (int i = 1; i < StatusTransitionService.MAX_REOPENINGS; i++) {
+            reopenAndResolveAgain(id);
+        }
         mvc.perform(get("/requests/{id}", id).with(as(owner)))
                 .andExpect(content().string(containsString(option)));
 

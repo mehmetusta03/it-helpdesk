@@ -106,6 +106,7 @@ public class ServiceRequest {
 
     public int getReopenCount() { return reopenCount; }
     public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
+    public void incrementReopenCount() { this.reopenCount++; }
 
     public LocalDateTime getResponseDeadline() { return responseDeadline; }
     public void setResponseDeadline(LocalDateTime responseDeadline) { this.responseDeadline = responseDeadline; }
