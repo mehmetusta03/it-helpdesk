@@ -1,13 +1,16 @@
 package com.ithelpdesk.tdd;
 
+import com.ithelpdesk.config.SecurityConfig;
 import com.ithelpdesk.controller.AuthController;
 import com.ithelpdesk.model.Role;
+import com.ithelpdesk.service.CustomUserDetailsService;
 import com.ithelpdesk.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -24,6 +27,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * REFACTOR: Extract SELF_REGISTRATION_ROLES constant, remove MANAGER from dropdown
  */
 @WebMvcTest(AuthController.class)
+@Import(SecurityConfig.class)
 @DisplayName("TDD #3: MANAGER role blocked from self-registration")
 class ManagerRoleRegistrationTest {
 
@@ -32,6 +36,9 @@ class ManagerRoleRegistrationTest {
 
     @MockBean
     private UserService userService;
+
+    @MockBean
+    private CustomUserDetailsService customUserDetailsService;
 
     @Test
     @DisplayName("RED → POST /register with MANAGER role should redirect with error")

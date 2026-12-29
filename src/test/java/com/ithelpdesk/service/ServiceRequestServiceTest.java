@@ -104,6 +104,7 @@ class ServiceRequestServiceTest {
         request.setId(1L);
         request.setStatus(RequestStatus.IN_PROGRESS);
         request.setSlaDeadline(LocalDateTime.now().plusHours(4));
+        request.setResolutionNotes("Fixed the issue");
 
         when(requestRepository.findById(1L)).thenReturn(Optional.of(request));
         when(slaService.evaluateSlaStatus(any(), any())).thenReturn(SlaStatus.MET);
