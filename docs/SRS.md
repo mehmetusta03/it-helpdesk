@@ -10,7 +10,7 @@
 
 > Version 1.0 was written against commit `0e5869a` (25 December 2026). Version 1.2 extends the
 > English version 1.1 and describes the workflow, access and registration rules of [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) (KAN-33 – KAN-38)
-> as of commit `003d3ce`, which are not on `main` until it is merged.
+> (commit `003d3ce`), merged into `main` on 29 December.
 > The requirements define the intended behavior. Where the code does not fully meet a requirement, its status is
 > **Partial** and refers to an item in section 9.
 
@@ -92,8 +92,8 @@ These measures describe the support requests in the product. The team's own Kanb
 The client is **simulated**: the IT unit of a university, as described in Topic 4 of the course guide. The unit wants one
 place to receive support requests, clear responsibility for each request, and visibility of overdue work.
 
-> The goals below come from the course topic and the team's analysis. [customer-feedback.md](customer-feedback.md)
-> summarizes comments from demos in weeks 3 and 5. **No client interview or independent review of these requirements has been
+> The goals below come from the course topic and the team's analysis. No formal customer
+> feedback session has taken place yet ([customer-feedback.md](customer-feedback.md)). **No client interview or independent review of these requirements has been
 > recorded as of this version** (section 9, item 16).
 
 | Stakeholder | Uses the system? | Goal | Decision authority |
@@ -959,7 +959,7 @@ turned CI red because they were pushed before the full test suite had run succes
 
 ## 9. Known Limitations and Open Points
 
-Statuses assume that [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10) is merged. Item numbers are the same as in earlier versions. Items 10 and 15 were confirmed on 28 December with temporary tests on the
+Statuses include [PR 10](https://github.com/mehmetusta03/it-helpdesk/pull/10). Item numbers are the same as in earlier versions. Items 10 and 15 were confirmed on 28 December with temporary tests on the
 running application; items 11 – 14 are based on inspection of the code and scan results.
 
 **Suggested order:** items 10 and 11 should be closed before real use.
@@ -981,7 +981,7 @@ running application; items 11 – 14 are based on inspection of the code and sca
 | 13 | Filtering and caching | **Open** (KAN-39 for caching) | The filter query exists but is not connected to the interface. The caching planned in KAN-24 was not implemented. |
 | 14 | Definition of cycle time | **Open** | The code measures cycle time from creation, not from the start of work. This differs from the common Kanban definition and includes the waiting time. |
 | 15 | SLA after escalation | **Open** | When the priority rises, the SLA deadline does not change, but the SLA status is calculated with the shorter duration of the new priority. Example: a LOW request opened 55 hours ago becomes BREACHED after it is raised to MEDIUM, although its deadline has not passed. |
-| 16 | Client validation | **Open** | [customer-feedback.md](customer-feedback.md) lists comments from demos but gives no exact dates or names, and it is not a review of this document. No client or role-player has reviewed the requirements. The reopening limit, the first response times and the priorities in section 4.18 need confirmation. |
+| 16 | Client validation | **Open** | No formal customer feedback session has taken place yet ([customer-feedback.md](customer-feedback.md)). No client or role-player has reviewed the requirements. The reopening limit, the first response times and the priorities in section 4.18 need confirmation. |
 | 17 | Simultaneous changes | **Open** | Requests have no version check. If two users change the same request at the same moment, the last save wins. |
 | 18 | Audit of role changes | **Open** | A role change (FR-09) is written only to the application log, without the manager who made it. The audit log page does not show it. |
 
