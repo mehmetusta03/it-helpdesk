@@ -1,87 +1,87 @@
-# Durum Makinesi Diyagramı (State Machine Diagram)
+# State Machine Diagram
 
-## Servis Talebi Durum Geçişleri
+## Service Request State Transitions
 
 ```mermaid
 stateDiagram-v2
-    [*] --> OPEN : Talep oluşturuldu
+    [*] --> OPEN : Request created
 
-    OPEN --> IN_PROGRESS : Teknisyen atandı
-    OPEN --> CLOSED : İptal edildi (Yönetici)
+    OPEN --> IN_PROGRESS : Technician assigned
+    OPEN --> CLOSED : Cancelled (Manager)
 
-    IN_PROGRESS --> RESOLVED : Teknisyen çözüm bildirdi
-    IN_PROGRESS --> OPEN : Teknisyen atanması kaldırıldı
+    IN_PROGRESS --> RESOLVED : Technician reported resolution
+    IN_PROGRESS --> OPEN : Technician assignment removed
 
-    RESOLVED --> CLOSED : Çalışan onayladı / otomatik kapandı
-    RESOLVED --> REOPENED : Çalışan yeniden açtı
+    RESOLVED --> CLOSED : Employee approved / auto-closed
+    RESOLVED --> REOPENED : Employee reopened
 
-    REOPENED --> IN_PROGRESS : Teknisyen yeniden atandı
+    REOPENED --> IN_PROGRESS : Technician reassigned
 
     CLOSED --> [*]
 
     state OPEN {
         direction LR
-        [*] --> SLA_Hesaplandı
-        SLA_Hesaplandı --> Bildirim_Gönderildi
+        [*] --> SLA_Calculated
+        SLA_Calculated --> Notification_Sent
     }
 
     state IN_PROGRESS {
         direction LR
-        [*] --> Üzerinde_Çalışılıyor
-        Üzerinde_Çalışılıyor --> SLA_Kontrolü
+        [*] --> Being_Worked_On
+        Being_Worked_On --> SLA_Check
     }
 
     note right of OPEN
-        SLA süresi başlar
-        Önceliğe göre deadline:
-        CRITICAL: 4 saat
-        HIGH: 8 saat
-        MEDIUM: 24 saat
-        LOW: 72 saat
+        SLA timer starts
+        Deadline by priority:
+        CRITICAL: 4 hours
+        HIGH: 8 hours
+        MEDIUM: 24 hours
+        LOW: 72 hours
     end note
 
     note right of RESOLVED
-        SLA durumu belirlenir:
-        MET veya BREACHED
+        SLA status determined:
+        MET or BREACHED
     end note
 ```
 
-## SLA Durum Geçişleri
+## SLA State Transitions
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ON_TRACK : Talep oluşturuldu
+    [*] --> ON_TRACK : Request created
 
-    ON_TRACK --> AT_RISK : Deadline'a yaklaşıldı (%75)
-    ON_TRACK --> MET : Zamanında çözüldü
+    ON_TRACK --> AT_RISK : Approaching deadline (75%)
+    ON_TRACK --> MET : Resolved on time
 
-    AT_RISK --> BREACHED : Deadline aşıldı
-    AT_RISK --> MET : Son anda çözüldü
+    AT_RISK --> BREACHED : Deadline exceeded
+    AT_RISK --> MET : Resolved at the last moment
 
-    BREACHED --> BREACHED : Çözüm bekleniyor
+    BREACHED --> BREACHED : Awaiting resolution
     
     MET --> [*]
-    BREACHED --> [*] : Çözüldü (gecikmeli)
+    BREACHED --> [*] : Resolved (delayed)
 
     note right of ON_TRACK
-        Talep oluşturulduğunda
-        başlangıç durumu
+        Initial state when
+        request is created
     end note
 
     note right of BREACHED
-        Yöneticiye acil
-        bildirim gönderilir
+        Urgent notification
+        sent to Manager
     end note
 ```
 
-## Geçerli Durum Geçişleri Tablosu
+## Valid State Transitions Table
 
-| Mevcut Durum | Hedef Durum | Tetikleyen | Yetki |
+| Current State | Target State | Trigger | Authorization |
 |---|---|---|---|
-| OPEN | IN_PROGRESS | Teknisyen ataması | MANAGER |
-| OPEN | CLOSED | Talep iptali | MANAGER |
-| IN_PROGRESS | RESOLVED | Çözüm bildirimi | TECHNICIAN |
-| IN_PROGRESS | OPEN | Atama kaldırma | MANAGER |
-| RESOLVED | CLOSED | Çözüm onayı | EMPLOYEE, MANAGER |
-| RESOLVED | REOPENED | Yeniden açma | EMPLOYEE |
-| REOPENED | IN_PROGRESS | Teknisyen yeniden ataması | MANAGER |
+| OPEN | IN_PROGRESS | Technician assignment | MANAGER |
+| OPEN | CLOSED | Request cancellation | MANAGER |
+| IN_PROGRESS | RESOLVED | Resolution report | TECHNICIAN |
+| IN_PROGRESS | OPEN | Assignment removal | MANAGER |
+| RESOLVED | CLOSED | Resolution approval | EMPLOYEE, MANAGER |
+| RESOLVED | REOPENED | Reopen request | EMPLOYEE |
+| REOPENED | IN_PROGRESS | Technician reassignment | MANAGER |

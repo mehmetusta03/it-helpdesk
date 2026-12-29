@@ -1,61 +1,61 @@
 # Contributor: Utku Yüksel
 
-| Alan | Bilgi |
-|------|-------|
-| **Ad Soyad** | Utku Yüksel |
-| **Öğrenci No** | 220315027 |
+| Field | Information |
+|-------|-------------|
+| **Full Name** | Utku Yüksel |
+| **Student ID** | 220315027 |
 | **GitHub** | @utku-yuksel |
-| **Jira** | (Jira hesabı eklenecek) |
-| **Rol** | Backend Developer / Test Engineer |
+| **Jira** | (Jira account to be added) |
+| **Role** | Backend Developer / Test Engineer |
 
-## Sorumluluk Alanları
+## Areas of Responsibility
 
-- Backend servis geliştirme
-- Birim test ve entegrasyon testleri yazımı
-- TDD (Test-Driven Development) uygulaması
-- Veritabanı optimizasyonu
-- Kod kalitesi ve code review
+- Backend service development
+- Unit test and integration test writing
+- TDD (Test-Driven Development) implementation
+- Database optimization
+- Code quality and code review
 
-## Haftalık Katkılar
+## Weekly Contributions
 
-### Hafta 1 (25 Nov - 1 Aralık)
-- [x] Projeyi clone etme ve geliştirme ortamı kurulumu
-- [x] Domain model ve repository yapısını inceleme
-- [x] Test framework altyapısını kavrama
+### Week 1 (25 Nov - 1 Dec)
+- [x] Clone the project and set up the development environment
+- [x] Review domain model and repository structure
+- [x] Understand the test framework infrastructure
 
-### Hafta 2 (2 - 8 Aralık)
-- [x] Service katmanı için ek testler
-- [x] Edge case test senaryoları
-- [x] H2 test veritabanı yapılandırması
+### Week 2 (2 - 8 Dec)
+- [x] Additional tests for the service layer
+- [x] Edge case test scenarios
+- [x] H2 test database configuration
 
-### Hafta 3 (9 - 15 Aralık)
-- [x] ReportingService testleri
-- [x] EscalationService testleri
-- [x] AuditLog entegrasyon testleri
+### Week 3 (9 - 15 Dec)
+- [x] ReportingService tests
+- [x] EscalationService tests
+- [x] AuditLog integration tests
 
-### Hafta 4 (16 - 22 Aralık)
-- [x] Bildirim servisi geliştirme (SLA uyarısı, ihlal ve öncelik yükseltme)
-- [x] E-posta servis entegrasyonu (Spring Mail, olay şablonları ve kullanıcı tercihleri)
-- [x] Bildirim testleri (SLA geçişleri, kullanıcı tercihleri, işlem geri alma ve SMTP hatası)
+### Week 4 (16 - 22 Dec)
+- [x] Notification service development (SLA warning, breach and priority escalation)
+- [x] Email service integration (Spring Mail, event templates and user preferences)
+- [x] Notification tests (SLA transitions, user preferences, transaction rollback and SMTP error)
 
-### Hafta 5 (23 - 29 Aralık)
-- [x] Entegrasyon test suite (KAN-26) — MockMvc ile talep yaşam döngüsü, yetki kontrolleri, dahili notlar, bildirimler ve yönetici raporları. MVC ve JPA katman testleriyle kayıt formu, filtreler ve sayfalama doğrulandı.
-- [x] Performans testleri — H2 üzerinde 1.000 taleple filtreli liste ve teknisyen kuyruğu ölçüldü. Her sorgu için 5 ısınma turundan sonra 30 ölçüm alındı. 20 kayıtlık sayfada her iki senaryo da 500 ms p95 ve en fazla 4 SQL sorgusu sınırını karşıladı.
-- [x] Kod kapsama analizi ve iyileştirme (KAN-28) — Talep ekranı, SLA sınırları ve raporlama testleriyle JaCoCo satır kapsamı %84,67’den %93,10’a, dal kapsamı %72,54’ten %81,34’e yükseldi.
+### Week 5 (23 - 29 Dec)
+- [x] Integration test suite (KAN-26) — Request lifecycle with MockMvc, authorization checks, internal notes, notifications and manager reports. Registration form, filters and pagination verified with MVC and JPA slice tests.
+- [x] Performance tests — Filtered list and technician queue measured with 1,000 requests on H2. 30 measurements taken after 5 warm-up rounds for each query. Both scenarios met the 500 ms p95 and maximum 4 SQL queries limit on a 20-record page.
+- [x] Code coverage analysis and improvement (KAN-28) — JaCoCo line coverage increased from 84.67% to 93.10% and branch coverage from 72.54% to 81.34% with request detail, SLA boundary and reporting tests.
 
-Java 17 ile `mvn -B clean verify` çalıştırıldığında 165 test geçti. Kapsama raporu `target/site/jacoco/index.html` dosyasında üretilir. Performans ölçümlerini tekrarlamak için `mvn -Dtest=ServiceRequestPerformanceTest test` komutunun çıktısındaki `PERF` satırlarına bakılabilir.
+Running `mvn -B clean verify` with Java 17 resulted in 165 passing tests. The coverage report is generated at `target/site/jacoco/index.html`. To reproduce the performance measurements, check the `PERF` lines in the output of `mvn -Dtest=ServiceRequestPerformanceTest test`.
 
-### Hafta 6 (30 Aralık - 5 Ocak) — Completed early on 28 December
+### Week 6 (30 Dec - 5 Jan) — Completed early on 28 December
 - [x] Regression tests — added six HTTP integration tests and two service unit tests. Final Java 17/Maven verification: all 187 passed.
 - [x] Test report — [Week 6 regression report](../week6-regression-report.md) documents actual baseline, red and green runs, coverage and limitations.
 - [x] Bug-fix support — resolved SRS issues 8 and 9: notification recipient ownership and missing REOPENED board column. Updated SRS traceability and notification diagrams.
 
 AI-assisted implementation and verification are documented in the report; individual review and explanation remain the student's responsibility.
 
-## Commit Takvimi
+## Commit Schedule
 
-| Gün | Planlanan İş |
+| Day | Planned Work |
 |-----|-------------|
-| Pazartesi | Test yazımı, backend geliştirme |
-| Çarşamba | Bug fix, code review |
-| Cuma | Entegrasyon testleri, refactoring |
+| Monday | Test writing, backend development |
+| Wednesday | Bug fix, code review |
+| Friday | Integration tests, refactoring |

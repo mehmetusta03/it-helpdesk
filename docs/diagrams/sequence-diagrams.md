@@ -1,12 +1,12 @@
-# Sıralama Diyagramları (Sequence Diagrams)
+# Sequence Diagrams
 
-## 1. Servis Talebi Yaşam Döngüsü
+## 1. Service Request Lifecycle
 
 ```mermaid
 sequenceDiagram
-    actor E as Çalışan (Employee)
-    actor T as Teknisyen (Technician)
-    actor M as Yönetici (Manager)
+    actor E as Employee
+    actor T as Technician
+    actor M as Manager
     participant C as Controller
     participant SRS as ServiceRequestService
     participant STS as StatusTransitionService
@@ -15,7 +15,7 @@ sequenceDiagram
     participant ALS as AuditLogService
     participant DB as PostgreSQL
 
-    E->>C: POST /requests (talep oluştur)
+    E->>C: POST /requests (create request)
     C->>SRS: createRequest(dto, requester)
     SRS->>SLA: calculateDeadline(priority)
     SLA-->>SRS: slaDeadline
@@ -27,7 +27,7 @@ sequenceDiagram
     SRS-->>C: ServiceRequest
     C-->>E: 201 Created
 
-    M->>C: PUT /requests/{id}/assign (teknisyen ata)
+    M->>C: PUT /requests/{id}/assign (assign technician)
     C->>SRS: assignTechnician(id, techId)
     SRS->>STS: validateTransition(OPEN → IN_PROGRESS)
     STS-->>SRS: valid
@@ -38,7 +38,7 @@ sequenceDiagram
     SRS-->>C: updated request
     C-->>M: 200 OK
 
-    T->>C: PUT /requests/{id}/resolve (çöz)
+    T->>C: PUT /requests/{id}/resolve (resolve)
     C->>SRS: resolveRequest(id, notes)
     SRS->>STS: validateTransition(IN_PROGRESS → RESOLVED)
     STS-->>SRS: valid
@@ -51,14 +51,14 @@ sequenceDiagram
     SRS-->>C: updated request
     C-->>T: 200 OK
 
-    E->>C: PUT /requests/{id}/close (kapat)
+    E->>C: PUT /requests/{id}/close (close)
     C->>SRS: closeRequest(id)
     SRS->>STS: validateTransition(RESOLVED → CLOSED)
     SRS-->>C: updated request [status=CLOSED]
     C-->>E: 200 OK
 ```
 
-## 2. Bildirim Akışı
+## 2. Notification Flow
 
 ```mermaid
 sequenceDiagram
@@ -66,7 +66,7 @@ sequenceDiagram
     participant NS as NotificationService
     participant DB as PostgreSQL
     participant UI as Thymeleaf UI
-    actor U as Kullanıcı
+    actor U as User
 
     SRS->>NS: createNotification(type, recipient, request)
     NS->>NS: buildTitle(type)
@@ -74,39 +74,39 @@ sequenceDiagram
     NS->>DB: save(notification) [read=false]
     NS-->>SRS: notification saved
 
-    U->>UI: Bildirim simgesine tıkla
+    U->>UI: Click notification icon
     UI->>NS: getUnreadNotifications(userId)
     NS->>DB: SELECT * WHERE recipient_id=? AND read=false
     DB-->>NS: notifications[]
     NS-->>UI: unread notification list
-    UI-->>U: Bildirim listesi göster
+    UI-->>U: Display notification list
 
-    U->>UI: Bildirimi okundu işaretle
+    U->>UI: Mark notification as read
     UI->>NS: markAsRead(notificationId, authenticatedRecipient)
     NS->>DB: SELECT WHERE id=? AND recipient_id=?
     alt Owned notification
         NS->>DB: UPDATE read=true, read_at=now()
         NS-->>UI: success
-        UI-->>U: Bildirim okundu olarak güncellendi
+        UI-->>U: Notification marked as read
     else Missing or foreign notification
         NS-->>UI: generic not-found error (no mutation)
-        UI-->>U: Bildirim bulunamadı
+        UI-->>U: Notification not found
     end
 ```
 
-## 3. Yorum ve Dahili Not Akışı
+## 3. Comment and Internal Note Flow
 
 ```mermaid
 sequenceDiagram
-    actor E as Çalışan
-    actor T as Teknisyen
+    actor E as Employee
+    actor T as Technician
     participant C as CommentController
     participant CS as CommentService
     participant NS as NotificationService
     participant ALS as AuditLogService
     participant DB as PostgreSQL
 
-    E->>C: POST /requests/{id}/comments (yorum ekle)
+    E->>C: POST /requests/{id}/comments (add comment)
     C->>CS: addComment(requestId, content, internal=false, author)
     CS->>DB: save(comment) [internal=false]
     CS->>ALS: log(COMMENT_ADDED)
@@ -114,35 +114,35 @@ sequenceDiagram
     CS-->>C: Comment
     C-->>E: 201 Created
 
-    T->>C: POST /requests/{id}/comments (dahili not)
+    T->>C: POST /requests/{id}/comments (internal note)
     C->>CS: addComment(requestId, content, internal=true, author)
     CS->>DB: save(comment) [internal=true]
     CS->>ALS: log(INTERNAL_NOTE_ADDED)
     CS-->>C: Comment
     C-->>T: 201 Created
 
-    Note over E,DB: Dahili notlar sadece TECHNICIAN ve MANAGER rollerine görünür
+    Note over E,DB: Internal notes are visible only to TECHNICIAN and MANAGER roles
 
     E->>C: GET /requests/{id}/comments
     C->>CS: getComments(requestId, userRole=EMPLOYEE)
     CS->>DB: SELECT * WHERE internal=false
     DB-->>CS: public comments only
     CS-->>C: filtered comments
-    C-->>E: Sadece genel yorumlar
+    C-->>E: Public comments only
 
     T->>C: GET /requests/{id}/comments
     C->>CS: getComments(requestId, userRole=TECHNICIAN)
     CS->>DB: SELECT * (all comments)
     DB-->>CS: all comments including internal
     CS-->>C: all comments
-    C-->>T: Genel yorumlar + dahili notlar
+    C-->>T: Public comments + internal notes
 ```
 
-## 4. Kullanıcı Kimlik Doğrulama Akışı
+## 4. User Authentication Flow
 
 ```mermaid
 sequenceDiagram
-    actor U as Kullanıcı
+    actor U as User
     participant LC as LoginController
     participant SS as Spring Security
     participant US as UserService
@@ -155,11 +155,11 @@ sequenceDiagram
     DB-->>US: User entity
     US-->>SS: UserDetails
     SS->>SS: BCrypt.matches(password, hash)
-    alt Başarılı
+    alt Success
         SS-->>LC: Authentication success
-        LC->>LC: Session oluştur
+        LC->>LC: Create session
         LC-->>U: 302 Redirect → /dashboard
-    else Başarısız
+    else Failure
         SS-->>LC: Authentication failed
         LC-->>U: 302 Redirect → /login?error
     end

@@ -1,6 +1,6 @@
-# Sınıf Diyagramı (Class Diagram)
+# Class Diagram
 
-## Domain Model — Entity Sınıfları
+## Domain Model — Entity Classes
 
 ```mermaid
 classDiagram
@@ -148,7 +148,7 @@ classDiagram
     User --> Role
 ```
 
-## Service Katmanı
+## Service Layer
 
 ```mermaid
 classDiagram
@@ -229,7 +229,7 @@ classDiagram
     EscalationService --> AuditLogService
 ```
 
-## Controller Katmanı
+## Controller Layer
 
 ```mermaid
 classDiagram

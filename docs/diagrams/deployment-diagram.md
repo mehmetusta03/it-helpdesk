@@ -1,11 +1,11 @@
-# Dağıtım Diyagramı (Deployment Diagram)
+# Deployment Diagram
 
-## Üretim Ortamı (Production Environment)
+## Production Environment
 
 ```mermaid
 graph TB
-    subgraph Client["İstemci"]
-        Browser["Web Tarayıcı<br/>Chrome / Firefox / Safari"]
+    subgraph Client["Client"]
+        Browser["Web Browser<br/>Chrome / Firefox / Safari"]
     end
 
     subgraph DockerHost["Docker Host"]
@@ -44,7 +44,7 @@ graph TB
     style GH fill:#24292e,color:#fff
 ```
 
-## Docker Compose Yapılandırması
+## Docker Compose Configuration
 
 ```mermaid
 graph LR
@@ -66,7 +66,7 @@ graph LR
     app -->|JDBC| db
 ```
 
-## CI/CD Pipeline Akışı
+## CI/CD Pipeline Flow
 
 ```mermaid
 graph LR
@@ -74,23 +74,23 @@ graph LR
     B --> C["Checkout<br/>actions/checkout@v4"]
     C --> D["Setup JDK 17<br/>actions/setup-java@v4"]
     D --> E["Maven Build<br/>mvn -B clean verify"]
-    E --> F{"Testler<br/>Başarılı?"}
-    F -->|Evet| G["JaCoCo Report<br/>Upload Artifact"]
-    F -->|Hayır| H["Pipeline Fail<br/>Hata Bildirimi"]
-    G --> I["✅ Build Başarılı"]
-    H --> J["❌ Build Başarısız"]
+    E --> F{"Tests<br/>Passed?"}
+    F -->|Yes| G["JaCoCo Report<br/>Upload Artifact"]
+    F -->|No| H["Pipeline Fail<br/>Error Notification"]
+    G --> I["✅ Build Successful"]
+    H --> J["❌ Build Failed"]
 
     style I fill:#27ae60,color:#fff
     style J fill:#e74c3c,color:#fff
 ```
 
-## Test Ortamı
+## Test Environment
 
-| Bileşen | Üretim (Production) | Test |
+| Component | Production | Test |
 |---|---|---|
-| Veritabanı | PostgreSQL 16 | H2 (in-memory) |
-| Profil | `prod` | `test` |
-| Port | 8080 | rastgele (SpringBootTest) |
-| Test Türleri | — | Unit, Integration, Slice |
-| Test Sayısı | — | 95 test (@Test) |
-| Kapsam Aracı | — | JaCoCo |
+| Database | PostgreSQL 16 | H2 (in-memory) |
+| Profile | `prod` | `test` |
+| Port | 8080 | random (SpringBootTest) |
+| Test Types | — | Unit, Integration, Slice |
+| Test Count | — | 95 tests (@Test) |
+| Coverage Tool | — | JaCoCo |

@@ -1,32 +1,32 @@
-# Use Case Diyagramı
+# Use Case Diagram
 
-## IT Help Desk — Kullanım Senaryoları
+## IT Help Desk — Use Cases
 
 ```mermaid
 graph LR
-    subgraph Aktörler
+    subgraph Actors
         E((Employee))
         T((Technician))
         M((Manager))
     end
 
-    subgraph "IT Help Desk Sistemi"
-        UC1[Sisteme Giriş Yap]
-        UC2[Kayıt Ol]
-        UC3[Talep Oluştur]
-        UC4[Taleplerimi Görüntüle]
-        UC5[Talep Detayını Gör]
-        UC6[Yorum Ekle]
-        UC7[Bildirim Görüntüle]
-        UC8[Bildirim Okundu İşaretle]
-        UC9[Durum Değiştir]
-        UC10[Çözüm Notu Ekle]
-        UC11[Dahili Not Ekle]
-        UC12[Teknisyen Ata]
-        UC13[Kanban Panosu Görüntüle]
-        UC14[Raporları Görüntüle]
-        UC15[Audit Log Görüntüle]
-        UC16[Eskalasyon Çalıştır]
+    subgraph "IT Help Desk System"
+        UC1[Log In]
+        UC2[Register]
+        UC3[Create Request]
+        UC4[View My Requests]
+        UC5[View Request Details]
+        UC6[Add Comment]
+        UC7[View Notifications]
+        UC8[Mark Notification as Read]
+        UC9[Change Status]
+        UC10[Add Resolution Notes]
+        UC11[Add Internal Note]
+        UC12[Assign Technician]
+        UC13[View Kanban Board]
+        UC14[View Reports]
+        UC15[View Audit Log]
+        UC16[Run Escalation]
     end
 
     E --- UC1
@@ -64,23 +64,23 @@ graph LR
     M --- UC16
 ```
 
-## Use Case Açıklamaları
+## Use Case Descriptions
 
-| Use Case | Aktörler | Açıklama |
-|----------|----------|----------|
-| UC1 — Sisteme Giriş Yap | Tümü | Kullanıcı adı ve şifre ile form-based giriş |
-| UC2 — Kayıt Ol | Employee | Yeni kullanıcı hesabı oluşturma |
-| UC3 — Talep Oluştur | Employee | Kategori, öncelik ve açıklama ile IT destek talebi açma |
-| UC4 — Taleplerimi Görüntüle | Employee, Technician | Kendi taleplerini / atanmış talepleri listeleme |
-| UC5 — Talep Detayını Gör | Tümü | Talep bilgileri, durum, SLA, yorumlar ve audit log görüntüleme |
-| UC6 — Yorum Ekle | Tümü | Talep detayına genel yorum ekleme |
-| UC7 — Bildirim Görüntüle | Tümü | Uygulama içi bildirimleri listeleme |
-| UC8 — Bildirim Okundu İşaretle | Tümü | Tek veya toplu okundu işaretleme |
-| UC9 — Durum Değiştir | Technician, Manager | Talep durumunu state machine kurallarına göre değiştirme |
-| UC10 — Çözüm Notu Ekle | Technician | RESOLVED durumuna geçerken çözüm açıklaması ekleme |
-| UC11 — Dahili Not Ekle | Technician, Manager | Sadece yetkili rollerin görebildiği internal note ekleme |
-| UC12 — Teknisyen Ata | Manager | Talebe teknisyen atama veya yeniden atama |
-| UC13 — Kanban Panosu | Tümü | Talepleri durum sütunlarına göre pano görünümünde izleme |
-| UC14 — Raporları Görüntüle | Manager | KPI kartları, cycle time, SLA uyum oranı, iş yükü |
-| UC15 — Audit Log Görüntüle | Manager | Tüm durum değişiklikleri ve önemli işlemlerin kaydını görme |
-| UC16 — Eskalasyon Çalıştır | Manager | SLA durumuna göre otomatik öncelik yükseltme tetikleme |
+| Use Case | Actors | Description |
+|----------|--------|-------------|
+| UC1 — Log In | All | Form-based login with username and password |
+| UC2 — Register | Employee | Create a new user account |
+| UC3 — Create Request | Employee | Open an IT support request with category, priority and description |
+| UC4 — View My Requests | Employee, Technician | List own requests / assigned requests |
+| UC5 — View Request Details | All | View request information, status, SLA, comments and audit log |
+| UC6 — Add Comment | All | Add a public comment to the request details |
+| UC7 — View Notifications | All | List in-app notifications |
+| UC8 — Mark Notification as Read | All | Mark single or bulk notifications as read |
+| UC9 — Change Status | Technician, Manager | Change request status according to state machine rules |
+| UC10 — Add Resolution Notes | Technician | Add resolution description when transitioning to RESOLVED status |
+| UC11 — Add Internal Note | Technician, Manager | Add an internal note visible only to authorized roles |
+| UC12 — Assign Technician | Manager | Assign or reassign a technician to a request |
+| UC13 — Kanban Board | All | Monitor requests in a board view by status columns |
+| UC14 — View Reports | Manager | KPI cards, cycle time, SLA compliance rate, workload |
+| UC15 — View Audit Log | Manager | View the record of all status changes and significant actions |
+| UC16 — Run Escalation | Manager | Trigger automatic priority escalation based on SLA status |

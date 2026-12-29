@@ -1,17 +1,17 @@
-# Mimari Diyagramı (Architecture / Component Diagram)
+# Architecture / Component Diagram
 
-## Katmanlı Mimari (Layered Architecture)
+## Layered Architecture
 
 ```mermaid
 graph TB
-    subgraph Client["İstemci Katmanı (Client Layer)"]
-        Browser["Web Tarayıcı"]
+    subgraph Client["Client Layer"]
+        Browser["Web Browser"]
     end
 
-    subgraph Presentation["Sunum Katmanı (Presentation Layer)"]
-        TC["Thymeleaf Şablonları"]
+    subgraph Presentation["Presentation Layer"]
+        TC["Thymeleaf Templates"]
         SC["Spring Security<br/>Filter Chain"]
-        subgraph Controllers["Controller'lar"]
+        subgraph Controllers["Controllers"]
             AC["AuthController"]
             DBC["DashboardController"]
             SRC["ServiceRequestController"]
@@ -20,8 +20,8 @@ graph TB
         end
     end
 
-    subgraph Business["İş Mantığı Katmanı (Business Layer)"]
-        subgraph Services["Servisler"]
+    subgraph Business["Business Layer"]
+        subgraph Services["Services"]
             US["UserService"]
             SRS["ServiceRequestService"]
             STS["StatusTransitionService"]
@@ -33,8 +33,8 @@ graph TB
         end
     end
 
-    subgraph Data["Veri Erişim Katmanı (Data Access Layer)"]
-        subgraph Repositories["Repository'ler (Spring Data JPA)"]
+    subgraph Data["Data Access Layer"]
+        subgraph Repositories["Repositories (Spring Data JPA)"]
             UR["UserRepository"]
             SRR["ServiceRequestRepository"]
             ALR["AuditLogRepository"]
@@ -43,7 +43,7 @@ graph TB
         end
     end
 
-    subgraph Database["Veritabanı Katmanı"]
+    subgraph Database["Database Layer"]
         PG["PostgreSQL 16<br/>(Production)"]
         H2["H2 Database<br/>(Test)"]
     end
@@ -77,23 +77,23 @@ graph TB
     Repositories -.->|Test Profile| H2
 ```
 
-## Bileşen Bağımlılıkları
+## Component Dependencies
 
 ```mermaid
 graph LR
-    subgraph Core["Çekirdek Bileşenler"]
+    subgraph Core["Core Components"]
         SRS["ServiceRequestService"]
         STS["StatusTransitionService"]
         SLAS["SlaService"]
     end
 
-    subgraph Support["Destek Bileşenleri"]
+    subgraph Support["Support Components"]
         NS["NotificationService"]
         CMS["CommentService"]
         ALS["AuditLogService"]
     end
 
-    subgraph Security["Güvenlik"]
+    subgraph Security["Security"]
         SC["SecurityConfig"]
         US["UserService"]
     end

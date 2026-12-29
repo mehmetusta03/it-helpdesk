@@ -1,12 +1,12 @@
-# ER Diyagramı (Entity-Relationship Diagram)
+# ER Diagram (Entity-Relationship Diagram)
 
-## Veritabanı Varlık-İlişki Modeli
+## Database Entity-Relationship Model
 
 ```mermaid
 erDiagram
     USERS {
         bigint id PK
-        varchar username UK "Benzersiz kullanıcı adı"
+        varchar username UK "Unique username"
         varchar password "BCrypt hash"
         varchar full_name
         varchar role "EMPLOYEE | TECHNICIAN | MANAGER"
@@ -56,19 +56,19 @@ erDiagram
     COMMENTS {
         bigint id PK
         text content
-        boolean internal "default false — dahili not"
+        boolean internal "default false — internal note"
         timestamp created_at
         timestamp updated_at
         bigint author_id FK
         bigint service_request_id FK
     }
 
-    USERS ||--o{ SERVICE_REQUESTS : "oluşturur (requester)"
-    USERS ||--o{ SERVICE_REQUESTS : "atanır (technician)"
-    USERS ||--o{ AUDIT_LOGS : "gerçekleştirir"
-    USERS ||--o{ NOTIFICATIONS : "alır (recipient)"
-    USERS ||--o{ COMMENTS : "yazar (author)"
-    SERVICE_REQUESTS ||--o{ NOTIFICATIONS : "ilişkili talep"
-    SERVICE_REQUESTS ||--o{ COMMENTS : "yorumlar"
-    SERVICE_REQUESTS ||--o{ AUDIT_LOGS : "denetim kaydı"
+    USERS ||--o{ SERVICE_REQUESTS : "creates (requester)"
+    USERS ||--o{ SERVICE_REQUESTS : "assigned to (technician)"
+    USERS ||--o{ AUDIT_LOGS : "performs"
+    USERS ||--o{ NOTIFICATIONS : "receives (recipient)"
+    USERS ||--o{ COMMENTS : "writes (author)"
+    SERVICE_REQUESTS ||--o{ NOTIFICATIONS : "related request"
+    SERVICE_REQUESTS ||--o{ COMMENTS : "comments"
+    SERVICE_REQUESTS ||--o{ AUDIT_LOGS : "audit log"
 ```
