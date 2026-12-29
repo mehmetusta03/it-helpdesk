@@ -52,6 +52,20 @@ Running `mvn -B clean verify` with Java 17 resulted in 165 passing tests. The co
 
 AI-assisted implementation and verification are documented in the report; individual review and explanation remain the student's responsibility.
 
+## Activity Breakdown
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design | 6 | 11% |
+| Implementation | 16 | 30% |
+| Testing | 24 | 44% |
+| Code Review | 8 | 15% |
+
+- **Requirements & Design:** Domain model and repository structure review, test framework infrastructure analysis, SRS traceability updates (issues 8 & 9)
+- **Implementation:** Notification service development (SLA warning, breach, priority escalation), email service integration (Spring Mail, event templates, user preferences), bug fixes for notification recipient ownership and REOPENED board column
+- **Testing:** Service layer tests, edge case scenarios, ReportingService/EscalationService/AuditLog tests, integration test suite (MockMvc lifecycle, authorization, filters, pagination), performance tests (1,000 requests, 30 measurements), JaCoCo coverage improvement (line 84.67% → 93.10%, branch 72.54% → 81.34%), regression tests (6 HTTP + 2 unit), TDD Cycle 3 (ReopenCountEntity)
+- **Code Review:** Code reviews, refactoring sessions, weekly review meetings
+
 ## Commit Schedule
 
 | Day | Planned Work |

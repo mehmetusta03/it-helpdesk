@@ -48,6 +48,20 @@
 - [x] SRS documentation (final)
 - [x] Project presentation preparation
 
+## Activity Breakdown
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design | 12 | 22% |
+| Implementation | 14 | 26% |
+| Testing | 10 | 19% |
+| Code Review | 18 | 33% |
+
+- **Requirements & Design:** SRS documentation (initial draft and final version), API documentation (Swagger/OpenAPI), deployment guide writing, project presentation preparation, Jira sprint reporting
+- **Implementation:** Docker and deployment configuration, CI/CD pipeline maintenance, automated deployment scripts (Bash + PowerShell), Docker multi-stage build optimization, security scanning integration (Gitleaks, CodeQL, Trivy), monitoring and logging configuration (Prometheus, Grafana)
+- **Testing:** Deployment testing across environments, Docker environment test runs, PostgreSQL configuration verification, TDD Cycle 4 (ResolutionNotesController)
+- **Code Review:** Database migration management, Jira board tracking and reporting, PR reviews, weekly documentation reviews, final verification record
+
 ## Commit Schedule
 
 | Day | Planned Work |

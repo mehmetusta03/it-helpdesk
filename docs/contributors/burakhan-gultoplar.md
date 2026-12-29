@@ -53,6 +53,20 @@
 - [x] Presentation outline preparation
 - [x] User interface documentation
 
+## Activity Breakdown
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design | 8 | 15% |
+| Implementation | 24 | 44% |
+| Testing | 14 | 26% |
+| Code Review | 8 | 15% |
+
+- **Requirements & Design:** UI wireframe designs (Week 1), responsive design specifications, WCAG 2.1 AA accessibility criteria review, UX improvement proposals
+- **Implementation:** Thymeleaf template development, CSS/JS frontend work, dashboard and reporting page UI, profile page (ProfileController, profile.html), navbar updates, breadcrumbs, inline style cleanup, form validation consistency
+- **Testing:** Cross-browser testing with Playwright (78 tests across Chromium, Firefox, WebKit, mobile Chrome, mobile Safari), axe-core automated accessibility scanning (11 pages × 5 browser profiles), UiAccessibilityTest regression test (8 MockMvc tests)
+- **Code Review:** PR reviews, Jira board updates, weekly code review sessions
+
 ## Commit Schedule
 
 | Day | Planned Work |
