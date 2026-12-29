@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Kullanıcılar')}">
+    <title>Kullanıcılar - IT Help Desk</title>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/layout :: navbar('users')}"></header>
+
+<main id="main" class="container" tabindex="-1">
+    <th:block th:replace="~{fragments/layout :: alerts}"></th:block>
+
+    <h1 class="page-title">Kullanıcılar</h1>
+    <p class="text-muted">Yeni hesaplar çalışan (EMPLOYEE) rolüyle açılır. Rol değişikliği, kişinin bir sonraki girişinde geçerli olur.</p>
+
+    <div class="table-wrapper" tabindex="0" role="region" aria-label="Kullanıcı tablosu">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th scope="col">Ad Soyad</th>
+                    <th scope="col">Kullanıcı Adı</th>
+                    <th scope="col">Rol</th>
+                    <th scope="col">Rolü Değiştir</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${users}">
+                    <td th:text="${u.fullName}"></td>
+                    <td th:text="${u.username}"></td>
+                    <td th:text="${u.role}"></td>
+                    <td>
+                        <span th:if="${u.id == user.id}" class="text-muted">Kendi hesabınız</span>
+                        <form th:unless="${u.id == user.id}" class="role-form" method="post"
+                              th:action="@{/manager/users/{id}/role(id=${u.id})}">
+                            <select name="role" th:aria-label="${'Rol: ' + u.fullName}">
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                        th:selected="${r == u.role}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm"
+                                    th:aria-label="${'Rolü kaydet: ' + u.fullName}">Kaydet</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

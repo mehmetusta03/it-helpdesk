@@ -13,7 +13,7 @@
 <!--/* Klavye ve ekran okuyucu kullanıcıları menüyü atlayıp doğrudan içeriğe geçebilir. */-->
 <a th:fragment="skip-link" class="skip-link" href="#main">İçeriğe geç</a>
 
-<!--/* active: dashboard | kanban | new-request | notifications | reports | audit | profile */-->
+<!--/* active: dashboard | kanban | new-request | notifications | reports | audit | users | profile */-->
 <header th:fragment="navbar(active)" class="navbar">
     <a class="nav-brand" th:href="@{/dashboard}"><span aria-hidden="true">🎫</span> IT Help Desk</a>
     <nav class="nav-links" aria-label="Ana menü" th:with="unread=${navUnreadCount != null ? navUnreadCount : 0}">
@@ -35,6 +35,8 @@
                th:aria-current="${active == 'reports'} ? 'page'">Raporlar</a>
             <a th:href="@{/manager/reports/audit}" th:classappend="${active == 'audit'} ? 'active'"
                th:aria-current="${active == 'audit'} ? 'page'">Denetim Kayıtları</a>
+            <a th:href="@{/manager/users}" th:classappend="${active == 'users'} ? 'active'"
+               th:aria-current="${active == 'users'} ? 'page'">Kullanıcılar</a>
         </th:block>
         <a th:href="@{/profile}" class="nav-user" th:classappend="${active == 'profile'} ? 'active'"
            th:aria-current="${active == 'profile'} ? 'page'">

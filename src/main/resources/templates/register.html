@@ -26,13 +26,6 @@
                        autocomplete="new-password" aria-describedby="password-help">
                 <small id="password-help" class="form-help">En az 8 karakter olmalıdır.</small>
             </div>
-            <div class="form-group">
-                <label for="role">Rol</label>
-                <select id="role" name="role" required>
-                    <option value="">Seçiniz...</option>
-                    <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
-                </select>
-            </div>
             <button type="submit" class="btn btn-primary btn-block">Kayıt Ol</button>
         </form>
 

@@ -59,6 +59,7 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequest, 
             Pageable pageable
     );
 
+    boolean existsByAssignedTechnicianAndStatusNot(User technician, RequestStatus status);
     long countByStatus(RequestStatus status);
     long countBySlaStatus(SlaStatus slaStatus);
     long countBySlaStatusAndStatusIn(SlaStatus slaStatus, Collection<RequestStatus> statuses);
