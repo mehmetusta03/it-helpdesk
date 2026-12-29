@@ -73,7 +73,9 @@ class FinalUiPolishTest {
         assertThat(form).contains("value=\"HARDWARE\">Donanım</option>")
                 .contains("value=\"CRITICAL\">Kritik (SLA: 4 saat)</option>");
         String register = mvc.perform(get("/register")).andReturn().getResponse().getContentAsString();
-        assertThat(register).contains("value=\"TECHNICIAN\">Teknisyen</option>");
+        assertThat(register).doesNotContain("name=\"role\""); // every registration is an EMPLOYEE
+        String accounts = html("/manager/users", manager);
+        assertThat(accounts).contains("value=\"TECHNICIAN\">Teknisyen</option>");
     }
 
     @Test

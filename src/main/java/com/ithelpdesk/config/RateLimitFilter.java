@@ -3,6 +3,7 @@ package com.ithelpdesk.config;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -17,12 +18,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Component
 public class RateLimitFilter implements Filter {
 
-    private static final int MAX_REQUESTS_PER_WINDOW = 100;
     private static final long WINDOW_MS = 60_000; // 1 minute
 
+    private final int maxRequestsPerWindow;
     private final Map<String, RateBucket> buckets = new ConcurrentHashMap<>();
     private volatile long lastCleanup = System.currentTimeMillis();
     private static final long CLEANUP_INTERVAL_MS = 300_000; // 5 minutes
+
+    public RateLimitFilter(@Value("${helpdesk.rate-limit.max-requests:100}") int maxRequestsPerWindow) {
+        this.maxRequestsPerWindow = maxRequestsPerWindow;
+    }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -36,7 +41,7 @@ public class RateLimitFilter implements Filter {
 
         RateBucket bucket = buckets.computeIfAbsent(clientIp, k -> new RateBucket());
 
-        if (bucket.isAllowed()) {
+        if (bucket.isAllowed(maxRequestsPerWindow)) {
             chain.doFilter(request, response);
         } else {
             HttpServletResponse httpResponse = (HttpServletResponse) response;
@@ -75,7 +80,7 @@ public class RateLimitFilter implements Filter {
         private final AtomicInteger count = new AtomicInteger(0);
         private volatile long windowStart = System.currentTimeMillis();
 
-        boolean isAllowed() {
+        boolean isAllowed(int maxRequests) {
             long now = System.currentTimeMillis();
             if (now - windowStart > WINDOW_MS) {
                 // Reset window
@@ -86,7 +91,7 @@ public class RateLimitFilter implements Filter {
                     }
                 }
             }
-            return count.incrementAndGet() <= MAX_REQUESTS_PER_WINDOW;
+            return count.incrementAndGet() <= maxRequests;
         }
     }
 }

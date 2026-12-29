@@ -27,11 +27,11 @@
                     <td th:text="${account.fullName}"></td>
                     <td th:text="${account.username}"></td>
                     <td>
-                        <span th:if="${account.username == currentUsername}" th:text="${account.role + ' (siz)'}"></span>
+                        <span th:if="${account.username == currentUsername}" th:text="${ui.label(account.role) + ' (siz)'}"></span>
                         <form th:unless="${account.username == currentUsername}" method="post"
                               th:action="@{/manager/users/{id}/role(id=${account.id})}">
                             <select name="role" th:aria-label="${'Rol: ' + account.fullName}">
-                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${ui.label(r)}"
                                         th:selected="${r == account.role}"></option>
                             </select>
                             <button type="submit" class="btn btn-primary btn-sm"

@@ -300,7 +300,7 @@ replace that password or token.
 | `password authentication failed for user` | The volume was created earlier with a different password | Make the password in the database match the one in `.env` (section 4, "Changing the database password"). If you do not need the data, `docker compose down -v` |
 | Dependencies cannot be downloaded during the build | Internet / proxy problem | Check the connection and try `docker compose build --no-cache` |
 | Cannot sign in | The database is empty and has no users | In development, try the demo users (`password123`); production has no demo users, so create the first manager account through `.env` (section 3). Check for errors with `docker compose logs app` |
-| `429 - Çok Fazla İstek` (Too Many Requests) | More than 100 requests per minute came from the same IP address (CSS and JS files also count) | Wait one minute. The limit is fixed in `RateLimitFilter` and cannot be changed with an environment variable |
+| `429 - Çok Fazla İstek` (Too Many Requests) | More than 100 requests per minute came from the same IP address (CSS and JS files also count) | Wait one minute. The default limit is set in `RateLimitFilter` (`helpdesk.rate-limit.max-requests`); `docker-compose.yml` does not pass a variable for it |
 | `Detected applied migration not resolved locally: 1.1` | A development database is used with the production settings and a new migration was added | Install production with an empty volume (section 3) |
 | `Schema-validation: missing column/table` | An entity changed but no migration was added | Add a new `V<n>__...sql` under `db/migration` (section 6) |
 | `Validate failed: Migration checksum mismatch` | An applied migration file was changed | Restore the file and write the change as a new migration |

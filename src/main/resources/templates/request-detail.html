@@ -54,7 +54,7 @@
                     <div th:if="${responseStatus != null}" class="detail-row">
                         <dt class="detail-label">İlk Yanıt</dt>
                         <dd><span class="badge" th:classappend="${'badge-' + responseStatus.name().toLowerCase().replace('_','-')}"
-                                  th:text="${responseStatus}"></span>
+                                  th:text="${ui.label(responseStatus)}"></span>
                             <span th:text="${request.firstRespondedAt != null
                                     ? #temporals.format(request.firstRespondedAt, 'dd.MM.yyyy HH:mm')
                                     : 'Son tarih: ' + #temporals.format(request.responseDeadline, 'dd.MM.yyyy HH:mm')}"></span></dd>
