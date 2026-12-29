@@ -35,7 +35,7 @@ class AuthControllerTest {
         mvc.perform(get("/register"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("register"))
-                .andExpect(model().attribute("roles", arrayContaining(Role.values())));
+                .andExpect(model().attribute("roles", arrayContaining(Role.EMPLOYEE, Role.TECHNICIAN)));
     }
 
     @Test
