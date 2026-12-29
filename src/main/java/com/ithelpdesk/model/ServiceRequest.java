@@ -40,6 +40,8 @@ public class ServiceRequest {
     private LocalDateTime resolvedAt;
     private LocalDateTime closedAt;
 
+    private int reopenCount = 0;
+
     @ManyToOne
     @JoinColumn(name = "requester_id")
     private User requester;
@@ -102,4 +104,8 @@ public class ServiceRequest {
 
     public User getAssignedTechnician() { return assignedTechnician; }
     public void setAssignedTechnician(User assignedTechnician) { this.assignedTechnician = assignedTechnician; }
+
+    public int getReopenCount() { return reopenCount; }
+    public void setReopenCount(int reopenCount) { this.reopenCount = reopenCount; }
+    public void incrementReopenCount() { this.reopenCount++; }
 }

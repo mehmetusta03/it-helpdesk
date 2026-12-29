@@ -111,10 +111,29 @@ public class ServiceRequestService {
 
     // --- Status Transition ---
 
+    private static final int MAX_REOPEN_COUNT = 3;
+
     public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole, User performedBy) {
         ServiceRequest request = getById(requestId);
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
+
+        // Enforce resolution notes before resolving
+        if (newStatus == RequestStatus.RESOLVED) {
+            if (request.getResolutionNotes() == null || request.getResolutionNotes().isBlank()) {
+                throw new InvalidTransitionException(
+                        "Resolution notes are required before resolving a request");
+            }
+        }
+
+        // Enforce reopen limit
+        if (newStatus == RequestStatus.REOPENED) {
+            if (request.getReopenCount() >= MAX_REOPEN_COUNT) {
+                throw new InvalidTransitionException(
+                        "Request has already been reopened " + MAX_REOPEN_COUNT
+                                + " times. Maximum reopen limit reached.");
+            }
+        }
 
         request.setStatus(newStatus);
 
@@ -128,6 +147,7 @@ public class ServiceRequestService {
         }
 
         if (newStatus == RequestStatus.REOPENED) {
+            request.incrementReopenCount();
             request.setResolvedAt(null);
             request.setClosedAt(null);
             request.setSlaStatus(SlaStatus.ON_TRACK);
