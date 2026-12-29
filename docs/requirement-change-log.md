@@ -52,3 +52,20 @@
 | **Decision** | Approved — implemented in Week 6 TDD cycle |
 | **Implementation Status** | Complete. TDD Cycles #2 and #4 (Red: da979ec, Green: 99f703e). |
 | **Regression Evidence** | Existing state transition tests pass. New tests verify that the 4th reopen attempt is rejected. |
+
+---
+
+### CR-04: Access to Requests Limited to the People Involved
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-04 |
+| **Requester** | Team (gap audit of 28 December 2026; Jira KAN-35, KAN-36) |
+| **Date** | 30 December 2026 |
+| **Reason** | A technician could process a request assigned to someone else. An employee could open, comment on, close and reopen another person's request. |
+| **Affected Requirements** | Modified: FR-12, FR-14, FR-23, FR-60, FR-100 |
+| **Old Rule** | Any technician could start and resolve any request. Any signed-in user could open, close and reopen any request and saw all requests on the boards. |
+| **New Rule** | Assigned technician or manager: start, resolve, write the resolution note. Requester or manager: close, reopen. Employees see only their own requests. Technicians may view every request, because they share one queue. |
+| **Impact Analysis** | StatusTransitionService, ServiceRequestService, two controllers and the detail page. No database change. |
+| **Changed Tests** | New: RequestAccessIntegrationTest (12 tests). Four existing test classes now name the acting user or assign the technician first: ServiceRequestWorkflowIntegrationTest, AuditLogIntegrationTest, ReopenLimitTest, ResolutionNotesRequiredTest. Week6RegressionTest passes the author of the note. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |
