@@ -262,7 +262,8 @@ and on every PR to `main`:
 | Docker Image Build Check | Builds the Docker image if tests pass. The image is not pushed to any registry |
 
 CI does not automatically deploy to a server. New versions are deployed by running the deploy script on the server (section 13).
-Browser tests (`ui-tests/`) are not run in CI; they are run manually.
+CI starts the application with Docker Compose and runs the request lifecycle (`scripts/smoke/lifecycle.py`)
+and the browser tests (`ui-tests/`) in Chromium, Firefox and mobile Chrome. WebKit is run manually.
 
 ### Security Scanning
 A separate workflow (`.github/workflows/security.yml`) runs on the same pushes and PRs, and also every Monday at 06:00 (TRT):
