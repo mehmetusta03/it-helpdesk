@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.2 (final)
+**Version:** 1.3 (final)
 **Date:** 29 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -195,9 +195,9 @@ An actor being connected to a group means they can use all use cases in that gro
 | UC7 Manage notifications | All | Listing, marking as read, deleting, email address | FR-94, FR-115 |
 | UC8 Manage profile | All | Full name, email preference, and password | FR-120 – FR-124 |
 | UC9 View Kanban board | All | Track requests in status columns | FR-60 |
-| UC10 Close / reopen request | All | Move a RESOLVED request to CLOSED or REOPENED | FR-21 |
-| UC11 Start work / resolve | Technician, Manager | IN_PROGRESS and RESOLVED transitions | FR-21, FR-23 |
-| UC12 Add resolution note | Technician, Manager | Document the resolution performed | FR-14 |
+| UC10 Close / reopen request | Requester, Manager | Move a RESOLVED request to CLOSED or REOPENED | FR-21 |
+| UC11 Start work / resolve | Assigned technician, Manager | IN_PROGRESS and RESOLVED transitions | FR-21, FR-23 |
+| UC12 Add resolution note | Assigned technician, Manager | Document the resolution performed | FR-14 |
 | UC13 Add internal note | Technician, Manager | Note not visible to employees | FR-101, FR-102 |
 | UC14 Assign technician | Manager | Assign and reassign | FR-30, FR-31 |
 | UC15 View reports | Manager | KPIs, flow metrics, SLA compliance | FR-70 – FR-75 |
@@ -411,9 +411,9 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 |---|---|
 | FR-10 | Users shall be able to create a request with description, category (HARDWARE, SOFTWARE, ACCESS, NETWORK), and priority (`/requests/new`). |
 | FR-11 | A new request shall be created in OPEN status; the creating user shall be recorded as the `requester`. |
-| FR-12 | Authorized users shall be able to view request details (`/requests/{id}`). **Partial:** no ownership check (Section 9, item 6). |
+| FR-12 | Users shall be able to view request details (`/requests/{id}`). An EMPLOYEE may open only their own requests. A TECHNICIAN may open every request, because technicians share one queue. A MANAGER may open every request. |
 | FR-13 | The main page shall list by role: EMPLOYEE sees their own requests, TECHNICIAN sees assigned requests, MANAGER sees all requests. Filtering by status, priority, category, and SLA status shall also be available. **Partial:** filtering exists in the service layer but not in the UI (item 13). |
-| FR-14 | TECHNICIAN and MANAGER shall be able to add resolution notes (`/requests/{id}/resolve`). Resolution notes are required before a request can be marked as RESOLVED; the system rejects the transition if notes are null or blank. |
+| FR-14 | The assigned TECHNICIAN and a MANAGER shall be able to add resolution notes (`/requests/{id}/resolve`). Resolution notes are required before a request can be marked as RESOLVED; the system rejects the transition if notes are null or blank. |
 | FR-15 | Request lists (default 10) and notifications (default 20) shall be paginated, with the newest record first. |
 
 ### 4.3 State Machine (Workflow)
@@ -422,7 +422,7 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | FR-20 | Request statuses: OPEN, IN_PROGRESS, RESOLVED, CLOSED, REOPENED. |
 | FR-21 | Valid transitions: OPEN → IN_PROGRESS; IN_PROGRESS → RESOLVED; RESOLVED → CLOSED or REOPENED; REOPENED → IN_PROGRESS. CLOSED is a terminal state. A request may be reopened a maximum of 3 times; beyond that limit the system rejects the transition. |
 | FR-22 | Invalid transition attempts shall be rejected with an error message. |
-| FR-23 | The EMPLOYEE role shall not be able to move a request to IN_PROGRESS or RESOLVED status. |
+| FR-23 | Only the assigned TECHNICIAN or a MANAGER may move a request to IN_PROGRESS or RESOLVED. Only the requester or a MANAGER may move it to CLOSED or REOPENED. |
 | FR-24 | Every status change shall be written to the audit log. |
 
 ```
@@ -460,7 +460,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.7 Kanban Board
 | ID | Requirement |
 |---|---|
-| FR-60 | The system shall display requests on a Kanban board organized by status columns (`/dashboard`, `/kanban`). All five statuses, including REOPENED, now appear in dedicated columns (issue 9 resolved; Week6RegressionTest). |
+| FR-60 | The system shall display requests on a Kanban board organized by status columns (`/dashboard`, `/kanban`). All five statuses, including REOPENED, now appear in dedicated columns (issue 9 resolved; Week6RegressionTest). An EMPLOYEE sees only their own requests on both boards. |
 
 ### 4.8 Reporting (MANAGER)
 | ID | Requirement |
@@ -494,7 +494,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.11 Comment and Internal Note System (KAN-22)
 | ID | Requirement |
 |---|---|
-| FR-100 | Users shall be able to add comments from the request detail page. |
+| FR-100 | Users shall be able to add comments to the requests they may view (FR-12). |
 | FR-101 | TECHNICIAN and MANAGER shall be able to create internal notes; EMPLOYEE shall not. |
 | FR-102 | Internal notes shall be visible only to TECHNICIAN and MANAGER roles; EMPLOYEE shall not see internal notes. |
 | FR-103 | When a comment is added, notifications shall be sent to the relevant users (for internal notes, only to the technician). |
@@ -901,7 +901,7 @@ These values measure the query only on an in-memory database; this is not a Post
 |---|---|---|
 | FR-01 – FR-07 | SecurityConfig, AuthController, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, Playwright (logout) |
 | FR-10 – FR-15 | ServiceRequestController, DashboardController, ServiceRequestService | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest |
-| FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest |
+| FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest, RequestAccessIntegrationTest |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-40 – FR-43 | SlaService, SlaNotificationScheduler | SlaServiceTest, NotificationIntegrationTest |
 | FR-50 – FR-56 | EscalationService | EscalationServiceTest |
@@ -925,16 +925,16 @@ through hands-on testing of the application; others are based on code review and
 are consistent with previous versions. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
 Items 5 (manager role restriction) and the resolution notes requirement were fixed in the 29 December TDD update.
 
-**Priority recommendation:** Items 6, 1, 10, and 11 should be addressed before production use.
+**Priority recommendation:** Items 10 and 11 should be addressed before production use.
 
 | # | Issue | Status | Description |
 |---:|---|---|---|
-| 1 | Status and resolution note authorization | **Open** | A technician can change the status of a request not assigned to them. Any employee can reopen another person's resolved request. `/requests/{id}/resolve` does not enforce role checks: although hidden in the UI, an employee can write a resolution note via a direct request. |
+| 1 | Status and resolution note authorization | Resolved | Status changes and resolution notes are limited to the assigned technician, the requester and the manager (FR-14, FR-23; KAN-35, RequestAccessIntegrationTest). |
 | 2 | Schema management | Resolved | Flyway was added (Section 5.3). |
 | 3 | Escalation trigger | Partially resolved | SLA refresh runs via a scheduled task. Priority escalation is triggered only by a manager manually. |
 | 4 | Test coverage | Resolved | The 80% target was exceeded: line coverage is 93.7% (Section 8.1). |
 | 5 | Role selection at registration | **Fixed** | The `/register` page now allows only EMPLOYEE and TECHNICIAN roles; MANAGER is blocked at both the form and server side. Minimum 8-character password is enforced only in the browser during registration. |
-| 6 | Request detail access | **Open** | Any logged-in user can view another user's request, activity history, and non-internal comments. |
+| 6 | Request detail access | Resolved | Employees can open, comment on and see on the boards only their own requests (FR-12, FR-60; KAN-36, RequestAccessIntegrationTest). |
 | 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
 | 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
@@ -958,3 +958,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.0 | 28 December 2026 | Final version (KAN-32): use case model (Section 3), architecture diagrams (Section 7), and test report (Section 8) added; Week 5 outputs processed (FR-07, FR-15, FR-56, FR-140–146, NFR-12–21); requirements cross-referenced with code and **Partial** matches marked; old Sections 3-8 renumbered to 4-10; open issues updated (4 resolved, 9-15 new) |
 | 1.1 | 29 December 2026 | English translation; updated to reflect TDD fixes: resolution notes required before RESOLVED (FR-14), reopen limit of 3 (FR-21), MANAGER role blocked at registration (FR-03, item 5 fixed); V2 migration (reopenCount) noted in Section 5.1 and 5.3 |
 | 1.2 | 29 December 2026 | Added stakeholder analysis (Section 1.6), elicitation techniques (Section 1.7), acceptance criteria in Given–When–Then format (Section 3.4), user requirements UR-01–UR-06 (Section 3.5), extended requirement attributes (Section 4.16), SLA decision table (Section 4.17), form-based specifications for Create Request and Register (Section 4.18) |
+| 1.3 | 30 December 2026 | Access rules (KAN-35, KAN-36): FR-12, FR-14, FR-23, FR-60, FR-100 and UC10–UC12 changed; open issues 1 and 6 resolved |

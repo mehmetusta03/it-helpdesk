@@ -37,9 +37,12 @@ class ReopenLimitTest {
     @Mock private NotificationService notificationService;
 
     private ServiceRequestService service;
+    private User owner;
 
     @BeforeEach
     void setUp() {
+        owner = new User("owner", "test-pass", "Request Owner", Role.EMPLOYEE);
+        owner.setId(10L);
         StatusTransitionService transitionService = new StatusTransitionService();
         service = new ServiceRequestService(requestRepo, userRepo, slaService,
                 transitionService, auditLogService, notificationService);
@@ -53,6 +56,7 @@ class ReopenLimitTest {
         req.setDescription("VPN connection issue");
         req.setCategory(RequestCategory.NETWORK);
         req.setSlaDeadline(LocalDateTime.now().plusHours(8));
+        req.setRequester(owner);
         req.setReopenCount(reopenCount);
         return req;
     }
@@ -64,7 +68,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
 
         InvalidTransitionException ex = assertThrows(InvalidTransitionException.class, () ->
-                service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null));
+                service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, owner));
 
         assertTrue(ex.getMessage().contains("Maximum reopen limit reached"));
     }
@@ -76,7 +80,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null);
+        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, owner);
 
         assertEquals(RequestStatus.REOPENED, result.getStatus());
         assertEquals(3, result.getReopenCount());
@@ -89,7 +93,7 @@ class ReopenLimitTest {
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
         when(requestRepo.save(any())).thenAnswer(i -> i.getArgument(0));
 
-        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, null);
+        ServiceRequest result = service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, owner);
 
         assertEquals(1, result.getReopenCount());
     }

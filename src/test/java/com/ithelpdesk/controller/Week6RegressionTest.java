@@ -99,7 +99,7 @@ class Week6RegressionTest {
         requestService.assignTechnician(id, technician.getId(), Role.MANAGER, manager);
         change(id, technician, RequestStatus.IN_PROGRESS);
         // Add resolution notes before resolving (required by business rule)
-        requestService.addResolutionNotes(id, "Issue resolved during regression test");
+        requestService.addResolutionNotes(id, "Issue resolved during regression test", technician);
         change(id, technician, RequestStatus.RESOLVED);
         change(id, owner, RequestStatus.REOPENED);
         em.flush(); em.clear();

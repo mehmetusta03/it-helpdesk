@@ -6,16 +6,14 @@
 stateDiagram-v2
     [*] --> OPEN : Request created
 
-    OPEN --> IN_PROGRESS : Technician assigned
-    OPEN --> CLOSED : Cancelled (Manager)
+    OPEN --> IN_PROGRESS : Assigned technician starts work
 
-    IN_PROGRESS --> RESOLVED : Technician reported resolution
-    IN_PROGRESS --> OPEN : Technician assignment removed
+    IN_PROGRESS --> RESOLVED : Resolution note written, work finished
 
-    RESOLVED --> CLOSED : Employee approved / auto-closed
-    RESOLVED --> REOPENED : Employee reopened
+    RESOLVED --> CLOSED : Requester accepts
+    RESOLVED --> REOPENED : Requester rejects (at most 3 times)
 
-    REOPENED --> IN_PROGRESS : Technician reassigned
+    REOPENED --> IN_PROGRESS : Assigned technician resumes work
 
     CLOSED --> [*]
 
@@ -76,12 +74,12 @@ stateDiagram-v2
 
 ## Valid State Transitions Table
 
-| Current State | Target State | Trigger | Authorization |
+| Current State | Target State | Who | Condition |
 |---|---|---|---|
-| OPEN | IN_PROGRESS | Technician assignment | MANAGER |
-| OPEN | CLOSED | Request cancellation | MANAGER |
-| IN_PROGRESS | RESOLVED | Resolution report | TECHNICIAN |
-| IN_PROGRESS | OPEN | Assignment removal | MANAGER |
-| RESOLVED | CLOSED | Resolution approval | EMPLOYEE, MANAGER |
-| RESOLVED | REOPENED | Reopen request | EMPLOYEE |
-| REOPENED | IN_PROGRESS | Technician reassignment | MANAGER |
+| OPEN | IN_PROGRESS | Assigned technician, manager | none |
+| IN_PROGRESS | RESOLVED | Assigned technician, manager | Resolution note is not blank |
+| RESOLVED | CLOSED | Requester, manager | none |
+| RESOLVED | REOPENED | Requester, manager | Reopened fewer than 3 times |
+| REOPENED | IN_PROGRESS | Assigned technician, manager | none |
+
+Every other transition is rejected. Assigning a technician does not change the status.

@@ -11,7 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -69,6 +72,27 @@ public class ServiceRequestService {
                 .orElseThrow(() -> new IllegalArgumentException("Service request not found: " + id));
     }
 
+    /** Returns the request only if the viewer may see it. */
+    public ServiceRequest getVisibleTo(Long id, User viewer) {
+        ServiceRequest request = getById(id);
+        if (!transitionService.mayView(request, viewer)) {
+            throw new UnauthorizedActionException("Bu talebi görüntüleyemezsiniz.");
+        }
+        return request;
+    }
+
+    /** Statuses the user may choose for this request now. */
+    public List<RequestStatus> getAvailableTransitions(ServiceRequest request, User user) {
+        return Arrays.stream(RequestStatus.values())
+                .filter(target -> request.getStatus().canTransitionTo(target))
+                .filter(target -> transitionService.mayMoveTo(request, target, user))
+                .toList();
+    }
+
+    public boolean mayWriteResolution(ServiceRequest request, User user) {
+        return transitionService.mayWriteResolution(request, user);
+    }
+
     public List<ServiceRequest> getAll() {
         return requestRepository.findAll();
     }
@@ -117,6 +141,7 @@ public class ServiceRequestService {
         ServiceRequest request = getById(requestId);
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
+        transitionService.validateActor(request, newStatus, performedBy);
 
         // Enforce resolution notes before resolving
         if (newStatus == RequestStatus.RESOLVED) {
@@ -209,8 +234,11 @@ public class ServiceRequestService {
 
     // --- Update Resolution Notes ---
 
-    public ServiceRequest addResolutionNotes(Long requestId, String notes) {
+    public ServiceRequest addResolutionNotes(Long requestId, String notes, User author) {
         ServiceRequest request = getById(requestId);
+        if (!transitionService.mayWriteResolution(request, author)) {
+            throw new UnauthorizedActionException("Çözüm notu ekleme yetkiniz yok.");
+        }
         request.setResolutionNotes(notes);
         return requestRepository.save(request);
     }
@@ -246,6 +274,22 @@ public class ServiceRequestService {
                 requestRepository.findByStatus(RequestStatus.IN_PROGRESS),
                 requestRepository.findByStatus(RequestStatus.RESOLVED),
                 requestRepository.findByStatus(RequestStatus.CLOSED)
+        );
+    }
+
+    /** The board as the user may see it: employees get only their own requests. */
+    public KanbanBoard getKanbanBoard(User viewer) {
+        if (viewer.getRole() != Role.EMPLOYEE) {
+            return getKanbanBoard();
+        }
+        Map<RequestStatus, List<ServiceRequest>> own = requestRepository.findByRequester(viewer).stream()
+                .collect(Collectors.groupingBy(ServiceRequest::getStatus));
+        return new KanbanBoard(
+                own.getOrDefault(RequestStatus.OPEN, List.of()),
+                own.getOrDefault(RequestStatus.REOPENED, List.of()),
+                own.getOrDefault(RequestStatus.IN_PROGRESS, List.of()),
+                own.getOrDefault(RequestStatus.RESOLVED, List.of()),
+                own.getOrDefault(RequestStatus.CLOSED, List.of())
         );
     }
 

@@ -16,7 +16,8 @@ let ipCounter = 0;
  * sınırlar ve 5 tarayıcı aynı makineden çalışır. Ayrıca konsol hatalarını toplar.
  */
 export const test = base.extend<{ consoleErrors: string[] }>({
-  consoleErrors: async ({ page }, use, testInfo) => {
+  // auto: also for tests that do not name the fixture; otherwise they share one address and get HTTP 429.
+  consoleErrors: [async ({ page }, use, testInfo) => {
     ipCounter += 1;
     await page.setExtraHTTPHeaders({
       'X-Forwarded-For': `10.${testInfo.workerIndex % 250}.${Math.floor(ipCounter / 250) % 250}.${ipCounter % 250}`,
@@ -25,7 +26,7 @@ export const test = base.extend<{ consoleErrors: string[] }>({
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     page.on('pageerror', (err) => errors.push(err.message));
     await use(errors);
-  },
+  }, { auto: true }],
 });
 export { expect };
 
