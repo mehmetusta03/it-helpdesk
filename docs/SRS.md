@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.7 (final)
+**Version:** 1.8 (final)
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -689,7 +689,7 @@ by setting `FLYWAY_LOCATIONS=classpath:db/migration`. Tests also build the schem
 | NFR-12 | Security | All POST requests shall require a CSRF token. |
 | NFR-13 | Security | Templates shall display user input with escaping; additionally, script tags, event handlers, and `javascript:` expressions in request parameters shall be sanitized. |
 | NFR-14 | Security | Responses shall include `X-Content-Type-Options`, `X-Frame-Options`, `X-XSS-Protection`, and HSTS headers over HTTPS. |
-| NFR-15 | Security | An IP address shall be able to make at most 100 requests per minute; excess shall receive 429. **Partial:** login attempts are out of scope and the limit can be bypassed (Section 9, item 10). |
+| NFR-15 | Security | An IP address shall be able to make at most 100 requests and 10 sign-in attempts per minute; excess shall receive 429. Style sheets and scripts are not counted. The `X-Forwarded-For` header shall count only when the request comes from a configured proxy. |
 | NFR-16 | Security | A user shall be able to have at most 3 concurrent sessions. |
 | NFR-17 | Security | Code, dependencies, Docker image, and git history shall be automatically scanned on every push to `main` and weekly. |
 | NFR-18 | Performance | With 1,000-request test data, p95 of paginated queries shall be below 500 ms and each query shall run at most 4 SQL statements. |
@@ -933,7 +933,7 @@ through hands-on testing of the application; others are based on code review and
 are consistent with previous versions. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
 Items 5 (manager role restriction) and the resolution notes requirement were fixed in the 29 December TDD update.
 
-**Priority recommendation:** Item 10 should be addressed before production use.
+**Priority recommendation:** Before production use, plan the move to Spring Boot 4 (item 11).
 
 | # | Issue | Status | Description |
 |---:|---|---|---|
@@ -946,7 +946,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
 | 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
-| 10 | Rate limiting | **Open** | `RateLimitFilter` runs after Spring Security, so `POST /login` attempts are not counted; this does not slow down brute-force password attacks. Additionally, the limit can be bypassed by modifying the `X-Forwarded-For` header. |
+| 10 | Rate limiting | Resolved | `RateLimitFilter` runs before Spring Security, counts sign-in attempts and trusts `X-Forwarded-For` only from configured proxies (NFR-15; KAN-49, LoginRateLimitTest). The counters are kept in memory, so a restart resets them. |
 | 11 | Outdated dependencies | Partially resolved | Upgraded to Spring Boot 3.5.16, the last free 3.x release, with Tomcat 10.1.63: 21 CRITICAL findings became 5, none of which affects the application (Section 8.5). Spring Boot 3.5 no longer gets free updates, so a move to Spring Boot 4 is needed for long-term use. |
 | 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
 | 13 | Filtering and caching | **Open** | Filtering query is ready but not connected to the UI. Caching planned in KAN-24 was not implemented. |
@@ -971,3 +971,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.5 | 30 December 2026 | Dependency upgrade (KAN-48): technology versions, Section 8.5 and open issue 11 updated |
 | 1.6 | 30 December 2026 | Role change audit (KAN-46): ROLE_CHANGED added to FR-80; V3 migration listed in Section 5.3; RoleChangeAuditTest added to the test report; open issue 5 updated |
 | 1.7 | 30 December 2026 | Manual priority change (KAN-46): FR-57 and UC20 added, FR-42 and FR-80 changed; V4 migration listed in Section 5.3; open issue 15 resolved |
+| 1.8 | 30 December 2026 | Sign-in limit (KAN-49): NFR-15 changed; open issue 10 resolved |

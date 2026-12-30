@@ -134,6 +134,9 @@ All variables are read from the `.env` file (example: `.env.example`).
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. To disable demo users: `classpath:db/migration`. Always `classpath:db/migration` in production |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI docs (`/v3/api-docs`). Always `false` in production |
 | `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
+| `HELPDESK_MAX_REQUESTS` | `100` | Requests per minute and address |
+| `HELPDESK_LOGIN_ATTEMPTS` | `10` | Sign-in attempts per minute and address |
+| `HELPDESK_TRUSTED_PROXIES` | (empty) | Addresses or networks (CIDR, comma separated) whose `X-Forwarded-For` header is trusted |
 | `COMPOSE_PROFILES` | (empty) | Set to `monitoring` to also start Prometheus and Grafana (section 11) |
 | `GRAFANA_ADMIN_PASSWORD` | `admin` | Initial password for the Grafana `admin` user |
 | `APP_PORT` | `8080` | Production only: the port the application is published on. If set to `127.0.0.1:8080`, the application is accessible only from the server itself (section 14) |
@@ -310,8 +313,8 @@ If Gitleaks finds a value, deleting it from the file is not enough — it remain
 - In production, the PostgreSQL port is not exposed and `POSTGRES_PASSWORD` is required.
 - `/register` is publicly accessible and creates EMPLOYEE accounts only. If outsiders should not have accounts at all,
   restrict this page on internet-facing servers as described in section 14.
-- The rate limiter identifies clients from the `X-Forwarded-For` header. If the application port is directly exposed,
-  this header can be spoofed to bypass the limit; behind a reverse proxy, the proxy writes the header.
+- One address may send 100 requests and 10 sign-in attempts per minute (`HELPDESK_MAX_REQUESTS`, `HELPDESK_LOGIN_ATTEMPTS`).
+  The `X-Forwarded-For` header is ignored unless the request comes from `HELPDESK_TRUSTED_PROXIES`.
 - The application does not serve HTTPS on its own: passwords travel over the network in plain text. Apply section 14 before exposing to the internet.
 - Backup files contain user information and password hashes; do not commit them to the repo; restrict access.
 - Never commit the `.env` file (it is defined in `.gitignore`).
@@ -452,6 +455,8 @@ Prerequisites: a domain name pointing to the server and ports 80 and 443 open to
    APP_PORT=127.0.0.1:8080
    ```
    This step is required: ports published by Docker bypass `ufw` rules on Linux.
+   Also set `HELPDESK_TRUSTED_PROXIES=172.16.0.0/12` (the Docker network, from which the proxy's requests arrive).
+   Without it, all users share one address and block each other at the rate limit.
 2. Set the first manager in `.env` as described in section 3 and run the deploy script.
 3. Install Caddy on the server and write to `/etc/caddy/Caddyfile`:
    ```
@@ -482,6 +487,7 @@ addresses, enable Caddy's access log.
 - [ ] CI is green for `main`, findings in the Security tab have been reviewed
 - [ ] Strong `POSTGRES_PASSWORD` in `.env`; if monitoring is enabled, `GRAFANA_ADMIN_PASSWORD` is also changed
 - [ ] `pgdata` volume was not used in development
+- [ ] Behind a reverse proxy, `HELPDESK_TRUSTED_PROXIES` is set; otherwise it is empty
 - [ ] If email is enabled, `HELPDESK_MAIL_FROM` and SMTP credentials are entered
 
 **After Setup**

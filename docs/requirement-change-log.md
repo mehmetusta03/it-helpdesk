@@ -120,3 +120,20 @@
 | **Impact Analysis** | ServiceRequestService, SlaService, the request page and a V4 migration (new column `sla_started_at`, new audit action). Existing requests keep their creation time as SLA start. |
 | **Changed Tests** | New: PriorityChangeTest (10 tests; Red `36ab997`, Green `562fd56`). No existing test changed. |
 | **Client Confirmation** | Not yet obtained (KAN-45). |
+
+---
+
+### CR-08: Sign-In Attempts Are Limited
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-08 |
+| **Requester** | Team (gap audit of 28 December 2026; Jira KAN-49) |
+| **Date** | 30 December 2026 |
+| **Reason** | Passwords could be guessed without a limit, and any client could avoid the general limit by changing one header. |
+| **Affected Requirements** | Modified: NFR-15 |
+| **Old Rule** | 100 requests per minute and address, sign-in attempts not counted, address taken from `X-Forwarded-For`. |
+| **New Rule** | 100 requests and 10 sign-in attempts per minute and address. The header counts only from configured proxies. Style sheets and scripts are not counted. |
+| **Impact Analysis** | RateLimitFilter and three settings. Systems behind a reverse proxy must set `HELPDESK_TRUSTED_PROXIES`. No database change. |
+| **Changed Tests** | New: LoginRateLimitTest (7 tests). The lifecycle check in CI makes 11 sign-in attempts. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |
