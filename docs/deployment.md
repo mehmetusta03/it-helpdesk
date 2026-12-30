@@ -443,7 +443,7 @@ git checkout <previous-commit>
 **Files are listed:** run the same two commands, then **restore the backup taken before the upgrade** (section 12). Data entered after the backup is lost.
 
 > Do not skip the backup. The old version starts and the script reports success, but pages with new kinds of entries, such as the audit log, no longer open.
-> This was seen in the [rollback test](independent-setup.md#2-upgrade-and-rollback).
+> This was seen in the [rollback test](independent-setup.md#3-upgrade-and-rollback).
 
 After the issue is resolved, return to the branch with `git switch main`; otherwise the next `git pull` will fail.
 

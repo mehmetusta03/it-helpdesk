@@ -16,10 +16,23 @@
 | **Comment** | The interface is simple and good. |
 
 **What this shows:** a person who did not know the project could follow the steps.  
-**What it does not show:** that the installation works on a computer that has never run the project. This is **still open** for a person.
-The rollback test below installs the product on an empty Linux machine, but automatically.
+**What it does not show:** that the installation works on a computer that has never run the project.
 
-## 2. Upgrade and Rollback
+## 2. Installation on a Computer without Docker
+
+| Field | Value |
+|---|---|
+| **Who** | Ruhi Ensar Baştopçu, who also wrote the deployment guide. Claude carried out the installation for him. |
+| **Computer** | Ensar's Windows 11 computer. Docker was newly installed for the project. |
+| **Time** | About 2 hours in total, with breaks |
+| **Result** | The application started. |
+| **Not recorded** | The exact date, the steps, the problems and the terminal output |
+
+**What this shows:** the project can be set up on a Windows computer that did not have Docker before.
+
+**Still open:** an installation by hand, on a new computer, by someone who did not write the guide. The rollback test below installs the product on an empty Linux machine, but automatically.
+
+## 3. Upgrade and Rollback
 
 **Question:** can we go back to the old version if a new version causes problems?
 
