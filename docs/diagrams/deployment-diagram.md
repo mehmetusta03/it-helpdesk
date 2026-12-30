@@ -90,4 +90,4 @@ There is no automatic deployment.
 | Database | PostgreSQL 16 | H2 (in memory) |
 | Schema | Flyway V1 to V5 | Flyway V1 to V5 |
 | Port | 8080 | None or random |
-| Tests | Request lifecycle, 50 browser tests | 251 unit and integration tests |
+| Tests | Request lifecycle, 50 browser tests | 256 unit and integration tests |

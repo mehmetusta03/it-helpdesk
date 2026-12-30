@@ -1,22 +1,14 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-<<<<<<< HEAD
 **Version:** 1.11
-=======
-**Version:** 1.10
->>>>>>> docs/kan-40-english-docs
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
 **Jira:** KAN-32, KAN-40
 
-<<<<<<< HEAD
-> This version describes the code at commit `7cf7ecd` (30 December 2026).
-=======
-> This version describes the code on `main` at commit `92e83b9` (30 December 2026).
->>>>>>> docs/kan-40-english-docs
+> This version describes the code of version 1.11 (30 December 2026).
 > Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
 > a **Partial** note and a link to the relevant item in Section 9 are provided.
 
@@ -645,13 +637,8 @@ erDiagram
 **User** (`users`): id, username (unique), password (BCrypt), fullName, role, notificationEmail
 (optional), emailNotificationsEnabled (null is treated as enabled).
 
-<<<<<<< HEAD
-**ServiceRequest** (`service_requests`): id, category, description (max 255 characters), status, priority, slaStatus,
-slaDeadline, slaStartedAt, resolutionNotes, reopenCount, createdAt, updatedAt, resolvedAt, closedAt, requester (User),
-=======
 **ServiceRequest** (`service_requests`): id, version (non-null BIGINT, initially 0), category, description (max 255 characters), status, priority, slaStatus,
-slaDeadline, slaStartedAt, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
->>>>>>> docs/kan-40-english-docs
+slaDeadline, slaStartedAt, resolutionNotes, reopenCount, createdAt, updatedAt, resolvedAt, closedAt, requester (User),
 assignedTechnician (User).
 
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details,
@@ -830,14 +817,14 @@ graph LR
 
 | Metric | Result | Target |
 |---|---|---|
-| Maven tests | **251 tests, all passed** | All passed |
-| Line coverage (JaCoCo) | **94.9% (1203 of 1268 lines)** | 80% |
-| Branch coverage (JaCoCo) | **85.0% (362 of 426 branches)** | No target defined |
+| Maven tests | **256 tests, all passed** | All passed |
+| Line coverage (JaCoCo) | **94.9% (1212 of 1277 lines)** | 80% |
+| Branch coverage (JaCoCo) | **85.2% (368 of 432 branches)** | No target defined |
 | Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
 | Request lifecycle against the Docker setup | **All checks passed** | All passed |
 | CRITICAL findings without an accepted reason | **0** | 0 |
 
-Source: [CI run 52779309971](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52779309971) (commit `7cf7ecd`). WebKit is tested by hand; the last run was in Week 5.
+Source: [CI run 52788276039](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52788276039). WebKit is tested by hand; the last run was in Week 5.
 
 ### 8.1.1 Results of Version 1.0 (28 December 2026)
 
@@ -997,8 +984,5 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 1.7 | 30 December 2026 | Manual priority change (KAN-46): FR-57 and UC20 added, FR-42 and FR-80 changed; V4 migration listed in Section 5.3; open issue 15 resolved |
 | 1.8 | 30 December 2026 | Sign-in limit (KAN-49): NFR-15 changed; open issue 10 resolved |
 | 1.8.1 | 30 December 2026 | Corrections (KAN-40): interviews and observations without a record removed (Sections 1.6, 1.7, 3.5, 4.16); current test results; order of the filters; deferral of caching (item 13) and the first response deadline (item 16) |
-<<<<<<< HEAD
-| 1.11 | 30 December 2026 | Client feedback (KAN-45, CR-12): after 3 reopenings a manager can reopen a request (FR-21, UC10, UR-06, AC-05). Version 1.9 is reserved for an open TDD cycle. |
-=======
 | 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |
->>>>>>> docs/kan-40-english-docs
+| 1.11 | 30 December 2026 | Client feedback (KAN-45, CR-12): after 3 reopenings a manager can reopen a request (FR-21, UC10, UR-06, AC-05). Version 1.9 is reserved for an open TDD cycle. |
