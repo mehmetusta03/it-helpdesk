@@ -8,7 +8,7 @@
 
 | Item | Card |
 |---|---|
-| Review with a client role-player | KAN-45 |
+| Client acceptance of the changed reopening rule | KAN-45 |
 | TDD cycles of Utku and Ensar, fault injection check | KAN-46 |
 | Installation by someone who did not write the guide, rollback test | KAN-47 |
 | Kanban flow measures from the Jira history | KAN-42 |
@@ -30,7 +30,7 @@
 |----------|------|
 | Software Requirements Specification | [SRS.md](SRS.md) |
 | Requirement change log | [requirement-change-log.md](requirement-change-log.md) |
-| Client feedback (session still open) | [customer-feedback.md](customer-feedback.md) |
+| Client feedback | [customer-feedback.md](customer-feedback.md) |
 | Use cases | [use-case-diagram.md](diagrams/use-case-diagram.md) |
 | Classes | [class-diagram.md](diagrams/class-diagram.md) |
 | Database | [er-diagram.md](diagrams/er-diagram.md) |

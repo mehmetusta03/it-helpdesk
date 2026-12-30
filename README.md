@@ -61,7 +61,7 @@ CI also starts the application with Docker Compose and runs a request lifecycle 
 
 ## Key Features
 
-- Request lifecycle: OPEN → IN_PROGRESS → RESOLVED → CLOSED, or REOPENED up to three times
+- Request lifecycle: OPEN → IN_PROGRESS → RESOLVED → CLOSED, or REOPENED (three times by the requester, then only by a manager)
 - SLA deadlines by priority: Critical 4 h, High 8 h, Medium 24 h, Low 72 h
 - Automatic escalation, and manual priority changes with a choice about the deadline
 - Rules for who may see and change a request

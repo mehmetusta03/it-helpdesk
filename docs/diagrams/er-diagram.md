@@ -28,7 +28,7 @@ erDiagram
         timestamp updated_at
         timestamp resolved_at
         timestamp closed_at
-        integer reopen_count "default 0, at most 3"
+        integer reopen_count "default 0"
         bigint requester_id FK
         bigint assigned_technician_id FK "nullable"
     }
