@@ -1,7 +1,7 @@
 # Evidence Index
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Release:** v1.0.1, not tagged yet (KAN-52)  
+**Release:** [v1.0.1](https://github.com/mehmetusta03/it-helpdesk/releases/tag/v1.0.1). The release page shows the full commit hash.  
 **Last update:** 30 December 2026
 
 ## Open Points
@@ -9,7 +9,6 @@
 | Item | Card |
 |---|---|
 | Installation by hand on a new computer by someone who did not write the guide | KAN-47 |
-| Release tag v1.0.1 | KAN-52 |
 
 **Final report:** [final-report.md](final-report.md)
 
@@ -74,7 +73,8 @@
 | Setup records and rollback test | [independent-setup.md](independent-setup.md) |
 | API documentation | [api.md](api.md) |
 | Docker files | [Dockerfile](../Dockerfile), [docker-compose.yml](../docker-compose.yml), [docker-compose.prod.yml](../docker-compose.prod.yml) |
-| CI and security workflows | [ci.yml](../.github/workflows/ci.yml), [security.yml](../.github/workflows/security.yml) |
+| CI, security and release workflows | [ci.yml](../.github/workflows/ci.yml), [security.yml](../.github/workflows/security.yml), [release.yml](../.github/workflows/release.yml) |
+| Release notes | [v1.0.1](releases/v1.0.1.md) |
 
 ## Contributions
 

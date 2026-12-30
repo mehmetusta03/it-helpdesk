@@ -105,7 +105,7 @@
 | **Root Cause** | The tag was set on `cf15c6e` on 29 December, while CI on `main` was red. |
 | **Severity** | High for users of that tag. `main` is not affected. |
 | **Fix** | Release v1.0.1 from a green commit (KAN-52). The old tag stays, so that the history is not changed. |
-| **Prevention** | A tag is set only after all checks on that commit are green. |
+| **Prevention** | A tag is set only after all checks on that commit are green. The release workflow checks this. |
 
 ---
 
