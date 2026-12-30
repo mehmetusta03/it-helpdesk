@@ -1,7 +1,7 @@
 # Pull Request Review Records
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Source:** GitHub, 30 December 2026, 22:05
+**Source:** GitHub, 30 December 2026, 22:40
 
 GitHub names: mehmetusta03 (Mehmet Usta), Burakhan7 (Burakhan Gültoplar), Ensar514 (Ruhi Ensar Baştopçu), YUKSELutku (Utku Yüksel).
 
@@ -10,7 +10,7 @@ GitHub names: mehmetusta03 (Mehmet Usta), Burakhan7 (Burakhan Gültoplar), Ensar
 | Period | Merged | Approved by another member |
 |---|---:|---:|
 | Pull requests 1 to 10 (until 29 December) | 10 | 0 |
-| Pull requests 14 to 29 (since 30 December) | 14 | 13 |
+| Pull requests 14 to 30 (since 30 December) | 15 | 14 |
 
 Since 30 December, 15:45, GitHub does not allow a merge into `main` without an approval and green checks.
 
@@ -32,6 +32,7 @@ Since 30 December, 15:45, GitHub does not allow a merge into `main` without an a
 | #25 | Ensar514 | SLA breach in the audit log (KAN-46) | mehmetusta03 tested it and approved |
 | #28 | mehmetusta03 | Kanban measures, fault injection, client acceptance (KAN-42) | Burakhan7 approved |
 | #29 | mehmetusta03, Burakhan7 | Turkish names and user guide (KAN-50) | YUKSELutku and Burakhan7 approved |
+| #30 | mehmetusta03 | Setup records and rollback test (KAN-47) | YUKSELutku approved |
 
 Pull request 15 came to `main` together with 14, whose branch contained it.
 

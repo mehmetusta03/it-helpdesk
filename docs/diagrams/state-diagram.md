@@ -17,18 +17,6 @@ stateDiagram-v2
 
     CLOSED --> [*]
 
-    state OPEN {
-        direction LR
-        [*] --> SLA_Calculated
-        SLA_Calculated --> Notification_Sent
-    }
-
-    state IN_PROGRESS {
-        direction LR
-        [*] --> Being_Worked_On
-        Being_Worked_On --> SLA_Check
-    }
-
     note right of OPEN
         SLA timer starts
         Deadline by priority:
