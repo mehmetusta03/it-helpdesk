@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.6 (final)
+**Version:** 1.7 (final)
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -204,6 +204,7 @@ An actor being connected to a group means they can use all use cases in that gro
 | UC16 View audit log | Manager | All operation records | FR-82 |
 | UC17 Run escalation | Manager | Elevate priority of at-risk requests | FR-50 – FR-55 |
 | UC19 Manage roles | Manager | Change the role of another account | FR-08 |
+| UC20 Change priority | Manager | Raise or lower the priority, keep or restart the deadline | FR-57 |
 | UC18 Refresh SLA statuses | Scheduler | Periodic SLA evaluation and warning notifications | FR-43, FR-97 |
 
 ### 3.3 Detailed Scenarios
@@ -446,7 +447,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 |---|---|
 | FR-40 | SLA durations by priority: CRITICAL 4 hours, HIGH 8 hours, MEDIUM 24 hours, LOW 72 hours. |
 | FR-41 | SLA deadline = creation time + priority duration. |
-| FR-42 | SLA status: ON_TRACK (< 75%), AT_RISK (75% and above), BREACHED (100% and above or resolved after deadline), MET (resolved before deadline). |
+| FR-42 | SLA status: ON_TRACK (< 75%), AT_RISK (75% and above), BREACHED (100% and above or resolved after deadline), MET (resolved before deadline). The percentage is measured from the SLA start to the deadline. The SLA starts at creation, or at the time of a restart (FR-57). |
 | FR-43 | The system shall periodically refresh the SLA statuses of open requests (OPEN, IN_PROGRESS, REOPENED) via a scheduled task (default 60 seconds, `helpdesk.sla.refresh-ms`). |
 
 ### 4.6 Automatic Escalation
@@ -459,6 +460,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 | FR-54 | Each escalation shall be written to the audit log (PRIORITY_ESCALATED). |
 | FR-55 | MANAGER shall be able to manually trigger escalation (`POST /manager/reports/escalation/run`). |
 | FR-56 | CRITICAL priority requests with breached SLAs shall be shown as manager alerts on the report page. |
+| FR-57 | A MANAGER shall be able to raise or lower the priority of a request that is not RESOLVED or CLOSED (`POST /requests/{id}/priority`) and choose whether the deadline is kept or the SLA time restarts with the new priority. The change is written to the audit log (PRIORITY_CHANGED); after a restart the entry contains the previous deadline and status. The automatic escalation (FR-50, FR-51) keeps the deadline. |
 
 ### 4.7 Kanban Board
 | ID | Requirement |
@@ -478,7 +480,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.9 Audit Log
 | ID | Requirement |
 |---|---|
-| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED, ROLE_CHANGED. ROLE_CHANGED is written when a manager changes a user's role (FR-08): entity type `User`, the user's ID, the old and new role, and the manager; a rejected change and the same role chosen again write no record (KAN-46). **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
+| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED, ROLE_CHANGED, PRIORITY_CHANGED. ROLE_CHANGED is written when a manager changes a user's role (FR-08): entity type `User`, the user's ID, the old and new role, and the manager; a rejected change and the same role chosen again write no record (KAN-46). **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
 | FR-81 | Each record shall include the performing user, timestamp, entity type and ID, old and new values. |
 | FR-82 | MANAGER shall be able to view audit records (`/manager/reports/audit`). |
 
@@ -640,7 +642,7 @@ erDiagram
 (optional), emailNotificationsEnabled (null is treated as enabled).
 
 **ServiceRequest** (`service_requests`): id, category, description (max 255 characters), status, priority, slaStatus,
-slaDeadline, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
+slaDeadline, slaStartedAt, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
 assignedTechnician (User).
 
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details,
@@ -662,7 +664,7 @@ author (User), serviceRequest (ServiceRequest).
 - A ServiceRequest can contain many Comments.
 
 ### 5.3 Schema Management
-The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`, `V3__add_role_changed_audit_action.sql`).
+The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`, `V3__add_role_changed_audit_action.sql`, `V4__add_sla_start_and_priority_changed.sql`).
 Hibernate does not modify the schema; it only validates that entities match the schema (`ddl-auto=validate`).
 Demo users are loaded via a separate Flyway seed migration at `db/seed/V1_1__seed_demo_users.sql`; this can be disabled in production
 by setting `FLYWAY_LOCATIONS=classpath:db/migration`. Tests also build the schema using the same migrations.
@@ -910,7 +912,7 @@ Any other CRITICAL finding now fails the security scan.
 | FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest, RequestAccessIntegrationTest |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-40 – FR-43 | SlaService, SlaNotificationScheduler | SlaServiceTest, NotificationIntegrationTest |
-| FR-50 – FR-56 | EscalationService | EscalationServiceTest |
+| FR-50 – FR-57 | EscalationService, ServiceRequestService | EscalationServiceTest, PriorityChangeTest |
 | FR-60 | ServiceRequestService, DashboardController, `kanban.html` | UiAccessibilityTest, Playwright, Week6RegressionTest |
 | FR-70 – FR-75 | ReportingService, ReportController | ReportingServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-80 – FR-82 | AuditLogService | AuditLogServiceTest, AuditLogIntegrationTest, RoleChangeAuditTest |
@@ -949,7 +951,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
 | 13 | Filtering and caching | **Open** | Filtering query is ready but not connected to the UI. Caching planned in KAN-24 was not implemented. |
 | 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
-| 15 | SLA after escalation | **Open** | When priority is elevated, the SLA deadline does not change, but SLA status is calculated based on the new priority's shorter duration. Example: a LOW request opened 55 hours ago escalated to MEDIUM becomes BREACHED even though its deadline has not passed. |
+| 15 | SLA after escalation | Resolved | The SLA status follows the deadline, not the duration of the current priority. Managers decide about the deadline when they change a priority (FR-42, FR-57; KAN-46, PriorityChangeTest). |
 
 ---
 
@@ -968,3 +970,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.4 | 30 December 2026 | Registration and roles (KAN-37): FR-03 changed, FR-08, FR-09 and UC19 added; open issue 5 resolved |
 | 1.5 | 30 December 2026 | Dependency upgrade (KAN-48): technology versions, Section 8.5 and open issue 11 updated |
 | 1.6 | 30 December 2026 | Role change audit (KAN-46): ROLE_CHANGED added to FR-80; V3 migration listed in Section 5.3; RoleChangeAuditTest added to the test report; open issue 5 updated |
+| 1.7 | 30 December 2026 | Manual priority change (KAN-46): FR-57 and UC20 added, FR-42 and FR-80 changed; V4 migration listed in Section 5.3; open issue 15 resolved |

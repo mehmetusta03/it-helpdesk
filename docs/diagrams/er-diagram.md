@@ -20,6 +20,7 @@ erDiagram
         varchar priority "LOW | MEDIUM | HIGH | CRITICAL"
         varchar sla_status "ON_TRACK | AT_RISK | BREACHED | MET"
         timestamp sla_deadline
+        timestamp sla_started_at
         text resolution_notes
         timestamp created_at
         timestamp updated_at
