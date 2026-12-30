@@ -44,6 +44,8 @@ services:
       HELPDESK_MAX_REQUESTS: ${HELPDESK_MAX_REQUESTS:-100}
       HELPDESK_LOGIN_ATTEMPTS: ${HELPDESK_LOGIN_ATTEMPTS:-10}
       HELPDESK_TRUSTED_PROXIES: ${HELPDESK_TRUSTED_PROXIES:-}
+      # Konteyner varsayılan olarak UTC kullanır; tarihler bu saat dilimiyle kaydedilir ve gösterilir.
+      TZ: ${HELPDESK_TIMEZONE:-Europe/Istanbul}
       # Prometheus metrikleri 8081'den okur. Port `ports` altına eklenmemelidir: giriş istemez.
       MANAGEMENT_ADDRESS: 0.0.0.0
     # Uygulamanın ve veritabanı bağlantısının hazır olduğunu kontrol eder (Dockerfile'daki HEALTHCHECK ile aynı).
