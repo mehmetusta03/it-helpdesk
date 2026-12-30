@@ -1,21 +1,42 @@
-# Independent Setup Attempt
+# Independent Setup and Rollback
 
-**Project:** IT Help Desk and Service Request Workflow  
-**Status:** Not yet performed
+**Date:** 30 December 2026  
+**Jira:** KAN-47
 
----
+## 1. Installation by a Person outside the Team
 
-## Plan
+| Field | Value |
+|---|---|
+| **Who** | A friend of Mehmet who is not in the team |
+| **Computer** | Windows, Docker was already installed |
+| **Instructions** | Quick Start in the [README](../README.md) |
+| **Time** | About 15 minutes |
+| **Result** | The application started. The person signed in as `ahmet.yilmaz` and filled in the form for a new request. |
+| **Problems** | None reported |
+| **Comment** | The interface is simple and good. |
 
-A team member who did not build the deployment setup will follow the README instructions to set up the project from a clean clone. Steps and any issues encountered will be recorded here with actual terminal output.
+**Not recorded:** the exact Windows and Docker versions, the terminal output, and whether the request was sent at the end. Mehmet passed on the result; the friend was not available for more questions.
 
-### Procedure
+## 2. Upgrade and Rollback
 
-1. Clone the repository on a clean machine
-2. Follow README Quick Start instructions
-3. Run `docker compose up --build`
-4. Verify the application starts and is functional
-5. Document any issues and their resolutions
-6. Update README if instructions are unclear or incomplete
+**Question:** can we go back to the old version if a new version causes problems?
 
-This document will be updated once the setup attempt is completed.
+The steps of the [deployment guide](deployment.md), sections 12 and 13, were run on an empty Linux machine in [GitHub Actions](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52818292555), with `deploy.sh --dev` and PostgreSQL.
+
+- **Old version:** `756b504` (29 December, migrations V1 and V2)
+- **New version:** `e2d8d27` (30 December, migrations V1 to V5)
+
+| Step | Request from before the backup | Request from after the backup | Audit log page |
+|---|---|---|---|
+| 1. Install the old version, create a request, take a backup | Works | – | Works |
+| 2. Upgrade, change the priority, create a second request | Works | Works | Works |
+| 3. Go back **without** restoring the backup | **Does not open** | Works | **Does not open** |
+| 4. Restore the backup | Works | Lost, as expected | Works |
+| 5. Upgrade again | Works | – | Works |
+
+**What we learned:** step 3 is dangerous because it looks successful. The deploy script reported no error and signing in worked, but the old version does not know entries that the new version wrote
+(`No enum constant ... AuditAction.PRIORITY_CHANGED`). The guide now says that the backup must be restored whenever migrations were added.
+
+**Second finding:** the first attempt used the tag `v1.0.0`. It cannot be built, because its test files do not compile (DEF-08). Release v1.0.1 will replace it.
+
+**Not tested:** the PowerShell script and the production settings. Claude wrote and ran the test for Mehmet.

@@ -426,14 +426,24 @@ Then verify that `docker compose ps` shows `healthy` and log in to check the lat
    is being replaced, and users need to log in again because sessions are stored in memory.
 
 ### Rolling Back to a Previous Version
+
+First check whether the new version added migrations:
+
+```bash
+git diff --name-only <previous-commit> HEAD -- src/main/resources/db/migration
+```
+
+**No files are listed:** the data fits both versions.
+
 ```bash
 git checkout <previous-commit>
 ./scripts/deploy.sh --skip-pull      # Windows: .\scripts\deploy.ps1 -SkipPull
 ```
 
-Flyway does not roll back migrations. If migration files were added under `db/migration` between the two versions,
-the old code may not start with the new schema; in that case, also restore the backup taken before the upgrade.
-Data entered after the backup will be lost.
+**Files are listed:** run the same two commands, then **restore the backup taken before the upgrade** (section 12). Data entered after the backup is lost.
+
+> Do not skip the backup. The old version starts and the script reports success, but pages with new kinds of entries, such as the audit log, no longer open.
+> This was seen in the [rollback test](independent-setup.md#2-upgrade-and-rollback).
 
 After the issue is resolved, return to the branch with `git switch main`; otherwise the next `git pull` will fail.
 
@@ -511,6 +521,7 @@ Tested on 28 December 2026 on `main` (`0e5869a`) with Linux, Docker Engine 29.10
 | Swagger 404 in production, `5432` and `8081` not exposed | Verified |
 | Taking a backup, corrupting data and restoring, changing database password | Worked |
 | Rolling back to a previous commit and re-upgrading (no migration in between) | Worked |
+| Upgrade over three migrations, rollback with the backup, second upgrade (30 December, `756b504` and newer) | Worked, see [independent-setup.md](independent-setup.md) |
 | Prometheus reading from the application, Grafana dashboard loading | Worked |
 | HTTPS with Caddy, redirect, `Secure` cookie, `/register` 403 | Worked (with local certificate) |
 

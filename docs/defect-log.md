@@ -96,6 +96,19 @@
 
 ---
 
+## DEF-08: Release Tag v1.0.0 Cannot Be Built
+
+| Field | Detail |
+|-------|--------|
+| **Symptom** | `docker compose build` fails for the tag `v1.0.0`: two test files do not compile. |
+| **Discovery** | Rollback test, 30 December 2026 (KAN-47) |
+| **Root Cause** | The tag was set on `cf15c6e` on 29 December, while CI on `main` was red. |
+| **Severity** | High for users of that tag. `main` is not affected. |
+| **Fix** | Release v1.0.1 from a green commit (KAN-52). The old tag stays, so that the history is not changed. |
+| **Prevention** | A tag is set only after all checks on that commit are green. |
+
+---
+
 ## Pattern Analysis
 
 | Pattern | Occurrences | Prevention |
