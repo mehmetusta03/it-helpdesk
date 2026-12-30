@@ -13,7 +13,7 @@ let ipCounter = 0;
 
 /**
  * Her test kendi X-Forwarded-For adresiyle gelir: RateLimitFilter IP başına dakikada 100 istek
- * sınırlar ve 5 tarayıcı aynı makineden çalışır. Ayrıca konsol hatalarını toplar.
+ * sınırlar ve 5 tarayıcı aynı makineden çalışır. Uygulama HELPDESK_TRUSTED_PROXIES ile başlatılmalıdır (bkz. ci.yml). Ayrıca konsol hatalarını toplar.
  */
 export const test = base.extend<{ consoleErrors: string[] }>({
   // auto: also for tests that do not name the fixture; otherwise they share one address and get HTTP 429.

@@ -36,9 +36,9 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 |---|-------------|--------------|--------|
 | 1 | Mehmet Usta | A manager changes the priority and chooses whether the SLA deadline is kept or restarted | Done (KAN-46, PR #19, [details](#cycle-1-priority-change-and-sla-deadline-mehmet-usta-kan-46)) |
 | 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Not started |
-| 3 | Ruhi Ensar Baştopçu | Login attempts count toward rate limit | Not started |
+| 3 | Ruhi Ensar Baştopçu | SLA breach audit entry written exactly once | Not started |
 | 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
-| 5 | Mehmet / Utku | SLA breach audit entry written exactly once | Not started |
+| 5 | Mehmet Usta | Login attempts count toward rate limit | Done (KAN-49, PR #21, [details](#cycle-5-sign-in-attempts-count-toward-the-rate-limit-mehmet-usta-kan-49)) |
 
 ### Cycle 1: Priority change and SLA deadline (Mehmet Usta, KAN-46)
 
@@ -144,6 +144,24 @@ No refactor commit: the change is six lines in one method and follows the patter
 
 #### AI assistance
 This cycle was carried out with the help of Claude (Claude Code). Scenarios 1 to 5 were proposed by Claude, scenario 6 came from Mehmet's Claude session; Burakhan reviewed and accepted them. Claude also proposed writing the roles as enum names, leaving `details` empty and keeping the on-screen messages unchanged; Burakhan approved these proposals. Claude wrote the test, the code and the migration and ran the tests. Burakhan tested the change in the browser and approved each step before it was committed.
+
+### Cycle 5: Sign-in attempts count toward the rate limit (Mehmet Usta, KAN-49)
+
+| Field | Value |
+|-------|-------|
+| Branch | `feature/kan-49-login-rate-limit` |
+| Pull request | #21 |
+| Rule | One address may make 10 sign-in attempts per minute; the next one gets HTTP 429. Changing `X-Forwarded-For` does not reset a limit unless the request comes from a trusted proxy. |
+| Red | `5d6fe41` |
+| Green | `3d037a6` |
+| Refactor | None: the filter was rewritten in the Green step |
+
+- **Red**, CI run 52764295892: 245 tests, 5 failures, all in `LoginRateLimitTest`. The filter ran after Spring Security, which answers `POST /login` itself, so no attempt was counted.
+  `openingTheLoginPageIsNotAnAttempt` passed from the start and guards against counting too much.
+- **Green**: the filter runs first, counts attempts separately and takes the last address that a trusted proxy added.
+  `styleSheetsAndScriptsAreNotCounted` was added in this step, together with its code.
+- **Topics exchanged:** this rule was first planned for Ensar. Mehmet took it over; Ensar's topic is now cycle 3.
+- **AI assistance:** Claude wrote the tests, the code and the documents at Mehmet's request, based on the acceptance criteria of KAN-49. This is not an individual cycle of Ensar or Utku.
 
 ### Process for each cycle:
 
