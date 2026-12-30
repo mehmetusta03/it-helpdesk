@@ -816,13 +816,13 @@ graph LR
 | Metric | Result | Target |
 |---|---|---|
 | Maven tests | **247 tests, all passed** | All passed |
-| Line coverage (JaCoCo) | **@LINE@** | 80% |
-| Branch coverage (JaCoCo) | **@BRANCH@** | No target defined |
+| Line coverage (JaCoCo) | **94.8% (1196 of 1261 lines)** | 80% |
+| Branch coverage (JaCoCo) | **84.4% (346 of 410 branches)** | No target defined |
 | Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
 | Request lifecycle against the Docker setup | **All checks passed** | All passed |
 | CRITICAL findings without an accepted reason | **0** | 0 |
 
-Source: CI run @RUN@. WebKit is tested by hand; the last run was in Week 5.
+Source: [CI run 52770826301](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52770826301) (same application code as `77ec3e7`). WebKit is tested by hand; the last run was in Week 5.
 
 ### 8.1.1 Results of Version 1.0 (28 December 2026)
 
