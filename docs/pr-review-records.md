@@ -66,3 +66,4 @@ Parts of it were built again in the pull requests above.
 | #12 | Ensar514 | Update evidence index and release steps | Same reason |
 | #13 | Ensar514 | Repair the build after the merges | `main` was restored instead |
 | #26 | mehmetusta03 | Fault injection check | Contained a deliberate fault ([fault-injection.md](fault-injection.md)) |
+| #27 | Ensar514 | Ensar's hour estimates | The commit came with pull request 28 instead |
