@@ -1,7 +1,7 @@
 # Requirement Change Log
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Baseline established:** Week 2 (8 December 2026)
+**Written down:** 29 December 2026. CR-01 to CR-03 were recorded afterwards.
 
 ---
 
@@ -13,12 +13,12 @@
 |-------|-------|
 | **Request ID** | CR-01 |
 | **Requester** | Course instructor (change challenge) |
-| **Date** | 15 December 2026 (Week 3) |
+| **Date** | Implemented on 9 December 2026 (commit `b84ca3b`); the date of the decision was not recorded |
 | **Reason** | The topic description requires a "priority-based escalation policy" as the change challenge. At-risk and breached requests should be automatically escalated to ensure timely resolution. |
 | **Affected Requirements** | New: FR-50, FR-51, FR-52, FR-53, FR-54, FR-55, FR-56. Modified: UC17 added to use case model. |
 | **Impact Analysis** | Requires new EscalationService, changes to ServiceRequest entity (priority field mutation), new audit log type (PRIORITY_ESCALATED), new notification type, and new manager UI endpoint. Moderate impact on existing state machine (priority changes do not affect status). |
-| **Decision** | Approved — implemented in Week 4 |
-| **Implementation Status** | Complete. Commits: Week 4 implementation by Mehmet Usta. All escalation tests passing. |
+| **Decision** | Accepted by the team — implemented in Week 3 |
+| **Implementation Status** | Complete. Commit `b84ca3b` (Mehmet Usta). All escalation tests passing. |
 | **Regression Evidence** | Existing SLA tests and status transition tests continue to pass. Escalation does not interfere with status workflow. |
 
 ---
@@ -156,3 +156,18 @@
 | **Browser Verification** | AI-assisted Chrome and Edge verification in local H2 succeeded: stale submit rejected without audit entry, refreshed submit accepted. CI run [52778275545](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52778275545) passed all three jobs (252 tests, 50 browser tests); the previous version populated PostgreSQL and the new version started healthy on the same volume with schema validation enabled. The restart with existing data also passed. |
 | **Client Confirmation** | Not yet obtained (KAN-45). |
 | **Review** | PR #23; separate teammate review pending. |
+
+---
+
+### CR-11: First Response Deadline and Caching Deferred
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-11 (CR-09 is reserved for an open TDD cycle) |
+| **Requester** | Team (gap audit of 28 December 2026; Jira KAN-38, KAN-39) |
+| **Date** | 30 December 2026 |
+| **Reason** | The release is on 1 January 2027. A first response deadline needs new data, rules and tests. Caching brings no visible benefit with the measured query times and could show an outdated status. |
+| **Affected Requirements** | None. Both appear as known limitations in SRS section 9, items 13 and 16. |
+| **Decision** | Deferred by Mehmet Usta for the team |
+| **Impact Analysis** | The system measures only the time to resolution. Every page reads from the database. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |

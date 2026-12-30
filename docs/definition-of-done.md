@@ -2,7 +2,7 @@
 
 **Project:** IT Help Desk and Service Request Workflow  
 **Methodology:** Kanban  
-**Initial agreement:** Week 1 (25 November 2026)
+**Written down:** 29 December 2026 (Week 6). Until then the team had no written definition.
 
 ---
 
@@ -12,8 +12,8 @@ A work item is considered Done only when all of the following conditions are met
 
 1. **Acceptance criteria** defined for the work item are satisfied
 2. **Automated tests** (unit and integration) are written and passing
-3. **Code review** has been completed by at least one other team member
-4. **CI pipeline** (build + test) passes on the target branch
+3. **Code review:** at least one other team member has approved the pull request
+4. **CI pipeline** passes: build and tests, Docker image, and smoke test with browser tests
 5. **Documentation** is updated if the change affects requirements, API, or deployment
 6. **No unresolved critical defect** prevents the intended use of the feature
 
@@ -21,8 +21,8 @@ A work item is considered Done only when all of the following conditions are met
 
 | Date | Change | Reason |
 |------|--------|--------|
-| 9 Dec 2026 (Week 3) | Added: "Accessibility check passes (zero axe-core violations)" | NFR-19 compliance after UI development started |
-| 22 Dec 2026 (Week 5) | Added: "Docker deployment verified with `docker compose up --build`" | Ensuring reproducibility after deployment pipeline was established |
+| 29 December 2026 | First written version | Course requirement |
+| 30 December 2026 | Criteria 3 and 4 are enforced by GitHub: one approval and three green checks before a merge | Five pull requests broke `main` on 29 December (DEF-07) |
 
 ## Code Completion vs Release Readiness
 

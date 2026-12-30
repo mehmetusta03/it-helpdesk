@@ -27,57 +27,80 @@ A web-based IT Help Desk system for managing service requests using the **Kanban
 
 ## Quick Start
 
+You need Docker with Compose. Nothing else has to be installed.
+
 ```bash
-# Clone
 git clone https://github.com/mehmetusta03/it-helpdesk.git
 cd it-helpdesk
-
-# Run with Docker
-docker-compose up --build
-
-# Or run locally (requires PostgreSQL)
-mvn spring-boot:run
+docker compose up --build
 ```
 
-Application runs at `http://localhost:8080`
+Open `http://localhost:8080` when the log shows `Started ItHelpdeskApplication`. Stop with `Ctrl+C`; the data stays in a Docker volume.
+To start with an empty database, run `docker compose down -v` first. This deletes all data.
 
-## Project Methodology
+### Demo accounts
 
-- **Kanban** with WIP limits and flow metrics
-- **TDD** (Red-Green-Refactor)
-- 6-week iterative development cycle
+The development setup creates these accounts, all with the password `password123`:
+
+| Username | Role | Can do |
+|---|---|---|
+| `ahmet.yilmaz` | Employee | Create requests, comment, close or reopen own requests |
+| `elif.demir`, `can.ozturk` | Technician | Work on assigned requests, write internal notes |
+| `zeynep.kaya` | Manager | Assign technicians, change priorities and roles, see reports and the audit log |
+
+Everyone who registers becomes an employee. A manager gives other roles on the **Kullanıcılar** (Users) page.
+The user interface is in Turkish.
+
+### Tests
+
+```bash
+mvn clean verify    # Java 17 and Maven; uses an in-memory database
+```
+
+CI also starts the application with Docker Compose and runs a request lifecycle and browser tests against it.
 
 ## Key Features
 
-- Service request lifecycle (OPEN → IN_PROGRESS → RESOLVED → CLOSED)
-- SLA tracking with priority-based deadlines (Critical: 4h, High: 8h, Medium: 24h, Low: 72h)
-- Role-based access control (Employee, Technician, Manager)
-- Kanban board visualization
-- Request categorization (Hardware, Software, Access, Network)
+- Request lifecycle: OPEN → IN_PROGRESS → RESOLVED → CLOSED, or REOPENED up to three times
+- SLA deadlines by priority: Critical 4 h, High 8 h, Medium 24 h, Low 72 h
+- Automatic escalation, and manual priority changes with a choice about the deadline
+- Rules for who may see and change a request
+- Kanban board, reports, audit log, comments and internal notes
+- Notifications in the application and, if enabled, by email
 
-## API dokümantasyonu (Swagger)
+## Configuration
 
-Uygulamaya giriş yaptıktan sonra `http://localhost:8080/swagger-ui.html` adresinden tüm endpoint'ler
-incelenebilir. Ayrıntılar: [docs/api.md](docs/api.md).
+All settings are environment variables. Copy `.env.example` to `.env` and change what you need.
+[docs/deployment.md](docs/deployment.md) describes every variable, the production setup, backups and monitoring.
 
-## E-posta bildirimleri
+**API documentation:** sign in, then open `http://localhost:8080/swagger-ui.html`. Details: [docs/api.md](docs/api.md).
 
-Spring Mail varsayılan olarak kapalıdır. Docker Compose kullanıyorsanız
-`.env.example` dosyasındaki e-posta ayarlarını `.env` dosyanıza ekleyin.
-Maven ile çalıştırırken aynı değişkenleri uygulamanın ortamında tanımlayın.
+**Email** is off by default. To turn it on:
 
-1. `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` ve
-   `SPRING_MAIL_PASSWORD` değerlerini SMTP sunucunuza göre ayarlayın.
-   Varsayılan olarak 587 numaralı port, kimlik doğrulama ve STARTTLS kullanılır.
-2. `HELPDESK_MAIL_FROM` değerini izin verilen gönderici adresiyle değiştirin.
-   `HELPDESK_MAIL_ENABLED=true` ayarlayıp uygulamayı yeniden başlatın.
-3. **Bildirimler** sayfasında kendi e-posta adresinizi kaydedin.
-   Gönderimi durdurmak için alanı boşaltıp kaydedin.
+1. Set `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME` and `SPRING_MAIL_PASSWORD` for your SMTP server.
+   Port 587, authentication and STARTTLS are the defaults.
+2. Set `HELPDESK_MAIL_FROM` to an allowed sender address and `HELPDESK_MAIL_ENABLED=true`, then restart.
+3. Save your address on the **Bildirimler** (Notifications) page. Clear the field to stop the emails.
 
-E-postada olay türü ve varsa talep numarası yer alır. Talep açıklamaları ve
-yorumlar uygulamada kalır. Gönderim veritabanı işlemi tamamlandıktan sonra
-denenir. SMTP hatasında uygulama içi bildirim korunur ve otomatik tekrar yapılmaz.
+Emails contain only the type of event and the request number. If sending fails, the notification in the application remains.
 
-Aktif taleplerin SLA durumu varsayılan olarak dakikada bir kontrol edilir.
-Kontrol aralığı `helpdesk.sla.refresh-ms` ile milisaniye cinsinden ayarlanabilir.
-Risk ve ihlal bildirimleri ilgili duruma geçildiğinde atanmış teknisyene iletilir.
+## Project Method
+
+- **Kanban** on a Jira board, with a limit of 3 cards in progress and 2 in review since 30 December 2026
+- **Pull requests** with one approval and green checks since 30 December 2026; earlier work was merged without review
+- **Test-driven development** for the rules listed in [docs/tdd-cycles.md](docs/tdd-cycles.md)
+
+[docs/evidence-index.md](docs/evidence-index.md) links to all documents and lists what is still missing.
+
+## Use of AI Tools
+
+AI tools wrote a large part of the code, the tests and the documents.
+
+| Tool | Used for |
+|---|---|
+| Claude (Anthropic) | Code, tests, database migrations, CI configuration, documents, analysis of errors, and preparing reviews |
+| ChatGPT (OpenAI) | A technical review of pull request 19 |
+
+- Pull requests from 14 on say in their description how AI was used. Most earlier commits do not record it.
+- The team decided the rules, tested changes in the browser and approved the pull requests. `docs/tdd-cycles.md` shows for each cycle what came from a person and what from a tool.
+- AI output was not always right. On 29 December five pull requests were merged with wrong conflict resolutions and broke `main` (DEF-07 in the [defect log](docs/defect-log.md)). Some documents contained statements without evidence, such as interviews that were not recorded; they were corrected on 29 and 30 December.

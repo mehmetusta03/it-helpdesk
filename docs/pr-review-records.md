@@ -1,58 +1,63 @@
 # Pull Request Review Records
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Repository:** [mehmetusta03/it-helpdesk](https://github.com/mehmetusta03/it-helpdesk)
+**Source:** GitHub, 30 December 2026, 17:30
 
----
+GitHub names: mehmetusta03 (Mehmet Usta), Burakhan7 (Burakhan Gültoplar), Ensar514 (Ruhi Ensar Baştopçu), YUKSELutku (Utku Yüksel).
 
-## Review Policy
+## Summary
 
-All feature branches require at least one peer review before merging to `main`. In practice, this policy was enforced starting from PR #6 onward. PRs #1–#5 were merged without formal code review — this gap is documented below.
+| Period | Merged | Approved by another member |
+|---|---:|---:|
+| Pull requests 1 to 10 (until 29 December) | 10 | 0 |
+| Pull requests 14 to 21 (since 30 December) | 8 | 7 |
 
----
+Since 30 December, 15:45, GitHub does not allow a merge into `main` without an approval and green checks.
 
-## PR Log
+## Merged with a Review
 
-### Merged Without Review (PRs #1–#5)
+| PR | Author | Title | Review |
+|---|---|---|---|
+| #14 | mehmetusta03 | Limit requests to the people involved (KAN-35, KAN-36) | Burakhan7 approved, YUKSELutku commented |
+| #15 | mehmetusta03 | Run the application and browser tests in CI | YUKSELutku commented, no approval |
+| #16 | mehmetusta03 | Registration and roles (KAN-37) | Burakhan7 approved |
+| #17 | mehmetusta03 | Upgrade vulnerable dependencies (KAN-48) | Burakhan7 approved |
+| #18 | Burakhan7 | Role changes in the audit log (KAN-46) | Ensar514 approved |
+| #19 | mehmetusta03 | Priority change and deadline (KAN-46) | YUKSELutku approved |
+| #20 | mehmetusta03 | Local time and audit order (DEF-05, DEF-06) | Burakhan7 approved |
+| #21 | mehmetusta03 | Sign-in limit (KAN-49) | Burakhan7 approved |
 
-These PRs were merged by their authors without a separate reviewer. No review comments exist on GitHub.
+Pull request 15 came to `main` together with 14, whose branch contained it.
 
-| PR | Author (GitHub) | Title | Merged | Files Changed |
-|----|----------------|-------|--------|---------------|
-| #1 | Burakhan7 | Feature/kan 23 profile | 2026-12-16 | 15 |
-| #2 | Ensar514 | feat(db): add Flyway migrations and switch ddl-auto to validate | 2026-12-17 | 9 |
-| #3 | Burakhan7 | Feature/week5 UI accessibility | 2026-12-25 | 24 |
-| #4 | Ensar514 | docs(srs): final SRS v1.0 (KAN-32) | 2026-12-28 | 2 |
-| #5 | Ensar514 | docs(deployment): finalize deployment guide | 2026-12-28 | 1 |
+**Examples of what reviews contributed**
+- **#14:** Burakhan asked whether it is intended that only a manager can move an unassigned request.
+- **#18:** before the review, the record of who proposed the test cases was corrected.
 
-**Note:** Branch protection rules (required reviews, CI check) were not enabled on `main` during this period. This is addressed as a process improvement action item.
+**How reviews were done:** some reviewers ran the application, others read the code and the CI results. Several reviews were prepared with an AI tool.
+The review of #19 states that ChatGPT performed it and that Utku did not repeat the browser test himself.
 
-### Open PRs Awaiting Review (#6–#10)
+## Merged without a Review
 
-These PRs are open and have not yet been reviewed or merged.
+| PR | Author | Title | Merged | Merged by |
+|---|---|---|---|---|
+| #1 | Burakhan7 | Feature/kan 23 profile | 16 Dec | author |
+| #2 | Ensar514 | Flyway migrations | 17 Dec | author |
+| #3 | Burakhan7 | Week 5 UI and accessibility | 25 Dec | author |
+| #4 | Ensar514 | Final SRS v1.0 (KAN-32) | 28 Dec | author |
+| #5 | Ensar514 | Deployment guide | 28 Dec | author |
+| #6 | Burakhan7 | Week 6 UI polish and user guide | 29 Dec | mehmetusta03 |
+| #7 | Ensar514 | Kanban flow measures (KAN-42) | 29 Dec | mehmetusta03 |
+| #8 | Ensar514 | English documentation and SRS (KAN-40) | 29 Dec | mehmetusta03 |
+| #9 | Ensar514 | English final report (KAN-41) | 29 Dec | mehmetusta03 |
+| #10 | Ensar514 | Workflow rules and access control (KAN-33 to KAN-38) | 29 Dec | mehmetusta03 |
 
-| PR | Author (GitHub) | Title | Branch | Created |
-|----|----------------|-------|--------|---------|
-| #6 | Burakhan7 | Week 6: final UI polish, user guide and presentation | feature/week6-final-ui | 2026-12-28 |
-| #7 | Ensar514 | docs(process): Kanban flow measures and evidence index | claude/project-thread-2w1h7w | 2026-12-28 |
-| #8 | Ensar514 | docs: English documentation and complete SRS | claude/project-thread-6w86c5 | 2026-12-28 |
-| #9 | Ensar514 | docs(report): corrected English final report | claude/project-thread-g4q58s | 2026-12-28 |
-| #10 | Ensar514 | Enforce workflow rules, access control and first response deadlines (KAN-33 to KAN-38) | claude/project-thread-ddw6oy | 2026-12-28 |
+Pull requests 6 to 10 were merged together on 29 December and left `main` with failing tests. Their content was taken back with commit `9ed1ee9` (DEF-07).
+Parts of it were built again in the pull requests above.
 
-**Action required:** Each PR must be reviewed by a team member other than the author before merging.
+## Not Merged
 
----
-
-## Review Statistics
-
-| Metric | Value |
-|--------|-------|
-| Total PRs | 10 |
-| Merged with review | 0 |
-| Merged without review | 5 |
-| Open, awaiting review | 5 |
-
-## Improvement Action
-
-- Enable branch protection on `main`: require at least 1 approving review and passing CI before merge.
-- PRs #6–#10 will be reviewed and merged with proper code review records.
+| PR | Author | Title | Reason |
+|---|---|---|---|
+| #11 | Ensar514 | Correct SRS statements after the merge | Describes code that is no longer on `main` |
+| #12 | Ensar514 | Update evidence index and release steps | Same reason |
+| #13 | Ensar514 | Repair the build after the merges | `main` was restored instead |

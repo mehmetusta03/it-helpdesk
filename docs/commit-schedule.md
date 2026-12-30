@@ -3,6 +3,8 @@
 **Jira Board:** https://mehmetustasb.atlassian.net
 **GitHub Repo:** https://github.com/mehmetusta03/it-helpdesk
 
+> This is the plan from Week 2. The real commits followed it only in part; the Git history shows them.
+
 ## Weekly Commit Plan
 
 As a team, commits are made on **3–4 days** per week on a regular basis.
@@ -24,7 +26,7 @@ As a team, commits are made on **3–4 days** per week on a regular basis.
 
 <detailed description (optional)>
 
-Jira: ITHD-<card number>
+Jira: KAN-<card number>
 ```
 
 ### Type Examples
@@ -41,17 +43,17 @@ Jira: ITHD-<card number>
 ```
 feat(audit): add audit log tracking for all state changes
 
-Jira: ITHD-15
+Jira: KAN-15
 ```
 ```
 test(escalation): add priority escalation unit tests
 
-Jira: ITHD-17
+Jira: KAN-17
 ```
 ```
 style(dashboard): improve KPI cards responsive layout
 
-Jira: ITHD-18
+Jira: KAN-18
 ```
 
 ## Branch Strategy

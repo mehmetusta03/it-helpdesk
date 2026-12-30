@@ -71,6 +71,11 @@
   - `RateLimitFilterTest` — Rate limit tests (2 tests)
 
 ### Week 6 (30 Dec – 5 Jan)
+- [x] **KAN-35, KAN-36, KAN-37** — access rules, registration and roles (PRs #14, #16)
+- [x] **KAN-46** — TDD cycle: priority change and deadline (PR #19)
+- [x] **KAN-48, KAN-49** — dependency upgrade, sign-in limit (PRs #17, #21)
+- [x] Smoke and browser tests in CI (PR #15); DEF-05 and DEF-06 found and fixed (PR #20)
+- [x] WIP limits on the board (KAN-43) and protection of `main` (KAN-44)
 - [x] **Final bug fixes**
   - `GlobalExceptionHandler` — `@ControllerAdvice` catches all errors; user-friendly error messages, prevented stack trace leakage
   - `RateLimitFilter` memory leak fix — Stale IP buckets cleaned periodically (`evictStaleBuckets`)

@@ -10,6 +10,8 @@ erDiagram
         varchar password "BCrypt hash"
         varchar full_name
         varchar role "EMPLOYEE | TECHNICIAN | MANAGER"
+        varchar notification_email "nullable"
+        boolean email_notifications_enabled "nullable"
     }
 
     SERVICE_REQUESTS {
@@ -20,12 +22,13 @@ erDiagram
         varchar priority "LOW | MEDIUM | HIGH | CRITICAL"
         varchar sla_status "ON_TRACK | AT_RISK | BREACHED | MET"
         timestamp sla_deadline
-        timestamp sla_started_at
+        timestamp sla_started_at "nullable, set when the SLA restarts"
         text resolution_notes
         timestamp created_at
         timestamp updated_at
         timestamp resolved_at
         timestamp closed_at
+        integer reopen_count "default 0, at most 3"
         bigint requester_id FK
         bigint assigned_technician_id FK "nullable"
     }

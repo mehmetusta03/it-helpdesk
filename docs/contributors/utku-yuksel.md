@@ -4,7 +4,7 @@
 |-------|-------------|
 | **Full Name** | Utku Yüksel |
 | **Student ID** | 220315027 |
-| **GitHub** | @utku-yuksel |
+| **GitHub** | YUKSELutku |
 | **Jira** | (Jira account to be added) |
 | **Role** | Backend Developer / Test Engineer |
 
@@ -46,6 +46,8 @@
 Running `mvn -B clean verify` with Java 17 resulted in 165 passing tests. The coverage report is generated at `target/site/jacoco/index.html`. To reproduce the performance measurements, check the `PERF` lines in the output of `mvn -Dtest=ServiceRequestPerformanceTest test`.
 
 ### Week 6 (30 Dec - 5 Jan) — Completed early on 28 December
+- [x] Reviewed PRs #11 to #15 (comments) and approved #19
+- [ ] **KAN-46** — TDD cycle: concurrent edits
 - [x] Regression tests — added six HTTP integration tests and two service unit tests. Final Java 17/Maven verification: all 187 passed.
 - [x] Test report — [Week 6 regression report](../week6-regression-report.md) documents actual baseline, red and green runs, coverage and limitations.
 - [x] Bug-fix support — resolved SRS issues 8 and 9: notification recipient ownership and missing REOPENED board column. Updated SRS traceability and notification diagrams.
@@ -53,6 +55,8 @@ Running `mvn -B clean verify` with Java 17 resulted in 165 passing tests. The co
 AI-assisted implementation and verification are documented in the report; individual review and explanation remain the student's responsibility.
 
 ## Activity Breakdown
+
+> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|
@@ -63,8 +67,8 @@ AI-assisted implementation and verification are documented in the report; indivi
 
 - **Requirements & Design:** Domain model and repository structure review, test framework infrastructure analysis, SRS traceability updates (issues 8 & 9)
 - **Implementation:** Notification service development (SLA warning, breach, priority escalation), email service integration (Spring Mail, event templates, user preferences), bug fixes for notification recipient ownership and REOPENED board column
-- **Testing:** Service layer tests, edge case scenarios, ReportingService/EscalationService/AuditLog tests, integration test suite (MockMvc lifecycle, authorization, filters, pagination), performance tests (1,000 requests, 30 measurements), JaCoCo coverage improvement (line 84.67% → 93.10%, branch 72.54% → 81.34%), regression tests (6 HTTP + 2 unit), TDD Cycle 3 (ReopenCountEntity)
-- **Code Review:** Code reviews, refactoring sessions, weekly review meetings
+- **Testing:** Service layer tests, edge case scenarios, ReportingService/EscalationService/AuditLog tests, integration test suite (MockMvc lifecycle, authorization, filters, pagination), performance tests (1,000 requests, 30 measurements), JaCoCo coverage improvement (line 84.67% → 93.10%, branch 72.54% → 81.34%), regression tests (6 HTTP + 2 unit)
+- **Code Review:** Code reviews, refactoring sessions
 
 ## Commit Schedule
 

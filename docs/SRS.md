@@ -1,14 +1,14 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.10 (final)
+**Version:** 1.10
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
-**Jira:** KAN-32
+**Jira:** KAN-32, KAN-40
 
-> This version was prepared by cross-referencing the code at commit `0e5869a` on the `main` branch dated 25 December 2026.
+> This version describes the code on `main` at commit `92e83b9` (30 December 2026).
 > Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
 > a **Partial** note and a link to the relevant item in Section 9 are provided.
 
@@ -78,38 +78,30 @@ The system is a web-based application built with **Kanban** methodology that ena
 
 ### 1.6 Stakeholders
 
-| Stakeholder | Goals | Decision Authority | Contact |
-|---|---|---|---|
-| **IT Department Manager** (Client) | Reduce average resolution time, enforce SLA compliance, gain visibility into technician workload and bottlenecks | Approves requirement changes, sets priority policies, authorizes escalation rules | Weekly review meeting; Jira comments for ad-hoc requests |
-| **End Users / Employees** | Submit requests quickly, receive timely updates, track request status without calling the IT office | No system-level authority; can close or reopen their own resolved requests | Feedback form after request closure; recorded in [customer-feedback.md](customer-feedback.md) |
-| **IT Technicians** | Receive clear request descriptions, work on one task at a time within WIP limits, document resolutions for future reference | Can transition requests they are assigned to; cannot assign themselves or escalate priority | Daily stand-up; in-app notifications |
+| Stakeholder | Goals | Decision Authority |
+|---|---|---|
+| **IT Department Manager** (client) | Reduce resolution time, meet SLA deadlines, see workload and bottlenecks | Requirements, priorities and escalation rules |
+| **Employees** | Submit requests quickly, get updates, follow the status without calling the IT office | Close or reopen their own resolved requests |
+| **IT Technicians** | Clear descriptions, a manageable number of requests, documented solutions | Work on requests assigned to them |
 
-**Conflict resolution example:** During Week 2 elicitation the IT Manager requested that technicians be able to self-assign any open request to speed up response time. Technicians objected that unrestricted self-assignment would bypass the manager's workload balancing. The team resolved this by keeping assignment as a manager-only action (FR-30) while adding real-time notifications (FR-91) so technicians are informed immediately when assigned. The manager accepted this compromise after reviewing the notification flow.
+These are the roles in the project topic. No real organization is involved, and **no stakeholder has confirmed the requirements yet** (KAN-45).
 
 ### 1.7 Elicitation and Analysis
 
-Two complementary elicitation techniques were used:
+**How the requirements were found**
 
-**Technique 1 — Structured interviews with IT department staff (direct stakeholder interaction)**
+1. **Document analysis:** the project topic of the course names the workflow, the roles, the SLA deadlines and the change challenge (escalation).
+2. **Team analysis:** the team put itself in the place of the three roles and wrote down how each one would use the system.
+3. **Gap audit (28 December 2026):** the running application was compared with the topic and the SRS. The findings became the cards KAN-33 to KAN-52.
+4. **Use of the product:** team members tried changes in the browser. This led, for example, to the rule that a manager decides about the deadline (FR-57).
 
-The team conducted two rounds of interviews (Week 1 simulated with the instructor acting as the IT Manager; Week 3 follow-up after the first working increment):
+**Limit:** version 1.2 of this document described interviews and an observation of a manual process. There is no record of them, so the text was removed on 30 December 2026. The review with a client role-player is planned in KAN-45 and will be recorded in [customer-feedback.md](customer-feedback.md).
 
-| Session | Participants | Focus | Key Findings |
-|---|---|---|---|
-| Week 1 | IT Manager (simulated) | Current pain points, priority scheme, SLA expectations | Manual tracking via email causes missed deadlines; four priority levels needed; 4-hour CRITICAL SLA is non-negotiable |
-| Week 3 | IT Manager + 2 Technicians (simulated) | Workflow review on working system | Technicians need internal notes invisible to employees; resolution notes should be mandatory before closing |
-
-**Assumptions derived:** A single-organization deployment is sufficient; email notification is optional (some staff prefer in-app only); the existing four-category classification (HARDWARE, SOFTWARE, ACCESS, NETWORK) covers current request types.
-
-**Technique 2 — Observation of existing manual ticket handling**
-
-The team reviewed sample email threads and spreadsheet logs representing the current manual process. Observations:
-
-- Requests frequently lost priority context when forwarded between staff.
-- No audit trail existed for who changed a request's status or when.
-- Average resolution time was unknown because timestamps were not consistently recorded.
-
-**Requirement candidates derived from observation:** audit logging for every status change (FR-24, FR-80–82), automatic SLA calculation from creation time (FR-40–43), and Kanban board visibility for all roles (FR-60).
+**Assumptions**
+- One organization uses the system.
+- Email is optional; notifications in the application are enough for daily work.
+- Four categories (HARDWARE, SOFTWARE, ACCESS, NETWORK) and four priorities are enough.
+- Only a manager assigns technicians, so that the workload stays balanced (FR-30).
 
 ---
 
@@ -165,6 +157,8 @@ graph LR
             UC15["UC15 View reports"]
             UC16["UC16 View audit log"]
             UC17["UC17 Run escalation"]
+            UC19["UC19 Manage roles"]
+            UC20["UC20 Change priority"]
         end
         UC2["UC2 Register"]
         UC18["UC18 Refresh SLA statuses"]
@@ -314,8 +308,8 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-01 |
 | **Statement** | Employees shall be able to submit IT support requests and track their status through resolution. |
 | **Classification** | User-level, Functional |
-| **Source** | IT Manager interview (Week 1) |
-| **Rationale** | Replaces the current email-based process, which loses context and has no status visibility. |
+| **Source** | Course topic; team analysis |
+| **Rationale** | A request by email or phone has no visible status. |
 | **Priority** | High |
 | **Dependencies** | None |
 | **Status** | Implemented |
@@ -328,8 +322,8 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-02 |
 | **Statement** | Technicians shall receive assigned requests with clear descriptions and be able to document the resolution performed. |
 | **Classification** | User-level, Functional |
-| **Source** | Technician interview (Week 3) |
-| **Rationale** | Technicians reported that email threads lack structured information; resolution notes help future reference. |
+| **Source** | Course topic (resolution criteria); team analysis |
+| **Rationale** | Structured information and a written solution help the requester and later work. |
 | **Priority** | High |
 | **Dependencies** | UR-01 |
 | **Status** | Implemented |
@@ -342,8 +336,8 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-03 |
 | **Statement** | The IT Manager shall be able to monitor service performance through SLA compliance rates, cycle times, and workload distribution. |
 | **Classification** | User-level, Functional |
-| **Source** | IT Manager interview (Week 1) |
-| **Rationale** | Management currently has no metrics; decisions are based on anecdotal evidence. |
+| **Source** | Course topic; team analysis |
+| **Rationale** | A manager needs figures to see delays and workload. |
 | **Priority** | High |
 | **Dependencies** | UR-01, UR-02 |
 | **Status** | Implemented |
@@ -356,7 +350,7 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-04 |
 | **Statement** | The system shall automatically track SLA deadlines and escalate at-risk requests so that critical issues are not overlooked. |
 | **Classification** | User-level, Functional |
-| **Source** | Observation of manual process (missed deadlines in email logs) |
+| **Source** | Course topic (SLA and change challenge) |
 | **Rationale** | Manual priority tracking fails when workload is high; automated escalation ensures timely attention. |
 | **Priority** | Medium |
 | **Dependencies** | UR-01, UR-03 |
@@ -370,8 +364,8 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-05 |
 | **Statement** | All significant operations shall be recorded in an audit trail so that the IT Manager can review actions and resolve disputes. |
 | **Classification** | User-level, Functional |
-| **Source** | Observation (no audit trail in current email-based process) |
-| **Rationale** | Accountability requires knowing who changed what and when; the current process has no such record. |
+| **Source** | Team analysis |
+| **Rationale** | Accountability requires knowing who changed what and when. |
 | **Priority** | Medium |
 | **Dependencies** | UR-01 |
 | **Status** | Partially implemented (see Section 9, item 12) |
@@ -384,7 +378,7 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-06 |
 | **Statement** | Users shall be able to reopen a resolved request if the issue persists, with a limit to prevent indefinite cycling. |
 | **Classification** | User-level, Functional |
-| **Source** | IT Manager interview (Week 3 — follow-up after observing resolved-but-unresolved pattern) |
+| **Source** | Course topic (reopening limits); team decision on the value 3 |
 | **Rationale** | Employees need recourse when a fix does not hold, but unlimited reopening blocks throughput and distorts metrics. |
 | **Priority** | Medium |
 | **Dependencies** | UR-01, UR-02 |
@@ -403,12 +397,12 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | FR-01 | The system shall provide form-based login with username and password (`/login`). |
 | FR-02 | Passwords shall be stored using BCrypt. |
 | FR-03 | The system shall provide a registration page (`/register`). Every new account has the EMPLOYEE role; a role sent with the request is ignored. The server shall reject passwords shorter than 8 characters. |
-| FR-08 | A MANAGER shall be able to change the role of another account (`/manager/users`). Managers cannot change their own role, so at least one manager always remains. A technician who still has assigned requests that are not CLOSED keeps the role. |
-| FR-09 | If no manager exists at startup, the system shall create one from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. |
 | FR-04 | All pages except `/login`, `/register`, and static resources (`/css`, `/js`, `/images`) shall require authentication. |
 | FR-05 | `/manager/**` shall be accessible only to the MANAGER role. |
 | FR-06 | After successful login, the user shall be redirected to `/dashboard`; on logout, the user shall return to `/login?logout`. |
 | FR-07 | Logout shall be performed via a POST request carrying a CSRF token and shall terminate the session. |
+| FR-08 | A MANAGER shall be able to change the role of another account (`/manager/users`). Managers cannot change their own role, so at least one manager always remains. A technician who still has assigned requests that are not CLOSED keeps the role. |
+| FR-09 | If no manager exists at startup, the system shall create one from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. |
 
 ### 4.2 Request Management
 | ID | Requirement |
@@ -549,7 +543,7 @@ The following table provides the extended requirement attributes for six key fun
 
 | Attribute | FR-01 | FR-10 | FR-14 |
 |---|---|---|---|
-| **Source** | IT Manager interview (Week 1) | IT Manager interview (Week 1) | Technician interview (Week 3) |
+| **Source** | Team analysis | Course topic | Course topic (resolution criteria) |
 | **Rationale** | Secure authentication is a prerequisite for role-based access | Core system capability; replaces email-based requests | Ensures resolutions are documented for future reference and accountability |
 | **Priority** | High | High | High |
 | **Dependencies** | None | FR-01 (authentication required) | FR-21 (transition to RESOLVED) |
@@ -559,7 +553,7 @@ The following table provides the extended requirement attributes for six key fun
 
 | Attribute | FR-21 | FR-40 | FR-50 |
 |---|---|---|---|
-| **Source** | IT Manager interview (Week 1); updated Week 3 (reopen limit) | IT Manager interview (Week 1) | Observation of manual process; change challenge |
+| **Source** | Course topic; reopen limit added by CR-03 | Course topic; durations set by the team | Course topic (change challenge) |
 | **Rationale** | Controlled lifecycle prevents invalid states; reopen limit prevents infinite cycling | SLA deadlines provide measurable accountability for response times | Automated escalation prevents at-risk requests from being overlooked |
 | **Priority** | High | High | Medium |
 | **Dependencies** | FR-10 (request must exist) | FR-10 (request with priority) | FR-40–42 (SLA status must be calculated) |
@@ -710,13 +704,13 @@ graph TB
 
     subgraph APP["Spring Boot Application"]
         subgraph FIL["Request Pipeline"]
-            F1["RequestIdListener<br/>AccessLogFilter"] --> F2["Spring Security<br/>session, role, CSRF"] --> F3["XssFilter"] --> F4["RateLimitFilter"]
+            F1["RequestIdListener<br/>AccessLogFilter"] --> F2["RateLimitFilter"] --> F3["Spring Security<br/>session, role, CSRF"] --> F4["XssFilter"]
         end
         subgraph WEB["Presentation: Controller + Thymeleaf"]
             C1["AuthController<br/>ProfileController"]
             C2["DashboardController<br/>ServiceRequestController"]
             C3["NotificationController"]
-            C4["ReportController"]
+            C4["ReportController<br/>UserManagementController"]
         end
         subgraph SVC["Business Logic: Service"]
             S1["UserService"]
@@ -768,7 +762,8 @@ sequenceDiagram
     K->>C: POST /requests/{id}/status (RESOLVED)
     C->>S: changeStatus(id, RESOLVED, role, user)
     S->>V: validateTransition(IN_PROGRESS, RESOLVED, role)
-    alt Invalid transition or unauthorized role
+    S->>V: validateActor(request, RESOLVED, user)
+    alt Invalid transition or user not involved
         V-->>S: error
         S-->>C: error
         C-->>K: 302 /requests/{id} with error message
@@ -808,7 +803,7 @@ graph LR
 
 | Workflow | Trigger | Steps |
 |---|---|---|
-| CI Pipeline | `main` / `develop` push, PR to `main` | Build, tests, JaCoCo report, Docker image check |
+| CI Pipeline | `main` / `develop` push, PR to `main` | Build, tests, JaCoCo report, Docker image check, start with Docker Compose (update with existing data, request lifecycle, browser tests) |
 | Security Scan | Same trigger plus every Monday at 06:00 | Gitleaks (secret leak), CodeQL (code), Trivy (Dockerfile, image, dependencies) |
 
 ---
@@ -817,7 +812,23 @@ graph LR
 
 **Week 6 regression update:** the [English test report](week6-regression-report.md) records a new verified baseline (179 tests), the failing regression tests, and the final 187 passing tests as of 28 December. The following historical results retain their original scope and revision.
 
-### 8.1 Summary
+### 8.1 Current Results (30 December 2026)
+
+| Metric | Result | Target |
+|---|---|---|
+| Maven tests | **247 tests, all passed** | All passed |
+| Line coverage (JaCoCo) | **94.8% (1196 of 1261 lines)** | 80% |
+| Branch coverage (JaCoCo) | **84.4% (346 of 410 branches)** | No target defined |
+| Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
+| Request lifecycle against the Docker setup | **All checks passed** | All passed |
+| CRITICAL findings without an accepted reason | **0** | 0 |
+
+Source: [CI run 52770826301](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52770826301) (same application code as `77ec3e7`). WebKit is tested by hand; the last run was in Week 5.
+
+### 8.1.1 Results of Version 1.0 (28 December 2026)
+
+Sections 8.1.1 to 8.4 describe commit `0e5869a` and are kept for comparison.
+
 
 | Metric | Result | Target |
 |---|---|---|
@@ -833,7 +844,7 @@ graph LR
 separate run on 28 December (`mvn -B clean verify`, Java 17). Coverage and performance values are from
 the 28 December run. Playwright and axe results are from the
 [Week 5 report](week5-ui-accessibility-report.md) and were not re-run for this version.
-Playwright tests do not run in CI.
+At that time Playwright tests did not run in CI.
 
 ### 8.2 Test Distribution
 
@@ -900,8 +911,7 @@ Any other CRITICAL finding now fails the security scan.
 ### 8.7 Out of Scope
 
 - Load and concurrency tests were not performed.
-- `RateLimitFilterTest` does not automatically test the scenario where the limit is exceeded (429).
-- Automated tests use H2; PostgreSQL was verified only with Playwright tests and manual runs.
+- The Maven tests use H2. PostgreSQL is covered by the lifecycle and browser tests in CI.
 - Sending email to a real SMTP server was not tested during the preparation of this report.
 
 ### 8.8 Traceability
@@ -930,10 +940,7 @@ Any other CRITICAL finding now fails the security scan.
 
 ## 9. Known Limitations and Open Issues
 
-Statuses are as of commit `0e5869a`. Items 1, 5, 6, 8, 9, 10, and 15 were verified on 28 December
-through hands-on testing of the application; others are based on code review and scan results. Item numbers
-are consistent with previous versions. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
-Items 5 (manager role restriction) and the resolution notes requirement were fixed in the 29 December TDD update.
+Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the same as in earlier versions.
 
 **Priority recommendation:** Before production use, plan the move to Spring Boot 4 (item 11).
 
@@ -942,7 +949,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1 | Status and resolution note authorization | Resolved | Status changes and resolution notes are limited to the assigned technician, the requester and the manager (FR-14, FR-23; KAN-35, RequestAccessIntegrationTest). |
 | 2 | Schema management | Resolved | Flyway was added (Section 5.3). |
 | 3 | Escalation trigger | Partially resolved | SLA refresh runs via a scheduled task. Priority escalation is triggered only by a manager manually. |
-| 4 | Test coverage | Resolved | The 80% target was exceeded: line coverage is 93.7% (Section 8.1). |
+| 4 | Test coverage | Resolved | The 80% target is exceeded (Section 8.1). |
 | 5 | Role selection at registration | Resolved | Every new account is an EMPLOYEE and the server checks the password length (FR-03). Managers give roles (FR-08), and the first manager comes from the settings (FR-09); KAN-37, AccountRolesIntegrationTest, FirstManagerTest. A role change takes effect at the next sign-in and is written to the audit log as ROLE_CHANGED (FR-80; KAN-46, RoleChangeAuditTest). |
 | 6 | Request detail access | Resolved | Employees can open, comment on and see on the boards only their own requests (FR-12, FR-60; KAN-36, RequestAccessIntegrationTest). |
 | 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
@@ -951,9 +958,10 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 10 | Rate limiting | Resolved | `RateLimitFilter` runs before Spring Security, counts sign-in attempts and trusts `X-Forwarded-For` only from configured proxies (NFR-15; KAN-49, LoginRateLimitTest). The counters are kept in memory, so a restart resets them. |
 | 11 | Outdated dependencies | Partially resolved | Upgraded to Spring Boot 3.5.16, the last free 3.x release, with Tomcat 10.1.63: 21 CRITICAL findings became 5, none of which affects the application (Section 8.5). Spring Boot 3.5 no longer gets free updates, so a move to Spring Boot 4 is needed for long-term use. |
 | 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
-| 13 | Filtering and caching | **Open** | Filtering query is ready but not connected to the UI. Caching planned in KAN-24 was not implemented. |
+| 13 | Filtering and caching | **Open** | The filter query is ready but not connected to the UI. The caching planned in KAN-24 is deferred (KAN-39): the paginated queries stay far below the 500 ms limit (Section 8.4), and a cache could show an outdated status. |
 | 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
 | 15 | SLA after escalation | Resolved | The SLA status follows the deadline, not the duration of the current priority. Managers decide about the deadline when they change a priority (FR-42, FR-57; KAN-46, PriorityChangeTest). |
+| 16 | First response deadline | **Deferred** | The course topic names response deadlines. The system measures only the time to resolution. A first response deadline needs a definition of "response", new data and new tests, and the release was two days away when the team decided (KAN-38, CR-11). |
 
 ---
 
@@ -974,4 +982,5 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.6 | 30 December 2026 | Role change audit (KAN-46): ROLE_CHANGED added to FR-80; V3 migration listed in Section 5.3; RoleChangeAuditTest added to the test report; open issue 5 updated |
 | 1.7 | 30 December 2026 | Manual priority change (KAN-46): FR-57 and UC20 added, FR-42 and FR-80 changed; V4 migration listed in Section 5.3; open issue 15 resolved |
 | 1.8 | 30 December 2026 | Sign-in limit (KAN-49): NFR-15 changed; open issue 10 resolved |
+| 1.8.1 | 30 December 2026 | Corrections (KAN-40): interviews and observations without a record removed (Sections 1.6, 1.7, 3.5, 4.16); current test results; order of the filters; deferral of caching (item 13) and the first response deadline (item 16) |
 | 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |

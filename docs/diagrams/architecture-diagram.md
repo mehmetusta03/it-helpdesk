@@ -10,13 +10,17 @@ graph TB
 
     subgraph Presentation["Presentation Layer"]
         TC["Thymeleaf Templates"]
+        RL["RateLimitFilter"]
         SC["Spring Security<br/>Filter Chain"]
+        XF["XssFilter"]
         subgraph Controllers["Controllers"]
             AC["AuthController"]
             DBC["DashboardController"]
             SRC["ServiceRequestController"]
             NC["NotificationController"]
-            CC["CommentController"]
+            PC["ProfileController"]
+            RC["ReportController"]
+            UMC["UserManagementController"]
         end
     end
 
@@ -29,7 +33,9 @@ graph TB
             NS["NotificationService"]
             CMS["CommentService"]
             ALS["AuditLogService"]
-            DS["DashboardService"]
+            ES["EscalationService"]
+            RS["ReportingService"]
+            SCH["SlaNotificationScheduler"]
         end
     end
 
@@ -44,20 +50,27 @@ graph TB
     end
 
     subgraph Database["Database Layer"]
-        PG["PostgreSQL 16<br/>(Production)"]
+        PG["PostgreSQL 16<br/>(Docker Compose)"]
         H2["H2 Database<br/>(Test)"]
     end
 
-    Browser -->|HTTP| SC
-    SC -->|Auth| Controllers
+    Browser -->|HTTP| RL
+    RL --> SC
+    SC --> XF
+    XF --> Controllers
     Controllers -->|Model| TC
     TC -->|HTML| Browser
 
     AC --> US
-    DBC --> DS
+    DBC --> SRS
+    PC --> US
+    UMC --> US
+    RC --> RS
+    RC --> ES
+    RC --> ALS
     SRC --> SRS
     NC --> NS
-    CC --> CMS
+    SRC --> CMS
 
     SRS --> STS
     SRS --> SLAS
@@ -65,7 +78,12 @@ graph TB
     SRS --> ALS
     CMS --> ALS
     CMS --> NS
-    DS --> SRS
+    SCH --> SRS
+    ES --> ALS
+    ES --> NS
+    US --> ALS
+    ES --> SRR
+    RS --> SRR
 
     US --> UR
     SRS --> SRR
@@ -95,7 +113,7 @@ graph LR
 
     subgraph Security["Security"]
         SC["SecurityConfig"]
-        US["UserService"]
+        US["CustomUserDetailsService"]
     end
 
     SRS --> STS
