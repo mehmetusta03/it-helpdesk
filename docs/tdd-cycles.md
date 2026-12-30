@@ -202,7 +202,15 @@ CI run [52797612154](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52
 
 PostgreSQL check by Claude: a separate Docker copy of this version with two overdue requests put into the database. The first refresh wrote one entry for each, the following refreshes wrote none.
 
-**Browser test:** not done yet. Ensar tests the change in the browser; the result will be added here.
+**Browser test (30 December 2026):** done by Ensar in Chrome, signed in as the demo manager, on the separate Docker copy above. Claude prepared two more requests with a deadline that had already passed, so nobody waited for a real SLA time to run out, and wrote the steps. Claude then compared the result with the app's log and database.
+
+| Step | Seen in the audit log |
+|------|-----------------------|
+| Open the page, open it again after a refresh | One `SLA_BREACHED` for each request, performed by "Sistem", with the missed deadline |
+| Request #4: HIGH to LOW, SLA time restarted | `PRIORITY_CHANGED` added, no new `SLA_BREACHED` |
+| Request #3: resolve, reopen, open the page after the next refresh | `STATUS_CHANGED` and `REQUEST_REOPENED` added, still one `SLA_BREACHED` |
+
+Not tried in the browser: a late resolution before the refresh, a restart before the refresh, and missing the new deadline after a restart. SlaBreachAuditTest covers them.
 
 #### Refactor
 No refactor commit: the rule is in one method since the Green step, and each of the three callers needed only a call to it.
