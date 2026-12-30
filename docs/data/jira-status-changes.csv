@@ -1,0 +1,65 @@
+key,changed_at,changed_by,from_status,to_status
+KAN-20,2026-12-14 15:48,Mehmet Usta,To Do,In Progress
+KAN-22,2026-12-14 15:49,Mehmet Usta,To Do,In Progress
+KAN-22,2026-12-16 13:44,Mehmet Usta,In Progress,Done
+KAN-20,2026-12-16 13:44,Mehmet Usta,In Progress,Done
+KAN-23,2026-12-16 13:45,Mehmet Usta,To Do,In Progress
+KAN-21,2026-12-16 13:46,Mehmet Usta,To Do,In Progress
+KAN-23,2026-12-23 16:35,Mehmet Usta,In Progress,Done
+KAN-21,2026-12-23 16:35,Mehmet Usta,In Progress,Done
+KAN-27,2026-12-23 17:15,Mehmet Usta,To Do,In Progress
+KAN-24,2026-12-23 17:15,Mehmet Usta,To Do,In Progress
+KAN-25,2026-12-23 17:16,Mehmet Usta,To Do,In Progress
+KAN-26,2026-12-23 17:16,Mehmet Usta,To Do,In Progress
+KAN-28,2026-12-23 17:16,Mehmet Usta,To Do,In Progress
+KAN-24,2026-12-25 17:40,Mehmet Usta,In Progress,Done
+KAN-25,2026-12-25 17:40,Mehmet Usta,In Progress,Done
+KAN-26,2026-12-25 17:40,Mehmet Usta,In Progress,Done
+KAN-28,2026-12-25 17:40,Mehmet Usta,In Progress,Done
+KAN-27,2026-12-25 17:40,Mehmet Usta,In Progress,Done
+KAN-30,2026-12-28 14:11,Ensar Baştopçu,To Do,Done
+KAN-32,2026-12-28 14:11,Ensar Baştopçu,To Do,Done
+KAN-29,2026-12-28 15:20,Mehmet Usta,To Do,Done
+KAN-31,2026-12-28 23:23,Mehmet Usta,To Do,Done
+KAN-42,2026-12-28 23:56,Ensar Baştopçu,To Do,In Progress
+KAN-42,2026-12-29 00:00,Ensar Baştopçu,In Progress,In Review
+KAN-33,2026-12-29 00:25,Ensar Baştopçu,To Do,In Review
+KAN-34,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-35,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-36,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-37,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-38,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-41,2026-12-29 00:26,Ensar Baştopçu,To Do,In Review
+KAN-40,2026-12-29 00:26,Ensar Baştopçu,To Do,In Progress
+KAN-34,2026-12-30 13:57,Mehmet Usta,In Review,Done
+KAN-35,2026-12-30 13:57,Mehmet Usta,In Review,Done
+KAN-36,2026-12-30 13:57,Mehmet Usta,In Review,Done
+KAN-37,2026-12-30 13:57,Mehmet Usta,In Review,Done
+KAN-33,2026-12-30 13:58,Mehmet Usta,In Review,Done
+KAN-38,2026-12-30 14:00,Mehmet Usta,In Review,To Do
+KAN-41,2026-12-30 14:00,Mehmet Usta,In Review,To Do
+KAN-42,2026-12-30 14:00,Mehmet Usta,In Review,To Do
+KAN-48,2026-12-30 14:00,Mehmet Usta,To Do,Done
+KAN-46,2026-12-30 14:05,Mehmet Usta,To Do,In Progress
+KAN-43,2026-12-30 14:14,Mehmet Usta,To Do,In Progress
+KAN-43,2026-12-30 14:15,Mehmet Usta,In Progress,In Review
+KAN-44,2026-12-30 15:45,Mehmet Usta,To Do,In Progress
+KAN-46,2026-12-30 16:45,Mehmet Usta,In Progress,In Review
+KAN-49,2026-12-30 16:57,Mehmet Usta,To Do,In Progress
+KAN-49,2026-12-30 17:03,Mehmet Usta,In Progress,In Review
+KAN-46,2026-12-30 17:03,Mehmet Usta,In Review,In Progress
+KAN-49,2026-12-30 17:22,Mehmet Usta,In Review,Done
+KAN-40,2026-12-30 17:44,Mehmet Usta,In Progress,In Review
+KAN-45,2026-12-30 18:14,Mehmet Usta,To Do,In Progress
+KAN-40,2026-12-30 19:25,Mehmet Usta,In Review,Done
+KAN-44,2026-12-30 19:25,Mehmet Usta,In Progress,In Review
+KAN-44,2026-12-30 19:26,Mehmet Usta,In Review,Done
+KAN-38,2026-12-30 19:26,Mehmet Usta,To Do,In Progress
+KAN-38,2026-12-30 19:26,Mehmet Usta,In Progress,In Review
+KAN-38,2026-12-30 19:26,Mehmet Usta,In Review,Done
+KAN-39,2026-12-30 19:26,Mehmet Usta,To Do,In Progress
+KAN-39,2026-12-30 19:26,Mehmet Usta,In Progress,In Review
+KAN-39,2026-12-30 19:26,Mehmet Usta,In Review,Done
+KAN-42,2026-12-30 19:49,Mehmet Usta,To Do,In Progress
+KAN-42,2026-12-30 19:49,Mehmet Usta,In Progress,To Do
+KAN-42,2026-12-30 20:54,Mehmet Usta,To Do,In Progress

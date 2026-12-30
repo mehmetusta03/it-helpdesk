@@ -1,7 +1,7 @@
 # Customer Feedback Report
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Status:** First session held on 30 December 2026. The changed rule still has to be shown to the client.
+**Status:** One session on 30 December 2026. The client accepted the changed rule on the same day.
 
 This is a student project without a real customer. A person outside the team plays the client.
 
@@ -31,11 +31,15 @@ and appears only when the request is RESOLVED. This is an open usability point.
 
 **Limits:** one person and one session, and the client watched the application instead of using it. The answers do not represent a real IT department.
 
-## Follow-up
+## Follow-up: Changed Reopening Rule
 
-| Item | Status |
+| Field | Value |
 |---|---|
-| Show the client that a manager can reopen a request after three times, and ask for acceptance | Open |
+| **Date** | 30 December 2026, about 19:48 |
+| **What was tried** | Request 7 was reopened three times. After that the requester's page offered only CLOSED and said that only a manager can reopen the request. |
+| **Answer of the client** | Accepted. The client finds the rule sensible: if a problem is not solved after many attempts, the manager can step in. |
+
+Mehmet passed on the answer. Burakhan tested the manager's side in the review of pull request 24.
 
 ## Internal Findings
 

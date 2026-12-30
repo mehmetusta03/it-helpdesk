@@ -1,21 +1,37 @@
 # Fault Injection Evidence
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Status:** Not yet performed
+**Date:** 30 December 2026  
+**Result:** the tests found the fault, and CI blocked the merge.
 
----
+## Question
 
-## Planned Test
+Would the tests notice if someone changed an important business rule by mistake?
 
-**Rule under test:** FR-40 — SLA durations by priority (CRITICAL: 4h, HIGH: 8h, MEDIUM: 24h, LOW: 72h)
+**Rule:** FR-40, a CRITICAL request must be resolved within 4 hours.
 
-**Method:**
-1. In `SlaService.java`, change CRITICAL duration from 4 hours to 8 hours
-2. Run `mvn -Dtest=SlaServiceTest test`
-3. Record the actual test output showing failures
-4. Revert the change
-5. Run tests again, record green output
+## Steps
 
-**Expected outcome:** `SlaServiceTest` should detect the change and fail on deadline calculations.
+| Step | Commit | CI run | Result |
+|---|---|---|---|
+| Change CRITICAL from 4 to 8 hours in `Priority.java` | `e00b012` | [52807240696](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52807240696) | **267 tests, 3 failures** |
+| Change it back to 4 hours | `5046694` | [52807561394](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52807561394) | **267 tests, all passed** |
 
-This document will be updated with real terminal output once the test is performed.
+The fault was on its own branch in [pull request 26](https://github.com/mehmetusta03/it-helpdesk/pull/26), which was closed without a merge. It was never on `main`.
+
+## Output with the Fault
+
+```
+SlaServiceTest.criticalPriority_deadlineIs4Hours:30 expected: <2026-11-26T13:00> but was: <2026-11-26T17:00>
+SlaServiceTest.atExactly75Percent_isAtRisk:94 expected: <AT_RISK> but was: <ON_TRACK>
+SlaServiceTest.resolvedAfterDeadline_isBreached:122 expected: <BREACHED> but was: <MET>
+Tests run: 267, Failures: 3, Errors: 0, Skipped: 0
+```
+
+One test checks the duration itself. The other two show the effect: warnings would come too late, and a late solution would count as on time.
+
+## Limits
+
+This is one fault in one rule. It does not show that every wrong change would be found.
+
+Claude chose the fault, made the change and ran the check in CI for Mehmet.

@@ -1,7 +1,7 @@
 # Pull Request Review Records
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Source:** GitHub, 30 December 2026, 19:10
+**Source:** GitHub, 30 December 2026, 20:55
 
 GitHub names: mehmetusta03 (Mehmet Usta), Burakhan7 (Burakhan Gültoplar), Ensar514 (Ruhi Ensar Baştopçu), YUKSELutku (Utku Yüksel).
 
@@ -10,7 +10,7 @@ GitHub names: mehmetusta03 (Mehmet Usta), Burakhan7 (Burakhan Gültoplar), Ensar
 | Period | Merged | Approved by another member |
 |---|---:|---:|
 | Pull requests 1 to 10 (until 29 December) | 10 | 0 |
-| Pull requests 14 to 21 and 23 (since 30 December) | 9 | 8 |
+| Pull requests 14 to 25 (since 30 December) | 12 | 11 |
 
 Since 30 December, 15:45, GitHub does not allow a merge into `main` without an approval and green checks.
 
@@ -26,7 +26,10 @@ Since 30 December, 15:45, GitHub does not allow a merge into `main` without an a
 | #19 | mehmetusta03 | Priority change and deadline (KAN-46) | YUKSELutku approved |
 | #20 | mehmetusta03 | Local time and audit order (DEF-05, DEF-06) | Burakhan7 approved |
 | #21 | mehmetusta03 | Sign-in limit (KAN-49) | Burakhan7 approved |
+| #22 | mehmetusta03 | English documents (KAN-40) | Burakhan7 approved |
 | #23 | YUKSELutku | Reject status changes on outdated pages (KAN-46) | mehmetusta03 tested it and approved |
+| #24 | mehmetusta03 | Reopening by a manager (KAN-45) | Burakhan7 tested it and approved |
+| #25 | Ensar514 | SLA breach in the audit log (KAN-46) | mehmetusta03 tested it and approved |
 
 Pull request 15 came to `main` together with 14, whose branch contained it.
 
@@ -62,3 +65,5 @@ Parts of it were built again in the pull requests above.
 | #11 | Ensar514 | Correct SRS statements after the merge | Describes code that is no longer on `main` |
 | #12 | Ensar514 | Update evidence index and release steps | Same reason |
 | #13 | Ensar514 | Repair the build after the merges | `main` was restored instead |
+| #26 | mehmetusta03 | Fault injection check | Contained a deliberate fault ([fault-injection.md](fault-injection.md)) |
+| #27 | Ensar514 | Ensar's hour estimates | The commit came with pull request 28 instead |

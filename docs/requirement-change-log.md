@@ -207,4 +207,4 @@
 | **Decision** | The client chose this from three options (no limit, only a manager, something else). The options were prepared with Claude. |
 | **Implementation Status** | Complete. Red: `7191b5e`, Green: `7cf7ecd`. |
 | **Changed Tests** | New: ReopenByManagerTest (4 tests). ReopenLimitTest expects the new message. |
-| **Client Acceptance** | Open |
+| **Client Acceptance** | Accepted on 30 December 2026 ([customer-feedback.md](customer-feedback.md)) |
