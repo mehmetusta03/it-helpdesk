@@ -1,0 +1,53 @@
+name: Rollback test
+on:
+  push:
+    branches: [tools/rollback-test]
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      COMPOSE_PROJECT_NAME: it-helpdesk
+      HELPDESK_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          pip install -q requests
+          cp rollback_test.py /tmp/t.py
+          git worktree add ../old v1.0.0
+          git worktree add ../new HEAD
+          mkdir ../helpdesk-backup
+      - name: 1 Install v1.0.0 and create data
+        run: cd ../old && ./scripts/deploy.sh --dev --skip-pull --timeout 300 && python3 /tmp/t.py 1-old
+      - name: 2 Take a backup (guide, section 12)
+        run: |
+          cd ../old
+          docker compose exec -T db pg_dump -U helpdesk_user -d ithelpdesk -Fc -f /tmp/helpdesk.dump
+          docker compose cp db:/tmp/helpdesk.dump ../helpdesk-backup/before.dump
+          ls -l ../helpdesk-backup
+      - name: 3 Upgrade to the new version and use it
+        run: cd ../new && ./scripts/deploy.sh --dev --skip-pull --timeout 300 && python3 /tmp/t.py 2-new
+      - name: 4 Roll back without restoring the backup
+        continue-on-error: true
+        run: |
+          cd ../old
+          ./scripts/deploy.sh --dev --skip-pull --timeout 120 > /tmp/d4.log 2>&1; echo "RESULT 3-old-without-restore: deploy exit code $?"
+          grep -aE 'FlywayValidate|not resolved locally|Migration|constant|Caused by' /tmp/d4.log | sort -u | head
+          timeout 60 python3 /tmp/t.py 3-old-without-restore || true
+          docker compose logs --tail 400 app 2>&1 | grep -aE 'No enum constant|newer than|WARN.*Flyway|WARN.*migrat|not-null|null value' | sort -u | head
+      - name: 5 Restore the backup (guide, section 12)
+        run: |
+          cd ../old
+          docker compose stop app
+          docker compose cp ../helpdesk-backup/before.dump db:/tmp/restore.dump
+          docker compose exec -T db dropdb -U helpdesk_user ithelpdesk
+          docker compose exec -T db createdb -U helpdesk_user ithelpdesk
+          docker compose exec -T db pg_restore -U helpdesk_user -d ithelpdesk --exit-on-error /tmp/restore.dump
+          docker compose start app
+          for i in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' helpdesk-app)" = healthy ] && break; sleep 3; done
+          docker compose ps
+          python3 /tmp/t.py 4-old-restored
+      - name: 6 Upgrade again
+        run: cd ../new && ./scripts/deploy.sh --dev --skip-pull --timeout 300 && python3 /tmp/t.py 5-new-again
