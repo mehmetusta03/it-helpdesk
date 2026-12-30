@@ -94,7 +94,7 @@ Earlier versions of the SRS described interviews. There was no record of them, s
 | Browser tests in Chromium, Firefox and mobile Chrome | 50 passed, 4 skipped |
 | Accessibility (axe-core, WCAG 2.1 AA) | No violations in the tested pages |
 | Request lifecycle on Docker with PostgreSQL | Passed, also after an update with existing data |
-| Speed with 1,000 requests in the database | 95% of the queries took less than 2 ms (limit 500 ms); H2, 28 December |
+| Speed with 1,000 requests in the database | 95% of the queries took less than 11 ms (limit 500 ms); H2, 28 December |
 
 Source: [CI run 52813301450](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52813301450) and [SRS, section 8](SRS.md).
 
