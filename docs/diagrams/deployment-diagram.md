@@ -10,7 +10,7 @@ graph TB
 
     subgraph DockerHost["Docker Host"]
         subgraph AppContainer["App Container"]
-            SB["Spring Boot 3.2.1<br/>Java 17 (Temurin)<br/>Embedded Tomcat"]
+            SB["Spring Boot 3.5.16<br/>Java 17 (Temurin)<br/>Embedded Tomcat"]
             TH["Thymeleaf<br/>Template Engine"]
             SS["Spring Security<br/>BCrypt Encoder"]
             JPA["Spring Data JPA<br/>Hibernate ORM"]
