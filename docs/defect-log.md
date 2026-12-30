@@ -57,6 +57,32 @@
 
 ---
 
+## DEF-05: Times Shown Three Hours Early
+
+| Field | Detail |
+|-------|--------|
+| **Symptom** | A deadline set at about 16:20 was shown as 13:20. All dates in the application were three hours early. |
+| **Discovery** | Mehmet Usta, browser test of KAN-46, 30 December 2026 |
+| **Root Cause** | The container runs in UTC and no time zone was set. Dates are saved without a zone, so they were saved and shown in UTC. CI also runs in UTC, so no test noticed the difference. |
+| **Severity** | Medium: durations were correct, but users read a wrong deadline |
+| **Fix** | `docker-compose.yml` sets the time zone (`HELPDESK_TIMEZONE`, default `Europe/Istanbul`). Dates saved before the fix are not converted. |
+| **Regression Test** | "creation time is local time" in `scripts/smoke/lifecycle.py`, run in CI against the Docker setup |
+
+---
+
+## DEF-06: Audit Log Shows the Oldest Entry First
+
+| Field | Detail |
+|-------|--------|
+| **Symptom** | New entries appeared at the end of the audit log page, so the latest action was hard to find. |
+| **Discovery** | Mehmet Usta, browser test of KAN-46, 30 December 2026 |
+| **Root Cause** | The page read all entries without a sort order. |
+| **Severity** | Low |
+| **Fix** | `AuditLogService.getAll()` sorts by time, newest first. |
+| **Regression Test** | `AuditLogIntegrationTest.auditPageListsTheNewestEntryFirst()` |
+
+---
+
 ## Pattern Analysis
 
 | Pattern | Occurrences | Prevention |
@@ -64,3 +90,4 @@
 | Missing authorization checks | DEF-02, DEF-03 | Security integration tests added in Week 6 |
 | Template-domain mismatch | DEF-01 | Board rendering tests verify all five statuses |
 | Incorrect test dependencies | DEF-04 | CI check required before merge |
+| Display errors that need a person to notice | DEF-05, DEF-06 | Browser check by a team member for each change to a page |

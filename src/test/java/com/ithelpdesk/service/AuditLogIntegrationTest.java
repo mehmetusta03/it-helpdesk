@@ -58,4 +58,13 @@ class AuditLogIntegrationTest {
                         tuple(AuditAction.STATUS_CHANGED, RequestStatus.OPEN.name(),
                                 RequestStatus.IN_PROGRESS.name(), technician.getId()));
     }
+
+    /** DEF-06: the page showed the oldest entry first. */
+    @Test
+    void auditPageListsTheNewestEntryFirst() {
+        Long older = auditLogService.log(AuditAction.REQUEST_CREATED, "ServiceRequest", 1L, null, "OPEN", null, null).getId();
+        Long newer = auditLogService.log(AuditAction.STATUS_CHANGED, "ServiceRequest", 1L, "OPEN", "IN_PROGRESS", null, null).getId();
+
+        assertThat(auditLogService.getAll()).extracting(AuditLog::getId).containsSubsequence(newer, older);
+    }
 }
