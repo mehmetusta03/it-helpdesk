@@ -47,7 +47,7 @@ page = man.get(B + "/manager/users").text
 uid = re.search(rf'<td>{u}</td>.*?/manager/users/(\d+)/role', page, re.S)
 check("manager sees the new account", bool(uid))
 post(man, "/manager/users", f"/manager/users/{uid.group(1)}/role", role="TECHNICIAN")
-b, r = login(u, "Smoke-pass1"); check("promoted account has the technician role", "TECHNICIAN" in b.get(B + "/dashboard").text, r.url)
+b, r = login(u, "Smoke-pass1"); check("promoted account has the technician role", "Teknisyen" in b.get(B + "/dashboard").text, r.url)
 
 d = f"smoke {time.time()}"
 html = emp.get(B + "/requests/new").text

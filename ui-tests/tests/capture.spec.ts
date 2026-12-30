@@ -49,7 +49,7 @@ async function open(page: Page, description: string) {
 async function setStatus(page: Page, label: string) {
   await fresh(page);
   await page.getByLabel('Yeni durum').selectOption({ label });
-  await page.getByRole('button', { name: 'Güncelle' }).click();
+  await page.getByRole('button', { name: 'Güncelle' }).first().click();
 }
 
 async function assign(page: Page, technician: string) {
@@ -115,6 +115,7 @@ test('ekran görüntüleri', async ({ page, browser }) => {
   await signIn(page, 'manager');
   await open(page, VPN);
   await setStatus(page, 'Devam Ediyor');
+  await shot(page, '13-request-manager');
 
   // --- Çalışan ekranları ---
   await signIn(page, 'employee');
@@ -141,6 +142,7 @@ test('ekran görüntüleri', async ({ page, browser }) => {
   await fresh(page); await page.goto('/kanban'); await shot(page, '04-kanban');
   await fresh(page); await page.goto('/manager/reports'); await shot(page, '09-reports', true);
   await fresh(page); await page.goto('/manager/reports/audit'); await shot(page, '10-audit-log');
+  await fresh(page); await page.goto('/manager/users'); await shot(page, '14-users');
 
   // --- Mobil görünüm ---
   const mobile: BrowserContext = await browser.newContext({ ...devices['iPhone 14'], locale: 'tr-TR',

@@ -27,7 +27,7 @@ The questions were prepared with Claude. The answers are translated from Mehmet'
 | 6 | What is the most important thing that is missing? | Nothing comes to mind now | None |
 
 **Observation:** during question 3 they first did not find how to reopen a request. The option is called REOPENED in the "Durum Değiştir" (change status) box
-and appears only when the request is RESOLVED. This is an open usability point.
+and appears only when the request is RESOLVED. Since KAN-50 the box shows Turkish names, here "Yeniden Açıldı", and the user guide explains the step.
 
 **Limits:** one person and one session, and the client watched the application instead of using it. The answers do not represent a real IT department.
 

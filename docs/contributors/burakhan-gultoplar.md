@@ -50,7 +50,8 @@
 
 ### Week 6 (29 Dec - 5 Jan)
 - [x] **KAN-46** — TDD cycle: role changes are written to the audit log (PR #18, commits 95f9007, 23b4ac0)
-- [x] Approved PRs #14, #16, #17, #20 and #21
+- [x] **KAN-50** — Turkish names for all statuses, priorities and roles, error pages and the first user guide (commits first made in PR #6)
+- [x] Approved PRs #14, #16, #17, #20, #21, #22, #24 and #28
 - [x] Final UI polish — breadcrumbs, inline styles removed, form validation consistency
 - [x] Presentation outline preparation
 - [x] User interface documentation

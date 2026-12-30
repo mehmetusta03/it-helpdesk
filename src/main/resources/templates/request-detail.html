@@ -122,7 +122,7 @@
                         <select id="priority" name="priority" required>
                             <option value="">Seçiniz...</option>
                             <option th:each="p : ${priorities}" th:unless="${p == request.priority}"
-                                    th:value="${p}" th:text="${p + ' (' + p.slaDuration.toHours() + ' saat)'}"></option>
+                                    th:value="${p}" th:text="${ui.label(p) + ' (' + p.slaDuration.toHours() + ' saat)'}"></option>
                         </select>
                     </div>
                     <fieldset class="choice-group">

@@ -72,8 +72,8 @@ class FinalUiPolishTest {
         String form = html("/requests/new", employee);
         assertThat(form).contains("value=\"HARDWARE\">Donanım</option>")
                 .contains("value=\"CRITICAL\">Kritik (SLA: 4 saat)</option>");
-        String register = mvc.perform(get("/register")).andReturn().getResponse().getContentAsString();
-        assertThat(register).contains("value=\"TECHNICIAN\">Teknisyen</option>");
+        assertThat(html("/manager/users", manager)).contains("value=\"TECHNICIAN\">Teknisyen</option>");
+        assertThat(html("/requests/" + requestId, manager)).contains("value=\"HIGH\">Yüksek (8 saat)</option>");
     }
 
     @Test

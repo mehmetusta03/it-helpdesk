@@ -2,9 +2,12 @@ package com.ithelpdesk.web;
 
 import com.ithelpdesk.model.Priority;
 import com.ithelpdesk.model.RequestStatus;
+import com.ithelpdesk.model.Role;
+import com.ithelpdesk.model.SlaStatus;
 import org.springframework.context.MessageSource;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -67,7 +70,7 @@ public class UiLabels {
     }
 
     /**
-     * Label for an audit log's old/new value. These hold a status or priority name, or free text
+     * Label for an audit log's old/new value. These hold a status, priority, SLA status or role, or free text
      * such as a technician's name, which is returned unchanged.
      */
     public String value(String text) {
@@ -78,9 +81,17 @@ public class UiLabels {
         if (token != null) {
             return token;
         }
-        String label = label(text, RequestStatus.class);
-        return label.equals(text) ? label(text, Priority.class) : label;
+        for (Class<? extends Enum<?>> type : AUDIT_TYPES) {
+            String label = label(text, type);
+            if (!label.equals(text)) {
+                return label;
+            }
+        }
+        return text;
     }
+
+    private static final List<Class<? extends Enum<?>>> AUDIT_TYPES =
+            List.of(RequestStatus.class, Priority.class, SlaStatus.class, Role.class);
 
     /** Fixed codes written by CommentService and ServiceRequestService into audit values. */
     private static final Map<String, String> AUDIT_TOKENS = Map.of(

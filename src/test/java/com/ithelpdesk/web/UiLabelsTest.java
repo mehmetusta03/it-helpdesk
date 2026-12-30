@@ -52,6 +52,8 @@ class UiLabelsTest {
     void translatesAuditValues() {
         assertThat(labels.value("IN_PROGRESS")).isEqualTo("Devam Ediyor");
         assertThat(labels.value("CRITICAL")).isEqualTo("Kritik");
+        assertThat(labels.value("BREACHED")).isEqualTo("Süresi Aşıldı");
+        assertThat(labels.value("EMPLOYEE")).isEqualTo("Çalışan");
         assertThat(labels.value("INTERNAL_NOTE")).isEqualTo("Dahili not");
         assertThat(labels.value("COMMENT")).isEqualTo("Yorum");
         assertThat(labels.value("none")).isEqualTo("-");
