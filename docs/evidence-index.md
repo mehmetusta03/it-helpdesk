@@ -8,6 +8,7 @@
 
 | Item | Card |
 |---|---|
+| Installation by a person on a computer that has never run the project | KAN-47 |
 | Final report | KAN-41 |
 | Release tag v1.0.1 | KAN-52 |
 
@@ -69,7 +70,7 @@
 | Quick start | [README.md](../README.md) |
 | User guide | [user-guide.md](user-guide.md) |
 | Deployment guide | [deployment.md](deployment.md) |
-| Independent setup and rollback test | [independent-setup.md](independent-setup.md) |
+| README trial and rollback test | [independent-setup.md](independent-setup.md) |
 | API documentation | [api.md](api.md) |
 | Docker files | [Dockerfile](../Dockerfile), [docker-compose.yml](../docker-compose.yml), [docker-compose.prod.yml](../docker-compose.prod.yml) |
 | CI and security workflows | [ci.yml](../.github/workflows/ci.yml), [security.yml](../.github/workflows/security.yml) |

@@ -3,19 +3,21 @@
 **Date:** 30 December 2026  
 **Jira:** KAN-47
 
-## 1. Installation by a Person outside the Team
+## 1. README Tried by a Person outside the Team
 
 | Field | Value |
 |---|---|
 | **Who** | A friend of Mehmet who is not in the team |
-| **Computer** | Windows, Docker was already installed |
+| **Computer** | Mehmet's Windows computer. Docker and the project had been used there before. |
 | **Instructions** | Quick Start in the [README](../README.md) |
 | **Time** | About 15 minutes |
-| **Result** | The application started. The person signed in as `ahmet.yilmaz` and filled in the form for a new request. |
+| **Result** | The application ran. The person signed in as `ahmet.yilmaz` and filled in the form for a new request. |
 | **Problems** | None reported |
 | **Comment** | The interface is simple and good. |
 
-**Not recorded:** the exact Windows and Docker versions, the terminal output, and whether the request was sent at the end. Mehmet passed on the result; the friend was not available for more questions.
+**What this shows:** a person who did not know the project could follow the steps.  
+**What it does not show:** that the installation works on a computer that has never run the project. This is **still open** for a person.
+The rollback test below installs the product on an empty Linux machine, but automatically.
 
 ## 2. Upgrade and Rollback
 
