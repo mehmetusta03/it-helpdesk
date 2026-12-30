@@ -99,6 +99,14 @@ class LoginRateLimitTest {
     }
 
     @Test
+    void styleSheetsAndScriptsAreNotCounted() throws Exception {
+        for (int i = 1; i <= 25; i++) {
+            assertThat(send(get(i % 2 == 0 ? "/css/style.css" : "/js/app.js"), "10.49.0.5", null)).isEqualTo(200);
+        }
+        assertThat(send(get("/login"), "10.49.0.5", null)).isEqualTo(200);
+    }
+
+    @Test
     void openingTheLoginPageIsNotAnAttempt() throws Exception {
         for (int i = 1; i <= 5; i++) {
             assertThat(send(get("/login"), "10.49.0.4", null)).isEqualTo(200);

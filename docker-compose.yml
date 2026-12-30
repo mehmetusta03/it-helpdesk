@@ -41,6 +41,9 @@ services:
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      HELPDESK_MAX_REQUESTS: ${HELPDESK_MAX_REQUESTS:-100}
+      HELPDESK_LOGIN_ATTEMPTS: ${HELPDESK_LOGIN_ATTEMPTS:-10}
+      HELPDESK_TRUSTED_PROXIES: ${HELPDESK_TRUSTED_PROXIES:-}
       # Prometheus metrikleri 8081'den okur. Port `ports` altına eklenmemelidir: giriş istemez.
       MANAGEMENT_ADDRESS: 0.0.0.0
     # Uygulamanın ve veritabanı bağlantısının hazır olduğunu kontrol eder (Dockerfile'daki HEALTHCHECK ile aynı).
