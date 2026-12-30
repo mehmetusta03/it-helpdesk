@@ -86,3 +86,20 @@
 | **Impact Analysis** | UserService, AuthController, a new page and controller for managers, a startup step and two settings. No database change; existing accounts keep their roles. |
 | **Changed Tests** | New: AccountRolesIntegrationTest (7 tests), FirstManagerTest (1 test). Changed to the new rule: AuthControllerTest, UserServiceTest, ManagerRoleRegistrationTest. |
 | **Client Confirmation** | Not yet obtained (KAN-45). |
+
+---
+
+### CR-06: Role Changes Written to the Audit Log
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-06 |
+| **Requester** | Team (individual TDD cycle; Jira KAN-46) |
+| **Date** | 30 December 2026 |
+| **Reason** | A manager could change a user's role on `/manager/users` without any trace. The role decides what a user may see and do, but the audit log did not record who changed which role. |
+| **Affected Requirements** | Modified: FR-80 (new record type ROLE_CHANGED) |
+| **Old Rule** | A role change was saved but not written to the audit log. |
+| **New Rule** | Each role change writes one ROLE_CHANGED entry: entity type `User`, the user's ID, the old and new role, and the manager. A rejected change (the manager's own role, a technician with unfinished requests) and the same role chosen again write no entry. The on-screen messages do not change. |
+| **Impact Analysis** | AuditAction (new value), UserService.changeRole, and a V3 Flyway migration that recreates the `audit_logs_action_check` constraint with ROLE_CHANGED. Existing audit entries are unchanged. |
+| **Changed Tests** | New: RoleChangeAuditTest (6 tests; Red `95f9007`, Green `23b4ac0`). No existing test changed. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |

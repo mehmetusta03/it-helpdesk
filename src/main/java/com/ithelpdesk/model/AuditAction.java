@@ -8,5 +8,6 @@ public enum AuditAction {
     RESOLUTION_ADDED,
     SLA_BREACHED,
     REQUEST_REOPENED,
-    COMMENT_ADDED
+    COMMENT_ADDED,
+    ROLE_CHANGED
 }

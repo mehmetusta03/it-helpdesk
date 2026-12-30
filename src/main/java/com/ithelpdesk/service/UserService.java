@@ -1,6 +1,7 @@
 package com.ithelpdesk.service;
 
 import com.ithelpdesk.exception.UnauthorizedActionException;
+import com.ithelpdesk.model.AuditAction;
 import com.ithelpdesk.model.RequestStatus;
 import com.ithelpdesk.model.Role;
 import com.ithelpdesk.model.User;
@@ -28,10 +29,12 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final ServiceRequestRepository requestRepository;
+    private final AuditLogService auditLogService;
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       ServiceRequestRepository requestRepository) {
+                       ServiceRequestRepository requestRepository, AuditLogService auditLogService) {
         this.requestRepository = requestRepository;
+        this.auditLogService = auditLogService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -67,8 +70,14 @@ public class UserService {
             throw new IllegalArgumentException(
                     "Bu teknisyene atanmış, kapanmamış talepler var. Önce onları başka bir teknisyene atayın.");
         }
+        Role oldRole = user.getRole();
         user.setRole(newRole);
-        return userRepository.save(user);
+        User saved = userRepository.save(user);
+        if (oldRole != newRole) {
+            auditLogService.log(AuditAction.ROLE_CHANGED, "User", saved.getId(),
+                    oldRole.name(), newRole.name(), null, manager);
+        }
+        return saved;
     }
 
     private User createAccount(String username, String password, String fullName, Role role) {

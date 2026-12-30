@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.5 (final)
-**Date:** 29 December 2026
+**Version:** 1.6 (final)
+**Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
@@ -478,7 +478,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.9 Audit Log
 | ID | Requirement |
 |---|---|
-| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED. **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
+| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED, ROLE_CHANGED. ROLE_CHANGED is written when a manager changes a user's role (FR-08): entity type `User`, the user's ID, the old and new role, and the manager; a rejected change and the same role chosen again write no record (KAN-46). **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
 | FR-81 | Each record shall include the performing user, timestamp, entity type and ID, old and new values. |
 | FR-82 | MANAGER shall be able to view audit records (`/manager/reports/audit`). |
 
@@ -662,7 +662,7 @@ author (User), serviceRequest (ServiceRequest).
 - A ServiceRequest can contain many Comments.
 
 ### 5.3 Schema Management
-The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`).
+The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`, `V3__add_role_changed_audit_action.sql`).
 Hibernate does not modify the schema; it only validates that entities match the schema (`ddl-auto=validate`).
 Demo users are loaded via a separate Flyway seed migration at `db/seed/V1_1__seed_demo_users.sql`; this can be disabled in production
 by setting `FLYWAY_LOCATIONS=classpath:db/migration`. Tests also build the schema using the same migrations.
@@ -913,7 +913,7 @@ Any other CRITICAL finding now fails the security scan.
 | FR-50 – FR-56 | EscalationService | EscalationServiceTest |
 | FR-60 | ServiceRequestService, DashboardController, `kanban.html` | UiAccessibilityTest, Playwright, Week6RegressionTest |
 | FR-70 – FR-75 | ReportingService, ReportController | ReportingServiceTest, ServiceRequestWorkflowIntegrationTest |
-| FR-80 – FR-82 | AuditLogService | AuditLogServiceTest, AuditLogIntegrationTest |
+| FR-80 – FR-82 | AuditLogService | AuditLogServiceTest, AuditLogIntegrationTest, RoleChangeAuditTest |
 | FR-90 – FR-97 | NotificationService, NotificationController | NotificationServiceTest, NotificationIntegrationTest, Week6RegressionTest |
 | FR-100 – FR-105 | CommentService | CommentServiceTest |
 | FR-110 – FR-115 | NotificationEmailService | NotificationIntegrationTest |
@@ -939,7 +939,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 2 | Schema management | Resolved | Flyway was added (Section 5.3). |
 | 3 | Escalation trigger | Partially resolved | SLA refresh runs via a scheduled task. Priority escalation is triggered only by a manager manually. |
 | 4 | Test coverage | Resolved | The 80% target was exceeded: line coverage is 93.7% (Section 8.1). |
-| 5 | Role selection at registration | Resolved | Every new account is an EMPLOYEE and the server checks the password length (FR-03). Managers give roles (FR-08), and the first manager comes from the settings (FR-09); KAN-37, AccountRolesIntegrationTest, FirstManagerTest. A role change takes effect at the next sign-in, and it is not yet written to the audit log. |
+| 5 | Role selection at registration | Resolved | Every new account is an EMPLOYEE and the server checks the password length (FR-03). Managers give roles (FR-08), and the first manager comes from the settings (FR-09); KAN-37, AccountRolesIntegrationTest, FirstManagerTest. A role change takes effect at the next sign-in and is written to the audit log as ROLE_CHANGED (FR-80; KAN-46, RoleChangeAuditTest). |
 | 6 | Request detail access | Resolved | Employees can open, comment on and see on the boards only their own requests (FR-12, FR-60; KAN-36, RequestAccessIntegrationTest). |
 | 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
@@ -967,3 +967,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.3 | 30 December 2026 | Access rules (KAN-35, KAN-36): FR-12, FR-14, FR-23, FR-60, FR-100 and UC10–UC12 changed; open issues 1 and 6 resolved |
 | 1.4 | 30 December 2026 | Registration and roles (KAN-37): FR-03 changed, FR-08, FR-09 and UC19 added; open issue 5 resolved |
 | 1.5 | 30 December 2026 | Dependency upgrade (KAN-48): technology versions, Section 8.5 and open issue 11 updated |
+| 1.6 | 30 December 2026 | Role change audit (KAN-46): ROLE_CHANGED added to FR-80; V3 migration listed in Section 5.3; RoleChangeAuditTest added to the test report; open issue 5 updated |
