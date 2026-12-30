@@ -5,7 +5,7 @@
 | **Course** | Software Engineering, Fall 2026, Manisa Celal Bayar University, Computer Engineering |
 | **Team** | Group 4 / Team 37 |
 | **Topic and method** | Topic 4, IT Help Desk; Kanban |
-| **Release** | v1.0.1 |
+| **Release** | [v1.0.1](https://github.com/mehmetusta03/it-helpdesk/releases/tag/v1.0.1); the release page shows the source revision |
 | **Repository** | [github.com/mehmetusta03/it-helpdesk](https://github.com/mehmetusta03/it-helpdesk) |
 | **Board** | [mehmetustasb.atlassian.net](https://mehmetustasb.atlassian.net), project KAN |
 
@@ -155,7 +155,7 @@ The [policy](kanban-policy.md) allows 3 cards in progress and 2 in review. The [
 |---|---|---|
 | Highest number of cards in progress | 5 | 3 |
 | Wait from finished work to a closed card | 46 hours (median) | 4 minutes or less (2 cards) |
-| Merged pull requests with an approval | 0 of 10 | 14 of 15 |
+| Merged pull requests with an approval | 0 of 10 | 15 of 16 |
 | Time until a review | No reviews | 31 minutes (median) |
 
 **Main finding:** finished work waited for the board, not for people. For example, KAN-21 was on `main` on 16 December but stayed open until 23 December.
@@ -219,7 +219,7 @@ The complete list is in the [SRS, section 9](SRS.md).
 |---|---|---|---|---|
 | **Mehmet** | Access and role rules, priority rule, client session | Domain model, workflow, SLA, security, reports, access rules | Unit and integration tests, smoke test in CI, cycles 1 and 5 | #23, #25 |
 | **Burakhan** | UI and accessibility criteria | Profile page, page design, Turkish names, first user guide | Playwright and accessibility tests, cycle 4 | #14, #16, #17, #20 to #22, #24, #28, #29 |
-| **Utku** | Traceability of defects | Email and deadline notifications, version check | Workflow, performance and regression tests, coverage, cycle 2 | #19, #29, #30; comments on #11 to #15 |
+| **Utku** | Traceability of defects | Email and deadline notifications, version check | Workflow, performance and regression tests, coverage, cycle 2 | #19, #29 to #31; comments on #11 to #15 |
 | **Ensar** | SRS, comparison with the topic, cards KAN-33 to KAN-52 | Docker, migrations, deployment scripts, security scans, API pages, monitoring, breach record | Deployment tests, cycle 3 | #18 |
 
 Commits, details and estimated hours are on the page of each member in [contributors](contributors). Reviews: [pr-review-records.md](pr-review-records.md).
