@@ -4,7 +4,7 @@
 |-------|-------------|
 | **Full Name** | Burakhan Gültoplar |
 | **Student ID** | 220315020 |
-| **GitHub** | @burakhan-gultoplar |
+| **GitHub** | Burakhan7 |
 | **Jira** | (Jira account to be added) |
 | **Role** | Frontend Developer / UI-UX |
 
@@ -49,11 +49,15 @@
 - Full report: [Week 5 UI/UX Accessibility Report](../week5-ui-accessibility-report.md)
 
 ### Week 6 (29 Dec - 5 Jan)
+- [x] **KAN-46** — TDD cycle: role changes are written to the audit log (PR #18, commits 95f9007, 23b4ac0)
+- [x] Approved PRs #14, #16, #17, #20 and #21
 - [x] Final UI polish — breadcrumbs, inline styles removed, form validation consistency
 - [x] Presentation outline preparation
 - [x] User interface documentation
 
 ## Activity Breakdown
+
+> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|
@@ -65,7 +69,7 @@
 - **Requirements & Design:** UI wireframe designs (Week 1), responsive design specifications, WCAG 2.1 AA accessibility criteria review, UX improvement proposals
 - **Implementation:** Thymeleaf template development, CSS/JS frontend work, dashboard and reporting page UI, profile page (ProfileController, profile.html), navbar updates, breadcrumbs, inline style cleanup, form validation consistency
 - **Testing:** Cross-browser testing with Playwright (78 tests across Chromium, Firefox, WebKit, mobile Chrome, mobile Safari), axe-core automated accessibility scanning (11 pages × 5 browser profiles), UiAccessibilityTest regression test (8 MockMvc tests)
-- **Code Review:** PR reviews, Jira board updates, weekly code review sessions
+- **Code Review:** PR reviews, Jira board updates
 
 ## Commit Schedule
 

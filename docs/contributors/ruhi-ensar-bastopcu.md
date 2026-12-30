@@ -4,7 +4,7 @@
 |-------|-------------|
 | **Full Name** | Ruhi Ensar Baştopçu |
 | **Student ID** | 220315055 |
-| **GitHub** | @Ensar514 |
+| **GitHub** | Ensar514 |
 | **Jira** | (Jira account to be added) |
 | **Role** | DevOps / Documentation Engineer |
 
@@ -44,11 +44,16 @@
 - [x] Monitoring and logging configuration
 
 ### Week 6 (30 Dec - 5 Jan)
+- [x] Cards KAN-33 to KAN-52, created on 28 December
+- [x] Approved PR #18
+- [ ] **KAN-46** — TDD cycle: SLA breach in the audit log
 - [x] Final deployment guide
 - [x] SRS documentation (final)
 - [x] Project presentation preparation
 
 ## Activity Breakdown
+
+> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|
@@ -59,8 +64,8 @@
 
 - **Requirements & Design:** SRS documentation (initial draft and final version), API documentation (Swagger/OpenAPI), deployment guide writing, project presentation preparation, Jira sprint reporting
 - **Implementation:** Docker and deployment configuration, CI/CD pipeline maintenance, automated deployment scripts (Bash + PowerShell), Docker multi-stage build optimization, security scanning integration (Gitleaks, CodeQL, Trivy), monitoring and logging configuration (Prometheus, Grafana)
-- **Testing:** Deployment testing across environments, Docker environment test runs, PostgreSQL configuration verification, TDD Cycle 4 (ResolutionNotesController)
-- **Code Review:** Database migration management, Jira board tracking and reporting, PR reviews, weekly documentation reviews, final verification record
+- **Testing:** Deployment testing across environments, Docker environment test runs, PostgreSQL configuration verification
+- **Code Review:** Database migration management, Jira board tracking and reporting, PR reviews, final verification record
 
 ## Commit Schedule
 

@@ -10,6 +10,8 @@ classDiagram
         -String password
         -String fullName
         -Role role
+        -String notificationEmail
+        -Boolean emailNotificationsEnabled
         +getId() Long
         +getUsername() String
         +getRole() Role
@@ -29,6 +31,7 @@ classDiagram
         -LocalDateTime updatedAt
         -LocalDateTime resolvedAt
         -LocalDateTime closedAt
+        -int reopenCount
         -User requester
         -User assignedTechnician
         +getId() Long
@@ -120,6 +123,14 @@ classDiagram
         SLA_BREACHED
         REQUEST_REOPENED
         COMMENT_ADDED
+        ROLE_CHANGED
+        PRIORITY_CHANGED
+    }
+
+    class DeadlineChoice {
+        <<enumeration>>
+        KEEP
+        RESTART
     }
 
     class NotificationType {
@@ -151,138 +162,167 @@ classDiagram
 
 ## Service Layer
 
+The diagrams show the most important operations, not every method.
+
 ```mermaid
 classDiagram
     class ServiceRequestService {
-        -ServiceRequestRepository requestRepository
-        -UserRepository userRepository
-        -StatusTransitionService transitionService
-        -SlaService slaService
-        -AuditLogService auditLogService
-        -NotificationService notificationService
         +createRequest(description, category, priority, requester) ServiceRequest
-        +changeStatus(requestId, newStatus, role, user) ServiceRequest
-        +assignTechnician(requestId, technicianId, manager) ServiceRequest
-        +getById(id) ServiceRequest
-        +getAllRequests() List~ServiceRequest~
-    }
-
-    class NotificationService {
-        -NotificationRepository notificationRepository
-        +notifyStatusChange(request, oldStatus) void
-        +notifyAssignment(request) void
-        +notifySlaWarning(request) void
-        +notifySlaBreach(request) void
-        +notifyPriorityEscalation(request, oldPriority) void
-        +markAsRead(notificationId, recipient) Notification
-        +deleteNotification(notificationId, recipient) void
-        +markAllAsRead(user) void
-        +getUnreadCount(user) long
-    }
-
-    class CommentService {
-        -CommentRepository commentRepository
-        -AuditLogService auditLogService
-        -NotificationService notificationService
-        +addComment(content, internal, author, request) Comment
-        +getCommentsForRequest(request, viewerRole) List~Comment~
-        +deleteComment(commentId, user) void
-    }
-
-    class SlaService {
-        +calculateDeadline(priority, createdAt) LocalDateTime
-        +checkSlaStatus(request) SlaStatus
+        +getVisibleTo(id, viewer) ServiceRequest
+        +getAvailableTransitions(request, user) List~RequestStatus~
+        +changeStatus(requestId, newStatus, userRole, performedBy) ServiceRequest
+        +assignTechnician(requestId, technicianId, managerRole, manager) ServiceRequest
+        +changePriority(requestId, newPriority, deadlineChoice, manager) ServiceRequest
+        +addResolutionNotes(requestId, notes, author) ServiceRequest
+        +refreshSlaStatuses() void
     }
 
     class StatusTransitionService {
-        +isValidTransition(from, to) boolean
-        +validateRoleForTransition(role, to) void
+        +validateTransition(current, target, userRole) void
+        +validateActor(request, target, actor) void
+        +mayMoveTo(request, target, actor) boolean
+        +mayWriteResolution(request, actor) boolean
+        +mayView(request, viewer) boolean
+        +validateAssignment(userRole) void
+    }
+
+    class SlaService {
+        +calculateDeadline(createdAt, priority) LocalDateTime
+        +evaluateSlaStatus(request, now) SlaStatus
+    }
+
+    class UserService {
+        +register(username, password, fullName) User
+        +createFirstManager(username, password) User
+        +changeRole(userId, newRole, manager) User
+        +updateProfile(...) void
+        +changePassword(...) void
+    }
+
+    class NotificationService {
+        +createNotification(...) Notification
+        +notifyStatusChange(request, oldStatus, newStatus) void
+        +notifyAssignment(request, technician) void
+        +notifySlaWarning(request) void
+        +notifySlaBreach(request) void
+        +notifyPriorityEscalation(request, oldPriority, newPriority) void
+        +markAsRead(notificationId, recipient) Notification
+        +markAllAsRead(user) void
+        +deleteNotification(notificationId, recipient) void
+        +getUnreadCount(user) long
+    }
+
+    class NotificationEmailService {
+        Sends an email after a notification is saved
+    }
+
+    class CommentService {
+        +addComment(request, author, content, internal) Comment
+        +getCommentsForRequest(request, viewerRole) List~Comment~
+        +deleteComment(commentId, requestingUser) void
     }
 
     class EscalationService {
-        -ServiceRequestRepository requestRepository
-        -SlaService slaService
-        -AuditLogService auditLogService
-        +runEscalation() EscalationResult
+        +runEscalationCheck(systemUser) int
+        +checkAndEscalate(request, systemUser) boolean
+        +escalatePriority(request, performedBy, reason) boolean
     }
 
     class ReportingService {
-        -ServiceRequestRepository requestRepository
-        +calculateCycleTime(request) Duration
-        +calculateLeadTime(request) Duration
-        +getCurrentWip() long
+        +getAverageCycleTime() double
+        +getAverageLeadTime() double
+        +getThroughput(start, end) long
+        +getCurrentWip() int
         +getSlaComplianceRate() double
     }
 
     class AuditLogService {
-        -AuditLogRepository auditLogRepository
-        +log(action, entityType, entityId, oldVal, newVal, user) AuditLog
+        +log(action, entityType, entityId, oldValue, newValue, details, performedBy) AuditLog
         +getLogsForEntity(entityType, entityId) List~AuditLog~
+        +getAllPaged(pageable) Page~AuditLog~
     }
 
-    ServiceRequestService --> NotificationService
+    class SlaNotificationScheduler {
+        +refresh() void
+    }
+
     ServiceRequestService --> StatusTransitionService
     ServiceRequestService --> SlaService
     ServiceRequestService --> AuditLogService
+    ServiceRequestService --> NotificationService
     CommentService --> NotificationService
     CommentService --> AuditLogService
-    EscalationService --> SlaService
     EscalationService --> AuditLogService
+    EscalationService --> NotificationService
+    UserService --> AuditLogService
+    SlaNotificationScheduler --> ServiceRequestService
+    NotificationService ..> NotificationEmailService : event
 ```
 
 ## Controller Layer
 
 ```mermaid
 classDiagram
+    class AuthController {
+        +loginPage() String
+        +registerPage() String
+        +register(...) String
+    }
+
     class DashboardController {
-        -ServiceRequestService requestService
-        -NotificationService notificationService
-        +dashboard(model, principal) String
+        +dashboard(...) String
+        +kanbanBoard(...) String
     }
 
     class ServiceRequestController {
-        -ServiceRequestService requestService
-        -UserService userService
-        -CommentService commentService
-        +newRequest(model) String
-        +createRequest(form, principal) String
-        +requestDetail(id, model, principal) String
-        +changeStatus(id, status, principal) String
-        +assignTechnician(id, techId, principal) String
-        +addComment(id, content, internal, principal) String
+        +newRequestForm(...) String
+        +createRequest(...) String
+        +requestDetail(...) String
+        +changeStatus(...) String
+        +assignTechnician(...) String
+        +changePriority(...) String
+        +addComment(...) String
+        +deleteComment(...) String
+        +addResolutionNotes(...) String
     }
 
     class NotificationController {
-        -NotificationService notificationService
-        +listNotifications(model, principal) String
-        +markAsRead(id, principal) String
-        +markAllAsRead(principal) String
-        +deleteNotification(id, principal) String
+        +listNotifications(...) String
+        +updateEmail(...) String
+        +markAsRead(...) String
+        +markAllAsRead(...) String
+        +deleteNotification(...) String
+    }
+
+    class ProfileController {
+        +profile(...) String
+        +updateProfile(...) String
+        +changePassword(...) String
     }
 
     class ReportController {
-        -ReportingService reportingService
-        -EscalationService escalationService
-        -AuditLogService auditLogService
-        +reports(model) String
-        +auditLog(model) String
-        +runEscalation() String
+        +reportsDashboard(...) String
+        +auditLog(...) String
+        +runEscalation(...) String
     }
 
-    class AuthController {
-        -UserService userService
-        +loginPage() String
-        +registerPage(model) String
-        +register(form) String
+    class UserManagementController {
+        +users(...) String
+        +changeRole(...) String
     }
 
+    AuthController --> UserService
     DashboardController --> ServiceRequestService
     DashboardController --> NotificationService
     ServiceRequestController --> ServiceRequestService
     ServiceRequestController --> CommentService
+    ServiceRequestController --> AuditLogService
     NotificationController --> NotificationService
+    NotificationController --> UserService
+    ProfileController --> UserService
+    ProfileController --> NotificationService
     ReportController --> ReportingService
     ReportController --> EscalationService
     ReportController --> AuditLogService
-    AuthController --> UserService
+    UserManagementController --> UserService
 ```

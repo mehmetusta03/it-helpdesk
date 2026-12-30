@@ -83,6 +83,19 @@
 
 ---
 
+## DEF-07: Merges Left `main` with Failing Tests
+
+| Field | Detail |
+|-------|--------|
+| **Symptom** | After pull requests 6 to 10 were merged, the build failed and then 6 of 251 tests failed. |
+| **Discovery** | CI, 29 December 2026 |
+| **Root Cause** | The pull requests changed the same files. Claude resolved the conflicts wrongly while merging for Mehmet, and the merges were pushed without a review and without waiting for CI. |
+| **Severity** | High: nobody could build on `main` |
+| **Fix** | Commit `9ed1ee9` restored the last working version. The merged work stays in the Git history. |
+| **Prevention** | Protected `main` (one approval, three green checks) and one pull request at a time. See [process-improvement.md](process-improvement.md). |
+
+---
+
 ## Pattern Analysis
 
 | Pattern | Occurrences | Prevention |
@@ -90,4 +103,5 @@
 | Missing authorization checks | DEF-02, DEF-03 | Security integration tests added in Week 6 |
 | Template-domain mismatch | DEF-01 | Board rendering tests verify all five statuses |
 | Incorrect test dependencies | DEF-04 | CI check required before merge |
+| Integration without review or CI | DEF-07 | Protected `main` |
 | Display errors that need a person to notice | DEF-05, DEF-06 | Browser check by a team member for each change to a page |

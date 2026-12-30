@@ -1,6 +1,6 @@
 # Deployment Diagram
 
-## Production Environment
+## Docker Compose Environment
 
 ```mermaid
 graph TB
@@ -27,7 +27,7 @@ graph TB
         MVN["Maven Build<br/>+ JaCoCo Coverage"]
     end
 
-    Browser -->|HTTPS :8080| SB
+    Browser -->|HTTP :8080| SB
     SB --> TH
     SB --> SS
     SB --> JPA
@@ -50,13 +50,13 @@ graph TB
 graph LR
     subgraph compose["docker-compose.yml"]
         subgraph app["app service"]
-            A1["image: it-helpdesk:latest"]
+            A1["built from Dockerfile"]
             A2["port: 8080:8080"]
             A3["depends_on: db"]
-            A4["env: SPRING_PROFILES_ACTIVE=prod"]
+            A4["settings from .env"]
         end
         subgraph db["db service"]
-            D1["image: postgres:16"]
+            D1["image: postgres:16-alpine"]
             D2["port: 5432:5432"]
             D3["volume: pgdata:/var/lib/postgresql/data"]
             D4["env: POSTGRES_DB=ithelpdesk"]
@@ -66,31 +66,28 @@ graph LR
     app -->|JDBC| db
 ```
 
-## CI/CD Pipeline Flow
+## CI Pipeline Flow
 
 ```mermaid
 graph LR
-    A["Commit & Push"] --> B["GitHub Actions<br/>Trigger"]
-    B --> C["Checkout<br/>actions/checkout@v4"]
-    C --> D["Setup JDK 17<br/>actions/setup-java@v4"]
-    D --> E["Maven Build<br/>mvn -B clean verify"]
-    E --> F{"Tests<br/>Passed?"}
-    F -->|Yes| G["JaCoCo Report<br/>Upload Artifact"]
-    F -->|No| H["Pipeline Fail<br/>Error Notification"]
-    G --> I["✅ Build Successful"]
-    H --> J["❌ Build Failed"]
-
-    style I fill:#27ae60,color:#fff
-    style J fill:#e74c3c,color:#fff
+    A["Pull request<br/>or push to main"] --> B["Build, tests,<br/>JaCoCo report"]
+    B --> C["Docker image<br/>build check"]
+    B --> D["Smoke test:<br/>Docker Compose, update of a filled database,<br/>request lifecycle, browser tests"]
+    A --> S["Security scan:<br/>Gitleaks, CodeQL, Trivy"]
+    C --> G{"Checks green and<br/>one approval?"}
+    D --> G
+    G -->|Yes| M["Merge possible"]
+    G -->|No| X["Merge blocked"]
 ```
 
-## Test Environment
+The security scan runs on every pull request, but it is not one of the three checks that GitHub requires for a merge.
+There is no automatic deployment.
 
-| Component | Production | Test |
+## Environments
+
+| Component | Docker Compose | Maven tests |
 |---|---|---|
-| Database | PostgreSQL 16 | H2 (in-memory) |
-| Profile | `prod` | `test` |
-| Port | 8080 | random (SpringBootTest) |
-| Test Types | — | Unit, Integration, Slice |
-| Test Count | — | 95 tests (@Test) |
-| Coverage Tool | — | JaCoCo |
+| Database | PostgreSQL 16 | H2 (in memory) |
+| Schema | Flyway V1 to V4 | Flyway V1 to V4 |
+| Port | 8080 | None or random |
+| Tests | Request lifecycle, 50 browser tests | 247 unit and integration tests |

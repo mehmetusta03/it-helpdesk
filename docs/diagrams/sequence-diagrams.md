@@ -5,57 +5,54 @@
 ```mermaid
 sequenceDiagram
     actor E as Employee
-    actor T as Technician
     actor M as Manager
-    participant C as Controller
-    participant SRS as ServiceRequestService
-    participant STS as StatusTransitionService
-    participant SLA as SlaService
-    participant NS as NotificationService
-    participant ALS as AuditLogService
-    participant DB as PostgreSQL
+    actor T as Technician
+    participant C as ServiceRequestController
+    participant S as ServiceRequestService
+    participant V as StatusTransitionService
+    participant L as SlaService
+    participant A as AuditLogService
+    participant N as NotificationService
 
-    E->>C: POST /requests (create request)
-    C->>SRS: createRequest(dto, requester)
-    SRS->>SLA: calculateDeadline(priority)
-    SLA-->>SRS: slaDeadline
-    SRS->>DB: save(request) [status=OPEN]
-    SRS->>ALS: log(REQUEST_CREATED)
-    ALS->>DB: save(auditLog)
-    SRS->>NS: notifyNewRequest(request)
-    NS->>DB: save(notification)
-    SRS-->>C: ServiceRequest
-    C-->>E: 201 Created
+    E->>C: POST /requests/new
+    C->>S: createRequest(description, category, priority, requester)
+    S->>L: calculateDeadline(now, priority)
+    S->>A: log(REQUEST_CREATED)
+    C-->>E: redirect
 
-    M->>C: PUT /requests/{id}/assign (assign technician)
-    C->>SRS: assignTechnician(id, techId)
-    SRS->>STS: validateTransition(OPEN → IN_PROGRESS)
-    STS-->>SRS: valid
-    SRS->>DB: update(request) [status=IN_PROGRESS]
-    SRS->>ALS: log(TECHNICIAN_ASSIGNED)
-    SRS->>NS: notifyAssignment(request, tech)
-    NS->>DB: save(notification)
-    SRS-->>C: updated request
-    C-->>M: 200 OK
+    M->>C: POST /requests/{id}/assign
+    C->>S: assignTechnician(id, technicianId, role, manager)
+    S->>V: validateAssignment(role)
+    S->>A: log(TECHNICIAN_ASSIGNED)
+    S->>N: notifyAssignment(request, technician)
+    C-->>M: redirect
+    Note over S: The status stays OPEN
 
-    T->>C: PUT /requests/{id}/resolve (resolve)
-    C->>SRS: resolveRequest(id, notes)
-    SRS->>STS: validateTransition(IN_PROGRESS → RESOLVED)
-    STS-->>SRS: valid
-    SRS->>SLA: checkSlaStatus(request)
-    SLA-->>SRS: MET / BREACHED
-    SRS->>DB: update(request) [status=RESOLVED]
-    SRS->>ALS: log(STATUS_CHANGED)
-    SRS->>NS: notifyResolution(request)
-    NS->>DB: save(notification)
-    SRS-->>C: updated request
-    C-->>T: 200 OK
+    T->>C: POST /requests/{id}/status (IN_PROGRESS)
+    C->>S: changeStatus(id, IN_PROGRESS, role, technician)
+    S->>V: validateTransition, validateActor
+    S->>A: log(STATUS_CHANGED)
+    S->>N: notifyStatusChange(request, OPEN, IN_PROGRESS)
 
-    E->>C: PUT /requests/{id}/close (close)
-    C->>SRS: closeRequest(id)
-    SRS->>STS: validateTransition(RESOLVED → CLOSED)
-    SRS-->>C: updated request [status=CLOSED]
-    C-->>E: 200 OK
+    T->>C: POST /requests/{id}/resolve (resolution note)
+    C->>S: addResolutionNotes(id, notes, technician)
+    T->>C: POST /requests/{id}/status (RESOLVED)
+    C->>S: changeStatus(id, RESOLVED, role, technician)
+    S->>V: validateTransition, validateActor
+    alt No resolution note
+        S-->>C: InvalidTransitionException
+    else Note is present
+        S->>L: evaluateSlaStatus(request, now)
+        S->>A: log(STATUS_CHANGED)
+        S->>N: notifyStatusChange(request, IN_PROGRESS, RESOLVED)
+    end
+
+    E->>C: POST /requests/{id}/status (CLOSED or REOPENED)
+    C->>S: changeStatus(id, target, role, employee)
+    S->>V: validateTransition, validateActor
+    Note over S: REOPENED is rejected after three times
+    S->>A: log(STATUS_CHANGED or REQUEST_REOPENED)
+    S->>N: notifyStatusChange(request, RESOLVED, target)
 ```
 
 ## 2. Notification Flow
@@ -98,44 +95,29 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    actor E as Employee
-    actor T as Technician
-    participant C as CommentController
+    actor U as User
+    participant C as ServiceRequestController
+    participant R as ServiceRequestService
     participant CS as CommentService
-    participant NS as NotificationService
-    participant ALS as AuditLogService
-    participant DB as PostgreSQL
+    participant A as AuditLogService
+    participant N as NotificationService
 
-    E->>C: POST /requests/{id}/comments (add comment)
-    C->>CS: addComment(requestId, content, internal=false, author)
-    CS->>DB: save(comment) [internal=false]
-    CS->>ALS: log(COMMENT_ADDED)
-    CS->>NS: notifyNewComment(comment)
-    CS-->>C: Comment
-    C-->>E: 201 Created
+    U->>C: POST /requests/{id}/comments (content, internal)
+    C->>R: getVisibleTo(id, user)
+    C->>CS: addComment(request, author, content, internal)
+    alt Internal note by an employee
+        CS-->>C: rejected
+    else Allowed
+        CS->>A: log(COMMENT_ADDED)
+        CS->>N: createNotification for the technician and, if public, the requester
+        Note over CS,N: The author gets no notification
+    end
+    C-->>U: redirect
 
-    T->>C: POST /requests/{id}/comments (internal note)
-    C->>CS: addComment(requestId, content, internal=true, author)
-    CS->>DB: save(comment) [internal=true]
-    CS->>ALS: log(INTERNAL_NOTE_ADDED)
-    CS-->>C: Comment
-    C-->>T: 201 Created
-
-    Note over E,DB: Internal notes are visible only to TECHNICIAN and MANAGER roles
-
-    E->>C: GET /requests/{id}/comments
-    C->>CS: getComments(requestId, userRole=EMPLOYEE)
-    CS->>DB: SELECT * WHERE internal=false
-    DB-->>CS: public comments only
-    CS-->>C: filtered comments
-    C-->>E: Public comments only
-
-    T->>C: GET /requests/{id}/comments
-    C->>CS: getComments(requestId, userRole=TECHNICIAN)
-    CS->>DB: SELECT * (all comments)
-    DB-->>CS: all comments including internal
-    CS-->>C: all comments
-    C-->>T: Public comments + internal notes
+    U->>C: GET /requests/{id}
+    C->>CS: getCommentsForRequest(request, role)
+    CS-->>C: employees get public comments only
+    C-->>U: request page
 ```
 
 ## 4. User Authentication Flow
@@ -143,24 +125,49 @@ sequenceDiagram
 ```mermaid
 sequenceDiagram
     actor U as User
-    participant LC as LoginController
-    participant SS as Spring Security
-    participant US as UserService
-    participant DB as PostgreSQL
+    participant F as RateLimitFilter
+    participant S as Spring Security
+    participant D as CustomUserDetailsService
+    participant DB as Database
 
-    U->>LC: POST /login (username, password)
-    LC->>SS: authenticate(credentials)
-    SS->>US: loadUserByUsername(username)
-    US->>DB: SELECT * FROM users WHERE username=?
-    DB-->>US: User entity
-    US-->>SS: UserDetails
-    SS->>SS: BCrypt.matches(password, hash)
-    alt Success
-        SS-->>LC: Authentication success
-        LC->>LC: Create session
-        LC-->>U: 302 Redirect → /dashboard
-    else Failure
-        SS-->>LC: Authentication failed
-        LC-->>U: 302 Redirect → /login?error
+    U->>F: POST /login (username, password)
+    alt Too many attempts
+        F-->>U: 429 Too Many Requests
+    else Within the limit
+        F->>S: continue
+        S->>D: loadUserByUsername(username)
+        D->>DB: find user
+        DB-->>D: user
+        D-->>S: UserDetails
+        S->>S: compare with the BCrypt hash
+        alt Correct
+            S-->>U: redirect to /dashboard
+        else Wrong
+            S-->>U: redirect to /login?error
+        end
     end
+```
+
+## 5. Manual Priority Change
+
+```mermaid
+sequenceDiagram
+    actor M as Manager
+    participant C as ServiceRequestController
+    participant S as ServiceRequestService
+    participant L as SlaService
+    participant A as AuditLogService
+
+    M->>C: POST /requests/{id}/priority (priority, KEEP or RESTART)
+    C->>S: changePriority(id, priority, choice, manager)
+    alt Not a manager, request finished, or same priority
+        S-->>C: rejected
+    else KEEP
+        S->>A: log(PRIORITY_CHANGED, "deadline kept")
+    else RESTART
+        S->>L: calculateDeadline(now, priority)
+        S->>L: evaluateSlaStatus(request, now)
+        S->>A: log(PRIORITY_CHANGED, previous deadline and status)
+    end
+    C-->>M: redirect
 ```

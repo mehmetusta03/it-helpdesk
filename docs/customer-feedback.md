@@ -15,7 +15,7 @@ The following issues were identified by team members during development and test
 
 | # | Issue | Found By | Resolution |
 |---|-------|----------|------------|
-| 1 | MANAGER role accessible via self-registration | Internal testing | Fixed via TDD — registration restricted to EMPLOYEE/TECHNICIAN |
+| 1 | MANAGER role accessible via self-registration | Internal testing | Fixed — every new account is an EMPLOYEE, managers give roles (KAN-37) |
 | 2 | Requests can be resolved without explanation | Internal testing | Fixed via TDD — resolution notes now required |
 | 3 | No limit on reopening requests | Internal testing | Fixed via TDD — max 3 reopens enforced |
 | 4 | Notification ownership not verified | Code review | Fixed — lookup by ID + authenticated user |

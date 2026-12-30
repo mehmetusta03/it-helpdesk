@@ -1,7 +1,7 @@
 # TDD Cycles — Red-Green-Refactor Evidence
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Status:** Partially complete — individual member cycles needed
+**Status:** Three of five cycles are done. The individual cycles of Utku and Ensar are open.
 
 ---
 
@@ -17,14 +17,14 @@ Five test classes were added in commit `da979ec` (Red phase) and their implement
 | 2 | `ReopenLimitTest.java` | Max 3 reopens per request (FR-21) | Red: `da979ec`, Green: `99f703e` |
 | 3 | `ManagerRoleRegistrationTest.java` | MANAGER role blocked from self-registration (FR-03) | Red: `da979ec`, Green: `99f703e` |
 | 4 | `ResolutionNotesControllerTest.java` | Resolution notes endpoint validates input | Red: `da979ec`, Green: `99f703e` |
-| 5 | `RateLimiterTest.java` | API rate limiting enforced (429) | Red: `da979ec`, Green: `99f703e` |
+| 5 | `ReopenCountEntityTest.java` | A request counts how often it was reopened (FR-21) | Red: `da979ec`, Green: `99f703e` |
 
 ### Limitations:
 
 - All five cycles share the same two commits — Red and Green phases were not committed separately per cycle.
 - Written with AI assistance, not individually by team members.
 - The initial Red commit (`da979ec`) did not compile due to the import error.
-- The requirement that **each team member must have at least one TDD cycle** is not yet satisfied.
+- They do not count as individual cycles. Those are listed below.
 
 ---
 

@@ -1,10 +1,20 @@
 # Evidence Index
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Release Tag:** v1.0.0  
-**Final Assessment Revision:** See latest commit on `main` branch  
+**Release:** v1.0.1, not tagged yet (KAN-52)  
+**Last update:** 30 December 2026
 
----
+## Open Points
+
+| Item | Card |
+|---|---|
+| Review with a client role-player | KAN-45 |
+| TDD cycles of Utku and Ensar, fault injection check | KAN-46 |
+| Installation by someone who did not write the guide, rollback test | KAN-47 |
+| Kanban flow measures from the Jira history | KAN-42 |
+| Final report | KAN-41 |
+| User guide in English | KAN-50 |
+| Release tag v1.0.1 | KAN-52 |
 
 ## Repository and Board
 
@@ -12,68 +22,65 @@
 |------|----------|
 | Source repository | [github.com/mehmetusta03/it-helpdesk](https://github.com/mehmetusta03/it-helpdesk) |
 | Project board (Jira) | [mehmetustasb.atlassian.net](https://mehmetustasb.atlassian.net) |
-| CI pipeline runs | [GitHub Actions](https://github.com/mehmetusta03/it-helpdesk/actions) |
+| CI and security runs | [GitHub Actions](https://github.com/mehmetusta03/it-helpdesk/actions) |
 
 ## Requirements and Design
 
-| Artifact | Path |
+| Artifact | File |
 |----------|------|
-| Software Requirements Specification | [docs/SRS.md](SRS.md) |
-| Use Case Diagram | [docs/diagrams/use-case-diagram.md](diagrams/use-case-diagram.md) |
-| Class Diagram | [docs/diagrams/class-diagram.md](diagrams/class-diagram.md) |
-| ER Diagram | [docs/diagrams/er-diagram.md](diagrams/er-diagram.md) |
-| Sequence Diagrams | [docs/diagrams/sequence-diagrams.md](diagrams/sequence-diagrams.md) |
-| State Diagram | [docs/diagrams/state-diagram.md](diagrams/state-diagram.md) |
-| Architecture Diagram | [docs/diagrams/architecture-diagram.md](diagrams/architecture-diagram.md) |
-| Deployment Diagram | [docs/diagrams/deployment-diagram.md](diagrams/deployment-diagram.md) |
-| Requirement Change Log | [docs/requirement-change-log.md](requirement-change-log.md) |
+| Software Requirements Specification | [SRS.md](SRS.md) |
+| Requirement change log | [requirement-change-log.md](requirement-change-log.md) |
+| Client feedback (session still open) | [customer-feedback.md](customer-feedback.md) |
+| Use cases | [use-case-diagram.md](diagrams/use-case-diagram.md) |
+| Classes | [class-diagram.md](diagrams/class-diagram.md) |
+| Database | [er-diagram.md](diagrams/er-diagram.md) |
+| Sequences | [sequence-diagrams.md](diagrams/sequence-diagrams.md) |
+| Request states | [state-diagram.md](diagrams/state-diagram.md) |
+| Architecture | [architecture-diagram.md](diagrams/architecture-diagram.md) |
+| Deployment and CI | [deployment-diagram.md](diagrams/deployment-diagram.md) |
 
-## Process and Methodology
+## Process
 
-| Artifact | Path |
+| Artifact | File |
 |----------|------|
-| Kanban Metrics | [docs/kanban-metrics.md](kanban-metrics.md) |
-| Definition of Done | [docs/definition-of-done.md](definition-of-done.md) |
-| Risk Register | [docs/risk-register.md](risk-register.md) |
-| Process Improvements | [docs/process-improvement.md](process-improvement.md) |
-| Client Feedback | [docs/customer-feedback.md](customer-feedback.md) |
-| PR Review Records | [docs/pr-review-records.md](pr-review-records.md) |
+| Definition of Done | [definition-of-done.md](definition-of-done.md) |
+| Pull request reviews | [pr-review-records.md](pr-review-records.md) |
+| Process improvements | [process-improvement.md](process-improvement.md) |
+| Risk register | [risk-register.md](risk-register.md) |
+| Board setup | [jira-setup-guide.md](jira-setup-guide.md) |
+| Board reports | [Week 3](jira-sprint-report-week3.md), [Week 4](jira-sprint-report-week4.md) |
+| Original work plan | [commit-schedule.md](commit-schedule.md) |
+| Use of AI tools | [README.md](../README.md#use-of-ai-tools) |
 
 ## Testing and Quality
 
-| Artifact | Path |
+| Artifact | File |
 |----------|------|
-| TDD Cycles | [docs/tdd-cycles.md](tdd-cycles.md) |
-| Fault Injection Evidence | [docs/fault-injection.md](fault-injection.md) |
-| Defect Log | [docs/defect-log.md](defect-log.md) |
-| Week 6 Regression Report | [docs/week6-regression-report.md](week6-regression-report.md) |
-| Week 5 UI/Accessibility Report | [docs/week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) |
-| Test coverage | JaCoCo report in CI artifacts (line 93.10%, branch 81.34%) |
+| Current test results and coverage | [SRS.md, section 8.1](SRS.md) |
+| TDD cycles | [tdd-cycles.md](tdd-cycles.md) |
+| Defect log | [defect-log.md](defect-log.md) |
+| Fault injection (plan, not run yet) | [fault-injection.md](fault-injection.md) |
+| Request lifecycle check | [scripts/smoke/lifecycle.py](../scripts/smoke/lifecycle.py) |
+| Accepted vulnerabilities with reasons | [.trivyignore.yaml](../.trivyignore.yaml) |
+| Week 5 UI and accessibility report | [week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) |
+| Week 6 regression report | [week6-regression-report.md](week6-regression-report.md) |
 
 ## Deployment and Operation
 
-| Artifact | Path |
+| Artifact | File |
 |----------|------|
-| Deployment Guide | [docs/deployment.md](deployment.md) |
-| Independent Setup Record | [docs/independent-setup.md](independent-setup.md) |
-| Docker Compose | [docker-compose.yml](../docker-compose.yml) |
-| Dockerfile | [Dockerfile](../Dockerfile) |
-| CI Pipeline Config | [.github/workflows/ci.yml](../.github/workflows/ci.yml) |
-| Security Pipeline Config | [.github/workflows/security.yml](../.github/workflows/security.yml) |
+| Quick start | [README.md](../README.md) |
+| Deployment guide | [deployment.md](deployment.md) |
+| Independent setup (not done yet) | [independent-setup.md](independent-setup.md) |
+| API documentation | [api.md](api.md) |
+| Docker files | [Dockerfile](../Dockerfile), [docker-compose.yml](../docker-compose.yml), [docker-compose.prod.yml](../docker-compose.prod.yml) |
+| CI and security workflows | [ci.yml](../.github/workflows/ci.yml), [security.yml](../.github/workflows/security.yml) |
 
-## Contribution Records
+## Contributions
 
-| Team Member | Record |
-|-------------|--------|
-| Mehmet Usta (220315026) | [docs/contributors/mehmet-usta.md](contributors/mehmet-usta.md) |
-| Burakhan Gültoplar (220315020) | [docs/contributors/burakhan-gultoplar.md](contributors/burakhan-gultoplar.md) |
-| Utku Yüksel (220315027) | [docs/contributors/utku-yuksel.md](contributors/utku-yuksel.md) |
-| Ruhi Ensar Baştopçu (220315055) | [docs/contributors/ruhi-ensar-bastopcu.md](contributors/ruhi-ensar-bastopcu.md) |
-
-## API and Guides
-
-| Artifact | Path |
-|----------|------|
-| API Documentation | [docs/api.md](api.md) |
-| Jira Setup Guide | [docs/jira-setup-guide.md](jira-setup-guide.md) |
-| README / Quick Start | [README.md](../README.md) |
+| Team Member | File |
+|-------------|------|
+| Mehmet Usta (220315026) | [mehmet-usta.md](contributors/mehmet-usta.md) |
+| Burakhan Gültoplar (220315020) | [burakhan-gultoplar.md](contributors/burakhan-gultoplar.md) |
+| Utku Yüksel (220315027) | [utku-yuksel.md](contributors/utku-yuksel.md) |
+| Ruhi Ensar Baştopçu (220315055) | [ruhi-ensar-bastopcu.md](contributors/ruhi-ensar-bastopcu.md) |
