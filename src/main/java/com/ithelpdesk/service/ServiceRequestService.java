@@ -8,6 +8,7 @@ import com.ithelpdesk.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -149,7 +150,17 @@ public class ServiceRequestService {
             + " kez yeniden açıldı. Sorun sürüyorsa yalnızca yönetici yeniden açabilir.";
 
     public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole, User performedBy) {
+        return changeStatus(requestId, newStatus, userRole, performedBy, null);
+    }
+
+    public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole,
+                                       User performedBy, Long expectedVersion) {
         ServiceRequest request = getById(requestId);
+        if (expectedVersion != null && expectedVersion != request.getVersion()) {
+            // Check the actor before reporting a conflict on a request they cannot change.
+            transitionService.validateActor(request, newStatus, performedBy);
+            throw new ObjectOptimisticLockingFailureException(ServiceRequest.class, requestId);
+        }
         RequestStatus oldStatus = request.getStatus();
         transitionService.validateTransition(oldStatus, newStatus, userRole);
         transitionService.validateActor(request, newStatus, performedBy);

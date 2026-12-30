@@ -12,6 +12,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
+import org.springframework.dao.OptimisticLockingFailureException;
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -100,12 +102,19 @@ public class ServiceRequestController {
                     + "MANAGER hepsini yapabilir. 3 kez yeniden açılan talebi yalnızca MANAGER yeniden açabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
+                                @RequestParam(required = false) Long version,
                                 @AuthenticationPrincipal UserDetails userDetails,
                                 RedirectAttributes redirectAttributes) {
         User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
         try {
-            requestService.changeStatus(id, status, user.getRole(), user);
+            if (version == null) {
+                requestService.changeStatus(id, status, user.getRole(), user);
+            } else {
+                requestService.changeStatus(id, status, user.getRole(), user, version);
+            }
             redirectAttributes.addFlashAttribute("success", "Durum güncellendi.");
+        } catch (OptimisticLockingFailureException | OptimisticLockException e) {
+            redirectAttributes.addFlashAttribute("error", "Talep bu sırada değişti, sayfayı yenileyin.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

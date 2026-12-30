@@ -81,6 +81,7 @@
                 <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
                 <p th:if="${reopenHint != null}" th:text="${reopenHint}"></p>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
+                    <input type="hidden" name="version" th:value="${request.version}">
                     <div class="form-group">
                         <label for="status">Yeni durum</label>
                         <select id="status" name="status" required>

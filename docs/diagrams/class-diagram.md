@@ -32,6 +32,7 @@ classDiagram
         -LocalDateTime resolvedAt
         -LocalDateTime closedAt
         -int reopenCount
+        -long version
         -User requester
         -User assignedTechnician
         +getId() Long

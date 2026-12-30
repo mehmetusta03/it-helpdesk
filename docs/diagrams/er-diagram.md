@@ -24,6 +24,7 @@ erDiagram
         timestamp sla_deadline
         timestamp sla_started_at "nullable, set when the SLA restarts"
         text resolution_notes
+        bigint version "optimistic locking"
         timestamp created_at
         timestamp updated_at
         timestamp resolved_at

@@ -9,7 +9,7 @@
 | Item | Card |
 |---|---|
 | Client acceptance of the changed reopening rule | KAN-45 |
-| TDD cycles of Utku and Ensar, fault injection check | KAN-46 |
+| TDD cycle of Ensar, fault injection check | KAN-46 |
 | Installation by someone who did not write the guide, rollback test | KAN-47 |
 | Kanban flow measures from the Jira history | KAN-42 |
 | Final report | KAN-41 |
