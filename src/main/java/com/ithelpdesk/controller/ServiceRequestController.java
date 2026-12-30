@@ -78,6 +78,7 @@ public class ServiceRequestController {
         model.addAttribute("request", request);
         model.addAttribute("user", user);
         model.addAttribute("statuses", requestService.getAvailableTransitions(request, user));
+        model.addAttribute("reopenHint", requestService.getReopenHint(request, user));
         model.addAttribute("canWriteResolution", requestService.mayWriteResolution(request, user));
         model.addAttribute("auditLogs", auditLogService.getLogsForEntity("ServiceRequest", id));
         model.addAttribute("comments", commentService.getCommentsForRequest(request, user.getRole()));
@@ -96,7 +97,7 @@ public class ServiceRequestController {
     @Operation(summary = "Talep durumunu değiştir",
             description = "Geçerli geçişler: OPEN → IN_PROGRESS → RESOLVED → CLOSED veya REOPENED; REOPENED → IN_PROGRESS. "
                     + "IN_PROGRESS ve RESOLVED yalnızca atanan teknisyene, CLOSED ve REOPENED yalnızca talebi açana açıktır; "
-                    + "MANAGER hepsini yapabilir.")
+                    + "MANAGER hepsini yapabilir. 3 kez yeniden açılan talebi yalnızca MANAGER yeniden açabilir.")
     public String changeStatus(@PathVariable Long id,
                                 @RequestParam RequestStatus status,
                                 @AuthenticationPrincipal UserDetails userDetails,

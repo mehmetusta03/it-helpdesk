@@ -55,6 +55,13 @@ public class StatusTransitionService {
         }
     }
 
+    /** After this many reopenings only a manager may reopen the request again. */
+    public static final int REOPEN_LIMIT = 3;
+
+    public boolean needsManagerToReopen(ServiceRequest request, User actor) {
+        return request.getReopenCount() >= REOPEN_LIMIT && (actor == null || actor.getRole() != Role.MANAGER);
+    }
+
     /** The resolution note is written by the assigned technician or a manager. */
     public boolean mayWriteResolution(ServiceRequest request, User actor) {
         return actor != null && (actor.getRole() == Role.MANAGER || isAssignedTechnician(request, actor));

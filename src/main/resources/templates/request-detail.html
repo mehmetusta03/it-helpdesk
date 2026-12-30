@@ -79,6 +79,7 @@
             <section class="card" aria-labelledby="status-title"
                      th:if="${!statuses.isEmpty()}">
                 <h2 id="status-title" class="section-heading">Durum Değiştir</h2>
+                <p th:if="${reopenHint != null}" th:text="${reopenHint}"></p>
                 <form th:action="@{/requests/{id}/status(id=${request.id})}" method="post">
                     <div class="form-group">
                         <label for="status">Yeni durum</label>
