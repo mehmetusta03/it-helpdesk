@@ -53,14 +53,14 @@
 
 ## Activity Breakdown
 
-> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
+> Self-reported estimates without time records, stated by Ensar on 30 December 2026: about 40 hours in total, including time working with AI tools.
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|
-| Requirements & Design | 12 | 22% |
-| Implementation | 14 | 26% |
-| Testing | 10 | 19% |
-| Code Review | 18 | 33% |
+| Requirements & Design | 13 | 32.5% |
+| Implementation | 18 | 45% |
+| Testing | 6 | 15% |
+| Code Review | 3 | 7.5% |
 
 - **Requirements & Design:** SRS documentation (initial draft and final version), API documentation (Swagger/OpenAPI), deployment guide writing, project presentation preparation, Jira sprint reporting
 - **Implementation:** Docker and deployment configuration, CI/CD pipeline maintenance, automated deployment scripts (Bash + PowerShell), Docker multi-stage build optimization, security scanning integration (Gitleaks, CodeQL, Trivy), monitoring and logging configuration (Prometheus, Grafana)
