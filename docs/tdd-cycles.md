@@ -34,11 +34,56 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 
 | # | Assigned To | Business Rule | Status |
 |---|-------------|--------------|--------|
-| 1 | Mehmet Usta | Priority change should update SLA deadline | Not started |
+| 1 | Mehmet Usta | A manager changes the priority and chooses whether the SLA deadline is kept or restarted | Done (KAN-46, PR #19, [details](#cycle-1-priority-change-and-sla-deadline-mehmet-usta-kan-46)) |
 | 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Not started |
 | 3 | Ruhi Ensar Baştopçu | Login attempts count toward rate limit | Not started |
 | 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
 | 5 | Mehmet / Utku | SLA breach audit entry written exactly once | Not started |
+
+### Cycle 1: Priority change and SLA deadline (Mehmet Usta, KAN-46)
+
+| Field | Value |
+|-------|-------|
+| Branch | `feature/kan-46-escalation-deadline` |
+| Pull request | #19 |
+| Rule | A manager may raise or lower the priority of an unfinished request and chooses whether the deadline is kept or the SLA time starts again with the new priority. The SLA status follows the deadline. |
+| Red | `911915a` (first version), `36ab997` (final version) |
+| Green | `562fd56` |
+| Refactor | None (see below) |
+
+#### How the rule was found
+The planned rule was "a priority change updates the deadline". Discussing it showed that no automatic rule fits:
+
+| Option | Effect on a LOW request (72 h) escalated to MEDIUM (24 h) after 55 h |
+|---|---|
+| Count from the creation time | The new deadline is already in the past |
+| Count from the change | The deadline moves from hour 72 to hour 79, although the priority went up |
+
+Mehmet objected to counting from the creation time and proposed that the person who changes the priority decides.
+The first Red put this choice on the automatic escalation of all requests. Mehmet then corrected the rule: the manager changes one request by hand,
+and the automatic escalation does not touch the deadline. He also decided that managers may lower a priority.
+
+#### Red
+- `911915a`, CI run 52754665471: 236 tests, 5 failures. Written for the first version of the rule and replaced.
+- `36ab997`, CI run 52756435613: 239 tests, 10 failures, 0 errors. All failures are the ten cases of `PriorityChangeTest`.
+  Nine failed because the address or the form did not exist. `automaticEscalationKeepsTheDeadlineAndTheStatusFollowsIt` failed because
+  the status was calculated from the shorter duration of the new priority and was BREACHED before the deadline (SRS section 9, item 15).
+
+#### Green (`562fd56`)
+- `POST /requests/{id}/priority` and a form that only managers see.
+- `SlaService` measures the time between the SLA start and the deadline instead of the duration of the priority.
+- V4 migration: column `sla_started_at` (empty means creation time) and audit action `PRIORITY_CHANGED`.
+- The audit entry shows whether the deadline was kept. After a restart it also shows the previous deadline and status, so a breach stays visible.
+
+CI run 52756757724: 239 tests, 0 failures; Docker, lifecycle and browser tests passed, also after an update with existing data.
+Mehmet restarted the SLA time of a breached request in the browser: the status became ON_TRACK, and the technician did not see the form.
+
+#### Refactor
+No refactor commit: the rule is in one method, and `SlaService` changed in two lines.
+
+#### AI assistance
+Mehmet's part: the objection to the first rule, the idea to let the manager choose, the correction after the first Red, the decisions to keep the
+automatic escalation and to allow lowering, and the browser test. Claude calculated the effects of the options, proposed the test cases, wrote the tests, the code and the documents.
 
 ### Cycle 4: Role change recorded in the audit log (Burakhan Gültoplar, KAN-46)
 

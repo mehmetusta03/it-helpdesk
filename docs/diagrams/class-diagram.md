@@ -23,6 +23,7 @@ classDiagram
         -Priority priority
         -SlaStatus slaStatus
         -LocalDateTime slaDeadline
+        -LocalDateTime slaStartedAt
         -String resolutionNotes
         -LocalDateTime createdAt
         -LocalDateTime updatedAt

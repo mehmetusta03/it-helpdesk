@@ -32,6 +32,9 @@ public class ServiceRequest {
 
     private LocalDateTime slaDeadline;
 
+    // Start of the SLA time. Null means that it started when the request was created.
+    private LocalDateTime slaStartedAt;
+
     @Column(columnDefinition = "TEXT")
     private String resolutionNotes;
 
@@ -83,6 +86,9 @@ public class ServiceRequest {
 
     public LocalDateTime getSlaDeadline() { return slaDeadline; }
     public void setSlaDeadline(LocalDateTime slaDeadline) { this.slaDeadline = slaDeadline; }
+
+    public LocalDateTime getSlaStartedAt() { return slaStartedAt != null ? slaStartedAt : createdAt; }
+    public void setSlaStartedAt(LocalDateTime slaStartedAt) { this.slaStartedAt = slaStartedAt; }
 
     public String getResolutionNotes() { return resolutionNotes; }
     public void setResolutionNotes(String resolutionNotes) { this.resolutionNotes = resolutionNotes; }

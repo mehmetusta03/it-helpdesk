@@ -35,9 +35,10 @@ public class SlaService {
             return request.getSlaStatus();
         }
 
-        Duration totalSla = request.getPriority().getSlaDuration();
-        Duration elapsed = Duration.between(request.getCreatedAt(), now);
-        double percentElapsed = (double) elapsed.toMinutes() / totalSla.toMinutes() * 100;
+        // Measured against the deadline, not the priority: a later priority change must not contradict the deadline.
+        Duration totalSla = Duration.between(request.getSlaStartedAt(), request.getSlaDeadline());
+        Duration elapsed = Duration.between(request.getSlaStartedAt(), now);
+        double percentElapsed = (double) elapsed.toMillis() / totalSla.toMillis() * 100;
 
         if (percentElapsed >= 100) {
             return SlaStatus.BREACHED;

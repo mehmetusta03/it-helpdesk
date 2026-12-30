@@ -108,6 +108,28 @@
                 </form>
             </section>
 
+            <!-- Change Priority (Manager only) -->
+            <section class="card" aria-labelledby="priority-title"
+                     th:if="${user.role.name() == 'MANAGER' && request.status.name() != 'RESOLVED' && request.status.name() != 'CLOSED'}">
+                <h2 id="priority-title" class="section-heading">Önceliği Değiştir</h2>
+                <form th:action="@{/requests/{id}/priority(id=${request.id})}" method="post">
+                    <div class="form-group">
+                        <label for="priority">Yeni öncelik</label>
+                        <select id="priority" name="priority" required>
+                            <option value="">Seçiniz...</option>
+                            <option th:each="p : ${priorities}" th:unless="${p == request.priority}"
+                                    th:value="${p}" th:text="${p + ' (' + p.slaDuration.toHours() + ' saat)'}"></option>
+                        </select>
+                    </div>
+                    <fieldset class="choice-group">
+                        <legend>Süre</legend>
+                        <label><input type="radio" name="deadline" value="KEEP" checked> Son tarih aynı kalsın</label>
+                        <label><input type="radio" name="deadline" value="RESTART"> Süre şimdi yeniden başlasın</label>
+                    </fieldset>
+                    <button type="submit" class="btn btn-primary btn-sm">Güncelle</button>
+                </form>
+            </section>
+
             <!-- Resolution Notes (assigned technician / manager) -->
             <section class="card" aria-labelledby="resolution-title" th:if="${canWriteResolution}">
                 <h2 id="resolution-title" class="section-heading">Çözüm Notu Ekle</h2>
