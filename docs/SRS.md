@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.8 (final)
+**Version:** 1.10 (final)
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -428,6 +428,7 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | FR-22 | Invalid transition attempts shall be rejected with an error message. |
 | FR-23 | Only the assigned TECHNICIAN or a MANAGER may move a request to IN_PROGRESS or RESOLVED. Only the requester or a MANAGER may move it to CLOSED or REOPENED. |
 | FR-24 | Every status change shall be written to the audit log. |
+| FR-25 | The status-change form (`POST /requests/{id}/status`) shall submit the request version seen when the page was opened. If the supplied version is outdated, the server shall reject the change with a reload message, preserve the newer request, and write no status-change audit entry. An authorized user may reload and submit a valid transition; concurrent writes shall be protected by optimistic locking. SLA updates may invalidate a version. Requests without a version shall retain existing authorization and transition behaviour; other forms are unchanged. |
 
 ```
 OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
@@ -641,7 +642,7 @@ erDiagram
 **User** (`users`): id, username (unique), password (BCrypt), fullName, role, notificationEmail
 (optional), emailNotificationsEnabled (null is treated as enabled).
 
-**ServiceRequest** (`service_requests`): id, category, description (max 255 characters), status, priority, slaStatus,
+**ServiceRequest** (`service_requests`): id, version (non-null BIGINT, initially 0), category, description (max 255 characters), status, priority, slaStatus,
 slaDeadline, slaStartedAt, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
 assignedTechnician (User).
 
@@ -664,7 +665,7 @@ author (User), serviceRequest (ServiceRequest).
 - A ServiceRequest can contain many Comments.
 
 ### 5.3 Schema Management
-The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`, `V3__add_role_changed_audit_action.sql`, `V4__add_sla_start_and_priority_changed.sql`).
+The database schema is versioned with Flyway migrations (`src/main/resources/db/migration`, `V1__baseline_schema.sql`, `V2__add_reopen_count.sql`, `V3__add_role_changed_audit_action.sql`, `V4__add_sla_start_and_priority_changed.sql`, `V5__add_request_version.sql`). V5 adds the non-null version column with default 0 for existing and new rows; JPA increments it when a request changes.
 Hibernate does not modify the schema; it only validates that entities match the schema (`ddl-auto=validate`).
 Demo users are loaded via a separate Flyway seed migration at `db/seed/V1_1__seed_demo_users.sql`; this can be disabled in production
 by setting `FLYWAY_LOCATIONS=classpath:db/migration`. Tests also build the schema using the same migrations.
@@ -910,6 +911,7 @@ Any other CRITICAL finding now fails the security scan.
 | FR-01 – FR-09 | SecurityConfig, AuthController, UserManagementController, FirstManagerInitializer, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, AccountRolesIntegrationTest, FirstManagerTest, Playwright (logout) |
 | FR-10 – FR-15 | ServiceRequestController, DashboardController, ServiceRequestService | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest |
 | FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest, RequestAccessIntegrationTest |
+| FR-25 | ServiceRequest, ServiceRequestService, ServiceRequestController, request-detail.html, V5 Flyway migration | ConcurrentEditTest (5 tests); AI-assisted two-browser H2 check; CI PostgreSQL existing-data update |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
 | FR-40 – FR-43 | SlaService, SlaNotificationScheduler | SlaServiceTest, NotificationIntegrationTest |
 | FR-50 – FR-57 | EscalationService, ServiceRequestService | EscalationServiceTest, PriorityChangeTest |
@@ -972,3 +974,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.6 | 30 December 2026 | Role change audit (KAN-46): ROLE_CHANGED added to FR-80; V3 migration listed in Section 5.3; RoleChangeAuditTest added to the test report; open issue 5 updated |
 | 1.7 | 30 December 2026 | Manual priority change (KAN-46): FR-57 and UC20 added, FR-42 and FR-80 changed; V4 migration listed in Section 5.3; open issue 15 resolved |
 | 1.8 | 30 December 2026 | Sign-in limit (KAN-49): NFR-15 changed; open issue 10 resolved |
+| 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |
