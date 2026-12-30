@@ -115,7 +115,9 @@ test('ekran görüntüleri', async ({ page, browser }) => {
   await signIn(page, 'manager');
   await open(page, VPN);
   await setStatus(page, 'Devam Ediyor');
+  await page.setViewportSize({ width: 1280, height: 1250 });
   await shot(page, '13-request-manager');
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   // --- Çalışan ekranları ---
   await signIn(page, 'employee');
@@ -151,7 +153,5 @@ test('ekran görüntüleri', async ({ page, browser }) => {
   await signIn(phone, 'employee');
   await fresh(phone); await phone.goto('/dashboard');
   await phone.screenshot({ path: `${OUT}/11-mobile-dashboard.png` });
-  await open(phone, PRINTER);
-  await phone.screenshot({ path: `${OUT}/12-mobile-request.png` });
   await mobile.close();
 });
