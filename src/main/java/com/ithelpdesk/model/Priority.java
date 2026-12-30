@@ -3,7 +3,7 @@ package com.ithelpdesk.model;
 import java.time.Duration;
 
 public enum Priority {
-    CRITICAL(Duration.ofHours(4)),
+    CRITICAL(Duration.ofHours(8)),
     HIGH(Duration.ofHours(8)),
     MEDIUM(Duration.ofHours(24)),
     LOW(Duration.ofHours(72));
