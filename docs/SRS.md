@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.4 (final)
+**Version:** 1.5 (final)
 **Date:** 29 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -61,9 +61,9 @@ The system is a web-based application built with **Kanban** methodology that ena
 ### 1.4 Technology
 | Area | Technology |
 |---|---|
-| Application | Java 17, Spring Boot 3.2.1, Spring Security, Spring Data JPA, Spring Mail, Thymeleaf |
+| Application | Java 17, Spring Boot 3.5.16, Spring Security, Spring Data JPA, Spring Mail, Thymeleaf |
 | Database | PostgreSQL 16 (development and production), H2 (test), Flyway |
-| Documentation | springdoc-openapi 2.5.0 (Swagger UI) |
+| Documentation | springdoc-openapi 2.10.0 (Swagger UI) |
 | Monitoring | Spring Boot Actuator, Micrometer, Prometheus, Grafana |
 | Testing | JUnit 5, Mockito, MockMvc, JaCoCo, Playwright, axe-core |
 | CI/CD | Maven, GitHub Actions, Docker / Docker Compose, Gitleaks, CodeQL, Trivy |
@@ -880,7 +880,11 @@ These values measure the query only on an in-memory database; this is not a Post
 | Gitleaks | 43 commits scanned, no leaks |
 | CodeQL | Scan completed; findings are in the GitHub Security tab and not evaluated in this report |
 | Trivy (Dockerfile) | No HIGH / CRITICAL findings |
-| Trivy (image) | **21 CRITICAL findings**, all in the application's Java dependencies (Tomcat, Spring, Thymeleaf, PostgreSQL driver). Not blocking; reported only (Section 9, item 11) |
+| Trivy (image) | **21 CRITICAL findings**, all in the application's Java dependencies (Tomcat, Spring, Thymeleaf, PostgreSQL driver). Reported only at that time (Section 9, item 11) |
+
+**After the upgrade (30 December 2026, KAN-48):** 5 CRITICAL findings (4 CVEs) instead of 21. They have free fixes only in
+Spring Boot 4 and Spring Framework 7, and none of them affects this application. The reasons are in `.trivyignore.yaml`.
+Any other CRITICAL finding now fails the security scan.
 
 ### 8.6 Resolved Bugs
 
@@ -927,7 +931,7 @@ through hands-on testing of the application; others are based on code review and
 are consistent with previous versions. Issues 8 and 9 were later fixed and verified in the Week 6 regression update.
 Items 5 (manager role restriction) and the resolution notes requirement were fixed in the 29 December TDD update.
 
-**Priority recommendation:** Items 10 and 11 should be addressed before production use.
+**Priority recommendation:** Item 10 should be addressed before production use.
 
 | # | Issue | Status | Description |
 |---:|---|---|---|
@@ -941,7 +945,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
 | 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
 | 10 | Rate limiting | **Open** | `RateLimitFilter` runs after Spring Security, so `POST /login` attempts are not counted; this does not slow down brute-force password attacks. Additionally, the limit can be bypassed by modifying the `X-Forwarded-For` header. |
-| 11 | Outdated dependencies | **Open** | Libraries shipped with Spring Boot 3.2.1 have known CRITICAL vulnerabilities (Section 8.5). Version should be upgraded. |
+| 11 | Outdated dependencies | Partially resolved | Upgraded to Spring Boot 3.5.16, the last free 3.x release, with Tomcat 10.1.63: 21 CRITICAL findings became 5, none of which affects the application (Section 8.5). Spring Boot 3.5 no longer gets free updates, so a move to Spring Boot 4 is needed for long-term use. |
 | 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
 | 13 | Filtering and caching | **Open** | Filtering query is ready but not connected to the UI. Caching planned in KAN-24 was not implemented. |
 | 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
@@ -962,3 +966,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.2 | 29 December 2026 | Added stakeholder analysis (Section 1.6), elicitation techniques (Section 1.7), acceptance criteria in Given–When–Then format (Section 3.4), user requirements UR-01–UR-06 (Section 3.5), extended requirement attributes (Section 4.16), SLA decision table (Section 4.17), form-based specifications for Create Request and Register (Section 4.18) |
 | 1.3 | 30 December 2026 | Access rules (KAN-35, KAN-36): FR-12, FR-14, FR-23, FR-60, FR-100 and UC10–UC12 changed; open issues 1 and 6 resolved |
 | 1.4 | 30 December 2026 | Registration and roles (KAN-37): FR-03 changed, FR-08, FR-09 and UC19 added; open issue 5 resolved |
+| 1.5 | 30 December 2026 | Dependency upgrade (KAN-48): technology versions, Section 8.5 and open issue 11 updated |

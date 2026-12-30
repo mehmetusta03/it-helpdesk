@@ -142,9 +142,9 @@ jobs:
           sarif_file: trivy.sarif
           category: trivy-image
 
-      # Şimdilik yalnızca raporlanır: Spring Boot 3.2.1 bilinen CRITICAL açıklar içeriyor.
-      # Bağımlılıklar yükseltildikten sonra continue-on-error satırını silin;
-      # o andan itibaren CRITICAL zafiyet job'ı kırmızı yapar.
-      - name: Check CRITICAL vulnerabilities (report only)
-        continue-on-error: true
-        run: '"$RUNNER_TEMP/trivy" convert --severity CRITICAL --exit-code 1 --format table trivy.json'
+      # Listede olmayan her CRITICAL zafiyet job'ı kırmızı yapar.
+      # Kabul edilenler gerekçesiyle .trivyignore.yaml dosyasındadır; özet ve Security sekmesi hepsini gösterir.
+      - name: Check CRITICAL vulnerabilities
+        run: |
+          "$RUNNER_TEMP/trivy" convert --severity CRITICAL --exit-code 1 --format table \
+            --ignorefile .trivyignore.yaml trivy.json

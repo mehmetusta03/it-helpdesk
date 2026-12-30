@@ -3,7 +3,7 @@
 ## 1. Project Introduction (2 min)
 - **Project Name:** IT Help Desk and Service Request Workflow
 - **Methodology:** Kanban (WIP limits, flow metrics, continuous delivery)
-- **Technology Stack:** Java 17, Spring Boot 3.2.1, PostgreSQL 16, Thymeleaf, Docker
+- **Technology Stack:** Java 17, Spring Boot 3.5.16, PostgreSQL 16, Thymeleaf, Docker
 - **Team:** Mehmet Usta (Project Leader), Burakhan Gültoplar (Frontend), Utku Yüksel (Test), Ruhi Ensar Baştopçu (DevOps)
 
 ## 2. Architecture Overview (3 min)

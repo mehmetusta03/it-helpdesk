@@ -152,10 +152,26 @@ jobs:
     name: Smoke Test (Docker Compose)
     runs-on: ubuntu-latest
     needs: build-and-test
-    timeout-minutes: 25
+    timeout-minutes: 30
+    env:
+      # Both versions use the same database volume
+      COMPOSE_PROJECT_NAME: it-helpdesk
 
     steps:
       - uses: actions/checkout@v4
+
+      # Pull requests: fill the database with the version on the target branch first,
+      # so that the new version starts with existing data, as on a real update
+      - name: Start the previous version
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth 1 origin "$GITHUB_BASE_REF"
+          git worktree add ../previous FETCH_HEAD
+          pip install -q requests
+          cd ../previous
+          docker compose up --build -d --wait --wait-timeout 300
+          python3 scripts/smoke/lifecycle.py
+          docker compose down
 
       # Starts the application with PostgreSQL, as in the README
       - name: Start the application

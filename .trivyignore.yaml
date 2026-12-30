@@ -1,0 +1,18 @@
+# CRITICAL findings that stay open, with the reason. Used by .github/workflows/security.yml.
+# Spring offers free fixes only in Spring Boot 4 / Spring Framework 7. Each entry expires, so it must be reviewed again.
+vulnerabilities:
+  - id: CVE-2026-59414
+    expired_at: 2027-06-30
+    statement: >-
+      EndpointRequest may miss paths with a trailing slash. ActuatorSecurityConfig uses it only to open the
+      monitoring endpoints. A missed path falls back to SecurityConfig, which requires a login.
+      Covered by MonitoringIntegrationTest. PathRequest is not used.
+  - id: CVE-2026-47884
+    expired_at: 2027-06-30
+    statement: Needs XsltView, which the application does not use. Pages are rendered with Thymeleaf.
+  - id: CVE-2026-47890
+    expired_at: 2027-06-30
+    statement: Needs view fragments sent over Server-Sent Events, which the application does not use.
+  - id: CVE-2026-59313
+    expired_at: 2027-06-30
+    statement: Needs ServerResponse.sse(), which the application does not use.

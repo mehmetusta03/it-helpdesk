@@ -80,6 +80,16 @@ class MonitoringIntegrationTest {
         assertThat(response.getHeaderField("Location")).endsWith("/login");
     }
 
+    /** CVE-2026-59414: a trailing slash may bypass EndpointRequest. It must then meet the login rule. */
+    @Test
+    void trailingSlashDoesNotOpenProtectedPaths() throws Exception {
+        for (String path : new String[]{"/env/", "/heapdump/", "/configprops/", "/loggers/"}) {
+            assertThat(request(managementPort, "/actuator" + path, null).getResponseCode()).as(path).isEqualTo(302);
+        }
+        assertThat(request(appPort, "/actuator/prometheus/", null).getResponseCode()).isEqualTo(302);
+        assertThat(request(appPort, "/manager/users/", null).getResponseCode()).isEqualTo(302);
+    }
+
     @Test
     void prometheusReportsRequestCounts() {
         User requester = users.save(new User("metrics.user", "x", "Metrik Kullanıcı", Role.EMPLOYEE));

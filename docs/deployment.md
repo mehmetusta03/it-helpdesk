@@ -269,7 +269,7 @@ and on every PR to `main`:
 |---|---|
 | Build, Test & Coverage | Runs `mvn -B clean verify` with JDK 17; writes test and coverage summaries to the job page; uploads JaCoCo report, test reports, and JAR as artifacts retained for 14 days |
 | Docker Image Build Check | Builds the Docker image if tests pass. The image is not pushed to any registry |
-| Smoke Test (Docker Compose) | Starts the application with PostgreSQL, then runs the request lifecycle (`scripts/smoke/lifecycle.py`) and the browser tests (`ui-tests/`) in Chromium, Firefox and mobile Chrome. WebKit is run manually |
+| Smoke Test (Docker Compose) | Starts the application with PostgreSQL, then runs the request lifecycle (`scripts/smoke/lifecycle.py`) and the browser tests (`ui-tests/`) in Chromium, Firefox and mobile Chrome. WebKit is run manually. On a PR, the version on the target branch first fills the database, so the update with existing data is tested too |
 
 CI does not automatically deploy to a server. New versions are deployed by running the deploy script on the server (section 13).
 
@@ -280,7 +280,7 @@ A separate workflow (`.github/workflows/security.yml`) runs on the same pushes a
 |---|---|---|
 | Secret Scan (Gitleaks) | Entire git history for passwords, tokens, and keys | Job fails |
 | Code Scan (CodeQL) | Java source code | Results written to Security > Code scanning tab |
-| Dependency & Image Scan (Trivy) | Dockerfile settings, Docker image, and Maven dependencies in the JAR (HIGH/CRITICAL) | Job fails on Dockerfile issues; vulnerabilities are written to the job summary and Security tab but don't fail the job |
+| Dependency & Image Scan (Trivy) | Dockerfile settings, Docker image, and Maven dependencies in the JAR (HIGH/CRITICAL) | Job fails on Dockerfile issues and on every CRITICAL vulnerability that is not listed with a reason in `.trivyignore.yaml`; the job summary and Security tab show all findings |
 
 If Gitleaks finds a value, deleting it from the file is not enough — it remains in history: first revoke and rotate that password or token.
 
@@ -303,7 +303,6 @@ If Gitleaks finds a value, deleting it from the file is not enough — it remain
 | `git pull failed` | Local changes exist on the server code | Check with `git status`; revert changes or use `--skip-pull` |
 | `/usr/bin/env: 'bash\r'` error | `deploy.sh` was saved with Windows line endings (CRLF) | `.gitattributes` prevents this; refresh the file with `git checkout -- scripts/deploy.sh` |
 | `IllegalArgumentException: Set HELPDESK_MAIL_FROM` | Email is enabled but sender address is empty | Set `HELPDESK_MAIL_FROM` in `.env` or set `HELPDESK_MAIL_ENABLED=false` |
-| Log warning `Flyway upgrade recommended: PostgreSQL 16 ...` | Spring Boot 3.2's Flyway version (9.22) doesn't officially list PG16 | This is only a warning; tested and working on PostgreSQL 16 |
 
 ## 10. Security Notes
 - Default passwords and demo users (`db/seed`, password `password123`) are for development only.

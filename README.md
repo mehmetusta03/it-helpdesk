@@ -18,7 +18,7 @@ A web-based IT Help Desk system for managing service requests using the **Kanban
 
 ## Tech Stack
 
-- **Backend:** Java 17, Spring Boot 3.2.1
+- **Backend:** Java 17, Spring Boot 3.5.16
 - **Frontend:** Thymeleaf (server-side rendered)
 - **Database:** PostgreSQL 16 (production), H2 (tests)
 - **Build:** Maven, JaCoCo code coverage
