@@ -52,7 +52,7 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 | Refactor | None (see below) |
 
 #### Scenarios
-The scenarios were agreed before the test was written: Claude proposed 1 to 5 and Burakhan added 6.
+The scenarios were agreed before the test was written. Scenarios 1 to 5 were proposed by Claude, scenario 6 came from Mehmet's Claude session; Burakhan reviewed and accepted them.
 Test class: `src/test/java/com/ithelpdesk/service/RoleChangeAuditTest.java` (MockMvc on the same endpoint as the page).
 
 | # | Test | Expected | In Red |
@@ -98,7 +98,7 @@ With V3:
 No refactor commit: the change is six lines in one method and follows the pattern of the other services (`auditLogService.log(...)` with the entity type as text). Turning the entity type texts into constants would mean changing other services without changing behaviour, which is outside KAN-46.
 
 #### AI assistance
-This cycle was carried out with the help of Claude (Claude Code). Claude proposed scenarios 1 to 5, wrote the test, the code and the migration, and ran the tests. Burakhan added scenario 6, decided the value format, the empty `details` field and the unchanged messages, tested the change in the browser and approved each step before it was committed.
+This cycle was carried out with the help of Claude (Claude Code). Scenarios 1 to 5 were proposed by Claude, scenario 6 came from Mehmet's Claude session; Burakhan reviewed and accepted them. Claude also proposed writing the roles as enum names, leaving `details` empty and keeping the on-screen messages unchanged; Burakhan approved these proposals. Claude wrote the test, the code and the migration and ran the tests. Burakhan tested the change in the browser and approved each step before it was committed.
 
 ### Process for each cycle:
 
