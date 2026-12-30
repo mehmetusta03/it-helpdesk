@@ -1,0 +1,29 @@
+name: Guide screenshots
+on:
+  push:
+    branches: [tools/guide-screenshots]
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HELPDESK_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d --wait --wait-timeout 300
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ui-tests
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          CAPTURE=1 npx playwright test capture --project=chromium
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add docs/images/guide
+          git commit -m "screenshots [skip ci]"
+          git push
