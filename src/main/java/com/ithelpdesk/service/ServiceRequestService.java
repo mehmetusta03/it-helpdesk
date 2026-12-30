@@ -184,7 +184,9 @@ public class ServiceRequestService {
 
         if (newStatus == RequestStatus.RESOLVED) {
             request.setResolvedAt(LocalDateTime.now());
-            request.setSlaStatus(slaService.evaluateSlaStatus(request, LocalDateTime.now()));
+            SlaStatus finalSla = slaService.evaluateSlaStatus(request, LocalDateTime.now());
+            recordBreach(request, finalSla);
+            request.setSlaStatus(finalSla);
         }
 
         if (newStatus == RequestStatus.CLOSED) {
@@ -276,6 +278,7 @@ public class ServiceRequestService {
             details = "SLA restarted; previous deadline "
                     + request.getSlaDeadline().truncatedTo(ChronoUnit.MINUTES) + ", status " + request.getSlaStatus();
             LocalDateTime now = LocalDateTime.now();
+            recordBreach(request, slaService.evaluateSlaStatus(request, now));
             request.setSlaStartedAt(now);
             request.setSlaDeadline(slaService.calculateDeadline(now, newPriority));
             request.setSlaStatus(slaService.evaluateSlaStatus(request, now));
@@ -308,6 +311,7 @@ public class ServiceRequestService {
         for (ServiceRequest request : activeRequests) {
             SlaStatus currentSla = slaService.evaluateSlaStatus(request, now);
             if (currentSla != null && currentSla != request.getSlaStatus()) {
+                recordBreach(request, currentSla);
                 request.setSlaStatus(currentSla);
                 requestRepository.save(request);
                 if (currentSla == SlaStatus.AT_RISK) {
@@ -316,6 +320,24 @@ public class ServiceRequestService {
                     notificationService.notifySlaBreach(request);
                 }
             }
+        }
+    }
+
+    /**
+     * Writes a missed deadline to the audit log. Call it before the new SLA status is set.
+     * The same request with the same deadline is the same breach, also after a reopening, and is written once.
+     */
+    private void recordBreach(ServiceRequest request, SlaStatus newSla) {
+        SlaStatus oldSla = request.getSlaStatus();
+        if (newSla != SlaStatus.BREACHED || oldSla == SlaStatus.BREACHED || request.getSlaDeadline() == null) {
+            return;
+        }
+        String details = "Missed deadline " + request.getSlaDeadline().truncatedTo(ChronoUnit.MINUTES);
+        boolean alreadyWritten = auditLogService.getLogsForEntity("ServiceRequest", request.getId()).stream()
+                .anyMatch(log -> log.getAction() == AuditAction.SLA_BREACHED && details.equals(log.getDetails()));
+        if (!alreadyWritten) {
+            auditLogService.log(AuditAction.SLA_BREACHED, "ServiceRequest", request.getId(),
+                    oldSla != null ? oldSla.name() : null, newSla.name(), details, null);
         }
     }
 
