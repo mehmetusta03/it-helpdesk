@@ -56,6 +56,8 @@ html = man.get(B + P).text; sel = re.search(r'<select id="technicianId".*?</sele
 opt = re.findall(r'value="(\d+)"[^>]*>([^<]*)', sel.group(0)) if sel else []
 tid = next((a for a, b in opt if "Elif" in b), None); check("manager sees technicians", bool(tid), str(opt))
 r = post(man, P, P + "/assign", technicianId=tid); check("assign technician", r.ok, r.status_code)
+r = post(man, P, P + "/priority", priority="CRITICAL", deadline="RESTART"); check("manager changes the priority", "PRIORITY_CHANGED" in r.text, r.status_code)
+r = post(tec, P, P + "/priority", priority="LOW", deadline="KEEP"); check("technician cannot change the priority", "PRIORITY_CHANGED" in r.text and r.text.count("PRIORITY_CHANGED") == 1, r.status_code)
 print("  options after assign:", status(tec, i))
 if "IN_PROGRESS" in status(tec, i): post(tec, P, P + "/status", status="IN_PROGRESS")
 check("in progress", status(tec, i) == ["RESOLVED"], status(tec, i))

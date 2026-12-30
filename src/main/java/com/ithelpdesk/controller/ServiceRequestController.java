@@ -84,6 +84,7 @@ public class ServiceRequestController {
 
         if (user.getRole() == Role.MANAGER) {
             model.addAttribute("technicians", userService.getTechnicians());
+            model.addAttribute("priorities", Priority.values());
         }
 
         return "request-detail";
@@ -123,6 +124,27 @@ public class ServiceRequestController {
         try {
             requestService.assignTechnician(id, technicianId, user.getRole(), user);
             redirectAttributes.addFlashAttribute("success", "Teknisyen atandı.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/requests/" + id;
+    }
+
+    // --- Priority ---
+
+    @PostMapping("/{id}/priority")
+    @Operation(summary = "Önceliği değiştir",
+            description = "Yalnızca MANAGER. KEEP son tarihi değiştirmez; RESTART süreyi yeni önceliğe göre şimdi baştan başlatır.")
+    public String changePriority(@PathVariable Long id,
+                                 @RequestParam Priority priority,
+                                 @Parameter(description = "KEEP veya RESTART") @RequestParam(defaultValue = "KEEP") DeadlineChoice deadline,
+                                 @AuthenticationPrincipal UserDetails userDetails,
+                                 RedirectAttributes redirectAttributes) {
+        User user = userService.findByUsername(userDetails.getUsername()).orElseThrow();
+        try {
+            requestService.changePriority(id, priority, deadline, user);
+            redirectAttributes.addFlashAttribute("success", deadline == DeadlineChoice.RESTART
+                    ? "Öncelik güncellendi, süre yeniden başladı." : "Öncelik güncellendi, son tarih aynı kaldı.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
