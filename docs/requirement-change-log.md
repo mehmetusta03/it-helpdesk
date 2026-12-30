@@ -140,11 +140,30 @@
 
 ---
 
+### CR-10: Reject Status Changes Submitted from Outdated Pages
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-10 |
+| **Requester** | Utku Yüksel (individual TDD cycle; Jira KAN-46) |
+| **Date** | 30 December 2026 |
+| **Reason** | A user could submit an outdated status form after another user changed or resolved the request, overwriting or acting on information they had not seen. |
+| **Affected Requirements** | New: FR-25. FR-24 continues to apply only to actual status changes. |
+| **Old Rule** | The status endpoint used the latest stored request without comparing it to the version shown on the user's page. |
+| **New Rule** | The status form sends its original version. If stale, the change is rejected with a reload message, newer data is preserved, and no status-change audit is written. Reloading permits a valid transition. SLA changes may invalidate a version; requests without the version retain the existing behaviour. |
+| **Impact Analysis** | ServiceRequest version field, V5 migration (non-null BIGINT with default 0 for existing rows), service/controller status-change check and hidden status-form input. Existing migrations and other forms remain unchanged. |
+| **Changed Tests** | New: ConcurrentEditTest (5 tests; Red `5645784`, Green `32d3075`). Red: 4 failures, 1 pass; after main merge: 252 tests, 0 failures, 0 errors. No existing tests changed. |
+| **Browser Verification** | AI-assisted Chrome and Edge verification in local H2 succeeded: stale submit rejected without audit entry, refreshed submit accepted. CI run [52778275545](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52778275545) passed all three jobs (252 tests, 50 browser tests); the previous version populated PostgreSQL and the new version started healthy on the same volume with schema validation enabled. The restart with existing data also passed. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Review** | PR #23; separate teammate review pending. |
+
+---
+
 ### CR-11: First Response Deadline and Caching Deferred
 
 | Field | Value |
 |-------|-------|
-| **Request ID** | CR-11 (CR-09 and CR-10 are reserved for two open TDD cycles) |
+| **Request ID** | CR-11 (CR-09 is reserved for an open TDD cycle) |
 | **Requester** | Team (gap audit of 28 December 2026; Jira KAN-38, KAN-39) |
 | **Date** | 30 December 2026 |
 | **Reason** | The release is on 1 January 2027. A first response deadline needs new data, rules and tests. Caching brings no visible benefit with the measured query times and could show an outdated status. |

@@ -13,6 +13,10 @@ public class ServiceRequest {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     private RequestCategory category;
@@ -68,6 +72,8 @@ public class ServiceRequest {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public long getVersion() { return version; }
 
     public RequestCategory getCategory() { return category; }
     public void setCategory(RequestCategory category) { this.category = category; }

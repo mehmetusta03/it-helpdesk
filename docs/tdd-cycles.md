@@ -35,7 +35,7 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 | # | Assigned To | Business Rule | Status |
 |---|-------------|--------------|--------|
 | 1 | Mehmet Usta | A manager changes the priority and chooses whether the SLA deadline is kept or restarted | Done (KAN-46, PR #19, [details](#cycle-1-priority-change-and-sla-deadline-mehmet-usta-kan-46)) |
-| 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Not started |
+| 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Done (KAN-46, PR #23, review pending, [details](#cycle-2-optimistic-locking-for-concurrent-status-changes-utku-yüksel-kan-46)) |
 | 3 | Ruhi Ensar Baştopçu | SLA breach audit entry written exactly once | Not started |
 | 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
 | 5 | Mehmet Usta | Login attempts count toward rate limit | Done (KAN-49, PR #21, [details](#cycle-5-sign-in-attempts-count-toward-the-rate-limit-mehmet-usta-kan-49)) |
@@ -84,6 +84,59 @@ No refactor commit: the rule is in one method, and `SlaService` changed in two l
 #### AI assistance
 Mehmet's part: the objection to the first rule, the idea to let the manager choose, the correction after the first Red, the decisions to keep the
 automatic escalation and to allow lowering, and the browser test. Claude calculated the effects of the options, proposed the test cases, wrote the tests, the code and the documents.
+
+### Cycle 2: Optimistic locking for concurrent status changes (Utku Yüksel, KAN-46)
+
+| Field | Value |
+|-------|-------|
+| Branch | `feature/kan-46-concurrent-edit` |
+| Pull request | [#23](https://github.com/mehmetusta03/it-helpdesk/pull/23) (peer review pending) |
+| Rule | A status form submitted with an outdated request version must be rejected with a reload message; the newer request and its audit history must remain intact. |
+| Red | `5645784` |
+| Green | `32d3075` |
+| Main integration | `1d961ae` (merge of `77ec3e7`, PR #21; Red and Green commits preserved) |
+| Refactor | None (see below) |
+
+#### Decisions and scenarios
+The status form carries the version seen when its page was opened. The check applies only to `POST /requests/{id}/status`. Utku approved that a scheduled SLA update may invalidate the form and require a reload; clients that omit the version continue to use the existing authorization and transition rules. Other forms are unchanged.
+
+Test class: `src/test/java/com/ithelpdesk/controller/ConcurrentEditTest.java` (MockMvc; H2 and Flyway; real form version when present).
+
+| # | Scenario | Red | Green |
+|---|----------|-----|-------|
+| 1 | Requester tries to close an old resolution after the request was reopened and resolved again; new resolution and RESOLVED status are preserved. | Failed: CLOSED instead of RESOLVED | Passed |
+| 2 | Assigned technician submits an old status form after a manager changes priority; priority remains CRITICAL and status remains OPEN. | Failed: IN_PROGRESS instead of OPEN | Passed |
+| 3 | Stale submission shows a reload message, no success or new status audit entry; status form includes a hidden version. | Failed: success instead of error, 1 audit entry instead of 0, hidden version absent | Passed |
+| 4 | After rejection, refresh the page and repeat the same transition; it succeeds. | Failed: the stale request had already applied IN_PROGRESS, making the retry invalid | Passed |
+| 5 | If no change occurred after opening the page, the status change succeeds. | Passed | Passed |
+
+#### Red (`5645784`)
+The initial compilation failed because AssertJ overloads for FlashMap were ambiguous. The test types were corrected without altering the expected behaviour; only the compiling test was committed. Local Java 17 run (`mvn -B -Dtest=ConcurrentEditTest test`):
+```
+[ERROR] Tests run: 5, Failures: 4, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+```
+CI [52771928598](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52771928598): 252 tests, 4 failures, 0 errors, 0 skipped; all four failures are the expected cases in ConcurrentEditTest. Docker and smoke jobs were skipped after build/test failure.
+
+#### Green (`32d3075`)
+- `@Version` on ServiceRequest increments the version when the entity changes and protects overlapping writes at database flush/commit.
+- V5 adds a non-null BIGINT version column with default 0 (including existing rows); V1-V4 unchanged.
+- Only the status form submits its original version. The service rejects stale versions before changing status or writing an audit record; the controller shows a reload message for stale submissions and optimistic lock conflicts. Missing versions retain the existing path.
+- Local `mvn -B clean test`: 245 tests, 0 failures, 0 errors, 0 skipped. After merging the current main (`1d961ae`):
+```
+[INFO] Tests run: 252, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+ConcurrentEditTest: 5 tests, 0 failures, 0 errors, 0 skipped, with unchanged Red expectations.
+
+**Browser verification (local H2, 30 December 2026):** ChatGPT operated two separate real browser processes (Chrome 159.0.8154.113 as the assigned technician, Edge 159.0.4402.78 as the manager) through the application UI using Playwright. The technician opened a synthetic OPEN/HIGH request at version 1; the manager changed priority to CRITICAL with the deadline kept (version 2). The stale status submission displayed "Talep bu sırada değişti, sayfayı yenileyin.", left status OPEN, preserved CRITICAL, and produced no STATUS_CHANGED entry. After reload, version 2 was submitted; the page showed "Durum güncellendi.", status became IN_PROGRESS, CRITICAL was preserved, and exactly one status audit entry was created. The temporary H2/environment/browser setup is outside the branch and is not committed. This was AI-assisted browser verification, not a personal manual test by Utku. Docker was unavailable locally; the CI smoke workflow is configured to fill PostgreSQL with the base branch and then start the new version using the same volume, validating migration V5 on existing data. Green CI [52778275545](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52778275545) on `c06981b`: 252 tests, 0 failures, 0 errors, 0 skipped; Build, Test & Coverage, Docker Image Build Check and Smoke Test (Docker Compose) all succeeded. Smoke logs show the base `77ec3e7` application and lifecycle ran against PostgreSQL, then the new application started healthy using the retained volume; lifecycle, 50 browser tests and restart with existing data passed. With Flyway and Hibernate schema validation enabled, the successful upgrade verifies V5 against the populated database; the individual migration log is not printed in the successful job. Security Scan [52778275518](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52778275518) also succeeded.
+
+#### Refactor
+No separate refactor commit was needed: the implementation adds one version field and a narrow check in the existing status-change path while preserving the legacy overload and all other forms.
+
+#### AI assistance
+Mehmet's Claude session proposed the five scenarios, which Utku read and approved before the Red test was written. Utku approved the rule, the scope limited to the status form, SLA-induced staleness and backward compatibility for missing versions, and authorized the Green phase and H2 alternative. ChatGPT wrote and ran the tests, implemented the code and migration, carried out the isolated H2 browser verification, and prepared the documentation at Utku's request. A separate teammate review is still pending.
+
 
 ### Cycle 4: Role change recorded in the audit log (Burakhan Gültoplar, KAN-46)
 
