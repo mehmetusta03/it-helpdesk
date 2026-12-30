@@ -156,6 +156,8 @@ jobs:
     env:
       # Both versions use the same database volume
       COMPOSE_PROJECT_NAME: it-helpdesk
+      # The tests send an own X-Forwarded-For address per user; the application trusts it only from the Docker network
+      HELPDESK_TRUSTED_PROXIES: 172.16.0.0/12,192.168.0.0/16
 
     steps:
       - uses: actions/checkout@v4

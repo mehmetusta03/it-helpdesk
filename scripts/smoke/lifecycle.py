@@ -3,6 +3,8 @@
 Start the application with `docker compose up --build` first, then run:
     pip install requests
     python3 scripts/smoke/lifecycle.py
+Set HELPDESK_TRUSTED_PROXIES=172.16.0.0/12,192.168.0.0/16 for the application, because every
+simulated user sends an own address. Without it, the sign-in limit stops the script.
 The script uses the demo accounts, so run it only on a demo database.
 """
 import re, sys, time, requests
@@ -27,6 +29,9 @@ def status(s, i):
 emp, r = login("ahmet.yilmaz"); check("employee login", "/dashboard" in r.url, r.url)
 tec, r = login("elif.demir");   check("technician login", "/dashboard" in r.url, r.url)
 man, r = login("zeynep.kaya");  check("manager login", "/dashboard" in r.url, r.url)
+g = session()
+codes = [post(g, "/login", "/login", username="ahmet.yilmaz", password="wrong").status_code for _ in range(11)]
+check("11th sign-in attempt in a minute gets 429", codes == [200] * 10 + [429], codes)
 _, r = login("ahmet.yilmaz", "wrong"); check("wrong password rejected", "error" in r.url, r.url)
 
 n = session(); u = f"smoke{int(time.time())}"
