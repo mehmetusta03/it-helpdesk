@@ -1,14 +1,14 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.10
+**Version:** 1.11
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
 **Jira:** KAN-32, KAN-40
 
-> This version describes the code on `main` at commit `92e83b9` (30 December 2026).
+> This version describes the code of version 1.11 (30 December 2026).
 > Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
 > a **Partial** note and a link to the relevant item in Section 9 are provided.
 
@@ -84,7 +84,7 @@ The system is a web-based application built with **Kanban** methodology that ena
 | **Employees** | Submit requests quickly, get updates, follow the status without calling the IT office | Close or reopen their own resolved requests |
 | **IT Technicians** | Clear descriptions, a manageable number of requests, documented solutions | Work on requests assigned to them |
 
-These are the roles in the project topic. No real organization is involved, and **no stakeholder has confirmed the requirements yet** (KAN-45).
+These are the roles in the project topic. No real organization is involved. A school friend of Mehmet played the client on 30 December 2026 ([customer-feedback.md](customer-feedback.md)).
 
 ### 1.7 Elicitation and Analysis
 
@@ -95,7 +95,7 @@ These are the roles in the project topic. No real organization is involved, and 
 3. **Gap audit (28 December 2026):** the running application was compared with the topic and the SRS. The findings became the cards KAN-33 to KAN-52.
 4. **Use of the product:** team members tried changes in the browser. This led, for example, to the rule that a manager decides about the deadline (FR-57).
 
-**Limit:** version 1.2 of this document described interviews and an observation of a manual process. There is no record of them, so the text was removed on 30 December 2026. The review with a client role-player is planned in KAN-45 and will be recorded in [customer-feedback.md](customer-feedback.md).
+**Limit:** version 1.2 of this document described interviews and an observation of a manual process. There is no record of them, so the text was removed on 30 December 2026. A review with a client role-player took place on 30 December 2026, after the product was built. It is recorded in [customer-feedback.md](customer-feedback.md).
 
 **Assumptions**
 - One organization uses the system.
@@ -227,7 +227,7 @@ An actor being connected to a group means they can use all use cases in that gro
 |---|---|
 | Precondition | The request is in RESOLVED status. |
 | Main Flow | 1. User reviews the resolution. 2. Moves the request to CLOSED. 3. System records the closure time. |
-| Alternative | 2a. If the issue persists, the request is moved to REOPENED; resolution time is cleared and the request can be moved back to IN_PROGRESS. Maximum 3 reopens allowed; beyond that the system rejects the transition. |
+| Alternative | 2a. If the issue persists, the request is moved to REOPENED; resolution time is cleared and the request can be moved back to IN_PROGRESS. After 3 reopenings only a manager can reopen the request; the requester can still close it. |
 | Postcondition | CLOSED is a terminal state and cannot be reversed. |
 
 **UC17: Run Escalation**
@@ -269,11 +269,12 @@ The following acceptance criteria use Given–When–Then format for key impleme
 > **When** the technician provides a non-blank resolution note and moves the request to RESOLVED,
 > **Then** the system accepts the transition and records the resolution note.
 
-**AC-05: Reopen limit enforcement (FR-21)**
+**AC-05: Reopening after the limit (FR-21)**
 
 > **Given** a request in RESOLVED status that has already been reopened 3 times,
 > **When** the request owner attempts to reopen it again,
-> **Then** the system rejects the transition with an error message indicating the maximum reopen limit has been reached.
+> **Then** the system rejects the transition and says that only a manager can reopen the request,
+> **And** a manager can reopen it.
 
 **AC-06: SLA status calculation (FR-42)**
 
@@ -378,13 +379,13 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | **ID** | UR-06 |
 | **Statement** | Users shall be able to reopen a resolved request if the issue persists, with a limit to prevent indefinite cycling. |
 | **Classification** | User-level, Functional |
-| **Source** | Course topic (reopening limits); team decision on the value 3 |
+| **Source** | Course topic (reopening limits); client role-player (30 December 2026, CR-12) |
 | **Rationale** | Employees need recourse when a fix does not hold, but unlimited reopening blocks throughput and distorts metrics. |
 | **Priority** | Medium |
 | **Dependencies** | UR-01, UR-02 |
 | **Status** | Implemented |
-| **Version** | 1.1 (reopen limit added in v1.1) |
-| **Verification** | Demonstrate reopen flow up to limit and rejection beyond it; acceptance test AC-05. |
+| **Version** | 1.2 (limit added in 1.1; manager may reopen after the limit in 1.2) |
+| **Verification** | Demonstrate reopen flow up to limit and a manager reopening after it; acceptance test AC-05. |
 | **Traces to** | FR-21 |
 
 ---
@@ -418,7 +419,7 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 | ID | Requirement |
 |---|---|
 | FR-20 | Request statuses: OPEN, IN_PROGRESS, RESOLVED, CLOSED, REOPENED. |
-| FR-21 | Valid transitions: OPEN → IN_PROGRESS; IN_PROGRESS → RESOLVED; RESOLVED → CLOSED or REOPENED; REOPENED → IN_PROGRESS. CLOSED is a terminal state. A request may be reopened a maximum of 3 times; beyond that limit the system rejects the transition. |
+| FR-21 | Valid transitions: OPEN → IN_PROGRESS; IN_PROGRESS → RESOLVED; RESOLVED → CLOSED or REOPENED; REOPENED → IN_PROGRESS. CLOSED is a terminal state. The requester may reopen a request at most 3 times. After that only a MANAGER may reopen it, and the request page tells the requester so. |
 | FR-22 | Invalid transition attempts shall be rejected with an error message. |
 | FR-23 | Only the assigned TECHNICIAN or a MANAGER may move a request to IN_PROGRESS or RESOLVED. Only the requester or a MANAGER may move it to CLOSED or REOPENED. |
 | FR-24 | Every status change shall be written to the audit log. |
@@ -559,7 +560,7 @@ The following table provides the extended requirement attributes for six key fun
 | **Dependencies** | FR-10 (request must exist) | FR-10 (request with priority) | FR-40–42 (SLA status must be calculated) |
 | **Status** | Implemented (v1.1 — reopen limit added) | Implemented | Implemented |
 | **Version** | 1.1 | 1.0 | 1.0 |
-| **Verification** | Unit tests (TDD Cycles #2, #4): reopen count tracked, 4th reopen rejected; state machine test for all valid/invalid transitions | Unit test: SLA deadline = creation + priority duration; scheduled refresh updates status | Integration test: escalation elevates priority by one level; CRITICAL unchanged; audit entry written |
+| **Verification** | Unit tests (TDD Cycles #2, #4): reopen count tracked, 4th reopening rejected for the requester and allowed for a manager; state machine test for all valid/invalid transitions | Unit test: SLA deadline = creation + priority duration; scheduled refresh updates status | Integration test: escalation elevates priority by one level; CRITICAL unchanged; audit entry written |
 
 ### 4.17 Decision Table
 
@@ -637,7 +638,7 @@ erDiagram
 (optional), emailNotificationsEnabled (null is treated as enabled).
 
 **ServiceRequest** (`service_requests`): id, version (non-null BIGINT, initially 0), category, description (max 255 characters), status, priority, slaStatus,
-slaDeadline, slaStartedAt, resolutionNotes, reopenCount (max 3), createdAt, updatedAt, resolvedAt, closedAt, requester (User),
+slaDeadline, slaStartedAt, resolutionNotes, reopenCount, createdAt, updatedAt, resolvedAt, closedAt, requester (User),
 assignedTechnician (User).
 
 **AuditLog** (`audit_logs`): id, action, entityType, entityId, oldValue, newValue, details,
@@ -816,14 +817,14 @@ graph LR
 
 | Metric | Result | Target |
 |---|---|---|
-| Maven tests | **247 tests, all passed** | All passed |
-| Line coverage (JaCoCo) | **94.8% (1196 of 1261 lines)** | 80% |
-| Branch coverage (JaCoCo) | **84.4% (346 of 410 branches)** | No target defined |
+| Maven tests | **256 tests, all passed** | All passed |
+| Line coverage (JaCoCo) | **94.9% (1212 of 1277 lines)** | 80% |
+| Branch coverage (JaCoCo) | **85.2% (368 of 432 branches)** | No target defined |
 | Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
 | Request lifecycle against the Docker setup | **All checks passed** | All passed |
 | CRITICAL findings without an accepted reason | **0** | 0 |
 
-Source: [CI run 52770826301](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52770826301) (same application code as `77ec3e7`). WebKit is tested by hand; the last run was in Week 5.
+Source: [CI run 52788276039](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52788276039). WebKit is tested by hand; the last run was in Week 5.
 
 ### 8.1.1 Results of Version 1.0 (28 December 2026)
 
@@ -961,7 +962,7 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 13 | Filtering and caching | **Open** | The filter query is ready but not connected to the UI. The caching planned in KAN-24 is deferred (KAN-39): the paginated queries stay far below the 500 ms limit (Section 8.4), and a cache could show an outdated status. |
 | 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
 | 15 | SLA after escalation | Resolved | The SLA status follows the deadline, not the duration of the current priority. Managers decide about the deadline when they change a priority (FR-42, FR-57; KAN-46, PriorityChangeTest). |
-| 16 | First response deadline | **Deferred** | The course topic names response deadlines. The system measures only the time to resolution. A first response deadline needs a definition of "response", new data and new tests, and the release was two days away when the team decided (KAN-38, CR-11). |
+| 16 | First response deadline | **Deferred** | The course topic names response deadlines. The system measures only the time to resolution. A first response deadline needs a definition of "response", new data and new tests, and the release was two days away when the team decided (KAN-38, CR-11). The client role-player said that it would be nicer to have it. |
 
 ---
 
@@ -984,3 +985,4 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 1.8 | 30 December 2026 | Sign-in limit (KAN-49): NFR-15 changed; open issue 10 resolved |
 | 1.8.1 | 30 December 2026 | Corrections (KAN-40): interviews and observations without a record removed (Sections 1.6, 1.7, 3.5, 4.16); current test results; order of the filters; deferral of caching (item 13) and the first response deadline (item 16) |
 | 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |
+| 1.11 | 30 December 2026 | Client feedback (KAN-45, CR-12): after 3 reopenings a manager can reopen a request (FR-21, UC10, UR-06, AC-05). Version 1.9 is reserved for an open TDD cycle. |

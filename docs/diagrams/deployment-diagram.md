@@ -88,6 +88,6 @@ There is no automatic deployment.
 | Component | Docker Compose | Maven tests |
 |---|---|---|
 | Database | PostgreSQL 16 | H2 (in memory) |
-| Schema | Flyway V1 to V4 | Flyway V1 to V4 |
+| Schema | Flyway V1 to V5 | Flyway V1 to V5 |
 | Port | 8080 | None or random |
-| Tests | Request lifecycle, 50 browser tests | 247 unit and integration tests |
+| Tests | Request lifecycle, 50 browser tests | 256 unit and integration tests |

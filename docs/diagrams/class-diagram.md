@@ -32,6 +32,7 @@ classDiagram
         -LocalDateTime resolvedAt
         -LocalDateTime closedAt
         -int reopenCount
+        -long version
         -User requester
         -User assignedTechnician
         +getId() Long
@@ -181,6 +182,7 @@ classDiagram
         +validateTransition(current, target, userRole) void
         +validateActor(request, target, actor) void
         +mayMoveTo(request, target, actor) boolean
+        +needsManagerToReopen(request, actor) boolean
         +mayWriteResolution(request, actor) boolean
         +mayView(request, viewer) boolean
         +validateAssignment(userRole) void

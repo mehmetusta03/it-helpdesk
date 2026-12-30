@@ -1,7 +1,7 @@
 # TDD Cycles — Red-Green-Refactor Evidence
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Status:** Three of five cycles are done. The individual cycles of Utku and Ensar are open.
+**Status:** Four of five cycles are done. The cycle of Ensar is open.
 
 ---
 
@@ -35,7 +35,7 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 | # | Assigned To | Business Rule | Status |
 |---|-------------|--------------|--------|
 | 1 | Mehmet Usta | A manager changes the priority and chooses whether the SLA deadline is kept or restarted | Done (KAN-46, PR #19, [details](#cycle-1-priority-change-and-sla-deadline-mehmet-usta-kan-46)) |
-| 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Done (KAN-46, PR #23, review pending, [details](#cycle-2-optimistic-locking-for-concurrent-status-changes-utku-yüksel-kan-46)) |
+| 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Done (KAN-46, PR #23, [details](#cycle-2-optimistic-locking-for-concurrent-status-changes-utku-yüksel-kan-46)) |
 | 3 | Ruhi Ensar Baştopçu | SLA breach audit entry written exactly once | Not started |
 | 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
 | 5 | Mehmet Usta | Login attempts count toward rate limit | Done (KAN-49, PR #21, [details](#cycle-5-sign-in-attempts-count-toward-the-rate-limit-mehmet-usta-kan-49)) |
@@ -90,7 +90,7 @@ automatic escalation and to allow lowering, and the browser test. Claude calcula
 | Field | Value |
 |-------|-------|
 | Branch | `feature/kan-46-concurrent-edit` |
-| Pull request | [#23](https://github.com/mehmetusta03/it-helpdesk/pull/23) (peer review pending) |
+| Pull request | [#23](https://github.com/mehmetusta03/it-helpdesk/pull/23) (approved by Mehmet after a test with Docker and two browser windows) |
 | Rule | A status form submitted with an outdated request version must be rejected with a reload message; the newer request and its audit history must remain intact. |
 | Red | `5645784` |
 | Green | `32d3075` |
@@ -135,7 +135,7 @@ ConcurrentEditTest: 5 tests, 0 failures, 0 errors, 0 skipped, with unchanged Red
 No separate refactor commit was needed: the implementation adds one version field and a narrow check in the existing status-change path while preserving the legacy overload and all other forms.
 
 #### AI assistance
-Mehmet's Claude session proposed the five scenarios, which Utku read and approved before the Red test was written. Utku approved the rule, the scope limited to the status form, SLA-induced staleness and backward compatibility for missing versions, and authorized the Green phase and H2 alternative. ChatGPT wrote and ran the tests, implemented the code and migration, carried out the isolated H2 browser verification, and prepared the documentation at Utku's request. A separate teammate review is still pending.
+Mehmet's Claude session proposed the five scenarios, which Utku read and approved before the Red test was written. Utku approved the rule, the scope limited to the status form, SLA-induced staleness and backward compatibility for missing versions, and authorized the Green phase and H2 alternative. ChatGPT wrote and ran the tests, implemented the code and migration, carried out the isolated H2 browser verification, and prepared the documentation at Utku's request. Mehmet reviewed the pull request.
 
 
 ### Cycle 4: Role change recorded in the audit log (Burakhan Gültoplar, KAN-46)

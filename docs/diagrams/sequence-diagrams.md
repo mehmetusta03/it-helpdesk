@@ -50,7 +50,8 @@ sequenceDiagram
     E->>C: POST /requests/{id}/status (CLOSED or REOPENED)
     C->>S: changeStatus(id, target, role, employee)
     S->>V: validateTransition, validateActor
-    Note over S: REOPENED is rejected after three times
+    Note over S: A form from an outdated page is rejected
+    Note over S: After three times only a manager can choose REOPENED
     S->>A: log(STATUS_CHANGED or REQUEST_REOPENED)
     S->>N: notifyStatusChange(request, RESOLVED, target)
 ```

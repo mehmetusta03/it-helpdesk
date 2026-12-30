@@ -11,7 +11,7 @@ stateDiagram-v2
     IN_PROGRESS --> RESOLVED : Resolution note written, work finished
 
     RESOLVED --> CLOSED : Requester accepts
-    RESOLVED --> REOPENED : Requester rejects (at most 3 times)
+    RESOLVED --> REOPENED : Requester rejects (3 times), then only a manager
 
     REOPENED --> IN_PROGRESS : Assigned technician resumes work
 
@@ -79,7 +79,7 @@ stateDiagram-v2
 | OPEN | IN_PROGRESS | Assigned technician, manager | none |
 | IN_PROGRESS | RESOLVED | Assigned technician, manager | Resolution note is not blank |
 | RESOLVED | CLOSED | Requester, manager | none |
-| RESOLVED | REOPENED | Requester, manager | Reopened fewer than 3 times |
+| RESOLVED | REOPENED | Requester, manager | Requester: reopened fewer than 3 times. Manager: none |
 | REOPENED | IN_PROGRESS | Assigned technician, manager | none |
 
 Every other transition is rejected. Assigning a technician does not change the status.

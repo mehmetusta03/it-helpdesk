@@ -68,7 +68,7 @@
 | **New Rule** | Assigned technician or manager: start, resolve, write the resolution note. Requester or manager: close, reopen. Employees see only their own requests. Technicians may view every request, because they share one queue. |
 | **Impact Analysis** | StatusTransitionService, ServiceRequestService, two controllers and the detail page. No database change. |
 | **Changed Tests** | New: RequestAccessIntegrationTest (12 tests). Four existing test classes now name the acting user or assign the technician first: ServiceRequestWorkflowIntegrationTest, AuditLogIntegrationTest, ReopenLimitTest, ResolutionNotesRequiredTest. Week6RegressionTest passes the author of the note. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
 
 ---
 
@@ -85,7 +85,7 @@
 | **New Rule** | Every new account is an EMPLOYEE. The server requires 8 characters. A manager changes roles on `/manager/users`. The first manager comes from the settings. |
 | **Impact Analysis** | UserService, AuthController, a new page and controller for managers, a startup step and two settings. No database change; existing accounts keep their roles. |
 | **Changed Tests** | New: AccountRolesIntegrationTest (7 tests), FirstManagerTest (1 test). Changed to the new rule: AuthControllerTest, UserServiceTest, ManagerRoleRegistrationTest. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
 
 ---
 
@@ -102,7 +102,7 @@
 | **New Rule** | Each role change writes one ROLE_CHANGED entry: entity type `User`, the user's ID, the old and new role, and the manager. A rejected change (the manager's own role, a technician with unfinished requests) and the same role chosen again write no entry. The on-screen messages do not change. |
 | **Impact Analysis** | AuditAction (new value), UserService.changeRole, and a V3 Flyway migration that recreates the `audit_logs_action_check` constraint with ROLE_CHANGED. Existing audit entries are unchanged. |
 | **Changed Tests** | New: RoleChangeAuditTest (6 tests; Red `95f9007`, Green `23b4ac0`). No existing test changed. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
 
 ---
 
@@ -119,7 +119,7 @@
 | **New Rule** | A manager may raise or lower the priority of an unfinished request and keeps the deadline or restarts the SLA time. The SLA status follows the deadline. The automatic escalation keeps the deadline. |
 | **Impact Analysis** | ServiceRequestService, SlaService, the request page and a V4 migration (new column `sla_started_at`, new audit action). Existing requests keep their creation time as SLA start. |
 | **Changed Tests** | New: PriorityChangeTest (10 tests; Red `36ab997`, Green `562fd56`). No existing test changed. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Accepted by the client role-player on 30 December 2026. |
 
 ---
 
@@ -136,7 +136,7 @@
 | **New Rule** | 100 requests and 10 sign-in attempts per minute and address. The header counts only from configured proxies. Style sheets and scripts are not counted. |
 | **Impact Analysis** | RateLimitFilter and three settings. Systems behind a reverse proxy must set `HELPDESK_TRUSTED_PROXIES`. No database change. |
 | **Changed Tests** | New: LoginRateLimitTest (7 tests). The lifecycle check in CI makes 11 sign-in attempts. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
 
 ---
 
@@ -154,8 +154,8 @@
 | **Impact Analysis** | ServiceRequest version field, V5 migration (non-null BIGINT with default 0 for existing rows), service/controller status-change check and hidden status-form input. Existing migrations and other forms remain unchanged. |
 | **Changed Tests** | New: ConcurrentEditTest (5 tests; Red `5645784`, Green `32d3075`). Red: 4 failures, 1 pass; after main merge: 252 tests, 0 failures, 0 errors. No existing tests changed. |
 | **Browser Verification** | AI-assisted Chrome and Edge verification in local H2 succeeded: stale submit rejected without audit entry, refreshed submit accepted. CI run [52778275545](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52778275545) passed all three jobs (252 tests, 50 browser tests); the previous version populated PostgreSQL and the new version started healthy on the same volume with schema validation enabled. The restart with existing data also passed. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
-| **Review** | PR #23; separate teammate review pending. |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
+| **Review** | PR #23; Mehmet tested it with Docker and two browser windows and approved it. |
 
 ---
 
@@ -170,4 +170,23 @@
 | **Affected Requirements** | None. Both appear as known limitations in SRS section 9, items 13 and 16. |
 | **Decision** | Deferred by Mehmet Usta for the team |
 | **Impact Analysis** | The system measures only the time to resolution. Every page reads from the database. |
-| **Client Confirmation** | Not yet obtained (KAN-45). |
+| **Client Confirmation** | Session of 30 December 2026: a first response time would be nicer to have. Caching was not discussed. |
+
+---
+
+### CR-12: Manager Can Reopen a Request after Three Times
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-12 |
+| **Requester** | Client role-player, session of 30 December 2026 (Jira KAN-45) |
+| **Date** | 30 December 2026 |
+| **Reason** | After three reopenings nobody could reopen a request, not even a manager. If the problem was still there, the only way was a new request without the history. |
+| **Affected Requirements** | Modified: FR-21, UC10, UR-06, AC-05 |
+| **Old Rule** | The fourth reopening is rejected for everyone (CR-03). |
+| **New Rule** | The requester can reopen a request three times. After that only a manager can reopen it, and the request page tells the requester so. |
+| **Impact Analysis** | Access rule, request page and error text. No database change. The limit required by the course topic stays for the requester. |
+| **Decision** | The client chose this from three options (no limit, only a manager, something else). The options were prepared with Claude. |
+| **Implementation Status** | Complete. Red: `7191b5e`, Green: `7cf7ecd`. |
+| **Changed Tests** | New: ReopenByManagerTest (4 tests). ReopenLimitTest expects the new message. |
+| **Client Acceptance** | Open |

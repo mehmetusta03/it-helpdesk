@@ -47,7 +47,7 @@ Running `mvn -B clean verify` with Java 17 resulted in 165 passing tests. The co
 
 ### Week 6 (30 Dec - 5 Jan) — Completed early on 28 December
 - [x] Reviewed PRs #11 to #15 (comments) and approved #19
-- [ ] **KAN-46** — TDD cycle: concurrent edits
+- [x] **KAN-46** — TDD cycle: concurrent edits (PR #23, commits 5645784, 32d3075)
 - [x] Regression tests — added six HTTP integration tests and two service unit tests. Final Java 17/Maven verification: all 187 passed.
 - [x] Test report — [Week 6 regression report](../week6-regression-report.md) documents actual baseline, red and green runs, coverage and limitations.
 - [x] Bug-fix support — resolved SRS issues 8 and 9: notification recipient ownership and missing REOPENED board column. Updated SRS traceability and notification diagrams.
@@ -56,7 +56,7 @@ AI-assisted implementation and verification are documented in the report; indivi
 
 ## Activity Breakdown
 
-> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
+> Estimates without time records, stated by Utku on 30 December 2026. The work on KAN-46 is not included.
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|

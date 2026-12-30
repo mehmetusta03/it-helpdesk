@@ -88,7 +88,16 @@ public class ServiceRequestService {
         return Arrays.stream(RequestStatus.values())
                 .filter(target -> request.getStatus().canTransitionTo(target))
                 .filter(target -> transitionService.mayMoveTo(request, target, user))
+                .filter(target -> target != RequestStatus.REOPENED
+                        || !transitionService.needsManagerToReopen(request, user))
                 .toList();
+    }
+
+    /** Tells the requester why the request cannot be reopened, or null if there is nothing to tell. */
+    public String getReopenHint(ServiceRequest request, User user) {
+        return request.getStatus() == RequestStatus.RESOLVED
+                && transitionService.mayMoveTo(request, RequestStatus.REOPENED, user)
+                && transitionService.needsManagerToReopen(request, user) ? REOPEN_LIMIT_MESSAGE : null;
     }
 
     public boolean mayWriteResolution(ServiceRequest request, User user) {
@@ -137,7 +146,8 @@ public class ServiceRequestService {
 
     // --- Status Transition ---
 
-    private static final int MAX_REOPEN_COUNT = 3;
+    public static final String REOPEN_LIMIT_MESSAGE = "Bu talep " + StatusTransitionService.REOPEN_LIMIT
+            + " kez yeniden açıldı. Sorun sürüyorsa yalnızca yönetici yeniden açabilir.";
 
     public ServiceRequest changeStatus(Long requestId, RequestStatus newStatus, Role userRole, User performedBy) {
         return changeStatus(requestId, newStatus, userRole, performedBy, null);
@@ -163,12 +173,10 @@ public class ServiceRequestService {
             }
         }
 
-        // Enforce reopen limit
+        // After the limit only a manager may reopen the request
         if (newStatus == RequestStatus.REOPENED) {
-            if (request.getReopenCount() >= MAX_REOPEN_COUNT) {
-                throw new InvalidTransitionException(
-                        "Request has already been reopened " + MAX_REOPEN_COUNT
-                                + " times. Maximum reopen limit reached.");
+            if (transitionService.needsManagerToReopen(request, performedBy)) {
+                throw new InvalidTransitionException(REOPEN_LIMIT_MESSAGE);
             }
         }
 

@@ -62,7 +62,7 @@ class ReopenLimitTest {
     }
 
     @Test
-    @DisplayName("RED → Reopening a request at max reopen count (3) should throw")
+    @DisplayName("RED → Reopening a request as the requester at max reopen count (3) should throw")
     void reopeningAtMaxCount_shouldThrow() {
         ServiceRequest req = resolvedRequest(3);
         when(requestRepo.findById(2L)).thenReturn(Optional.of(req));
@@ -70,7 +70,7 @@ class ReopenLimitTest {
         InvalidTransitionException ex = assertThrows(InvalidTransitionException.class, () ->
                 service.changeStatus(2L, RequestStatus.REOPENED, Role.EMPLOYEE, owner));
 
-        assertTrue(ex.getMessage().contains("Maximum reopen limit reached"));
+        assertTrue(ex.getMessage().contains("yalnızca yönetici yeniden açabilir"));
     }
 
     @Test
