@@ -9,8 +9,9 @@
 | Item | Card |
 |---|---|
 | Installation by hand on a new computer by someone who did not write the guide | KAN-47 |
-| Final report | KAN-41 |
 | Release tag v1.0.1 | KAN-52 |
+
+**Final report:** [final-report.md](final-report.md)
 
 ## Repository and Board
 

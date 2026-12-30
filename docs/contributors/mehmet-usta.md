@@ -95,6 +95,19 @@
 | **Implementation** | Core backend (models, services, controllers, security, pagination) |
 | **Review** | PR reviews (see docs/pr-review-records.md) |
 
+### Estimated Hours
+
+> Calculated from Git on 30 December 2026, not from a time record: about 41 hours. 69 commits form 16 work sessions (a new one after a break of 90 minutes). The time between commits in a session is 9 hours; up to 2 hours before the first commit of each session are added as an assumption. The time includes work done by AI tools.
+
+| Activity | Hours (approx.) | Percentage |
+|----------|---------------:|----------:|
+| Requirements & Design, documents | 18 | 44% |
+| Implementation, CI | 11 | 27% |
+| Testing | 10 | 24% |
+| Code Review | 2 | 5% |
+
+Two hours are assumed for the tests and reviews of PRs #23 and #25. The other hours are divided by the number of commits of each kind.
+
 ## Commit Schedule
 
 | Day | Planned Work |
