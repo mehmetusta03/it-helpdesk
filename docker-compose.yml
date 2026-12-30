@@ -41,6 +41,8 @@ services:
       SMTP_AUTH: ${SMTP_AUTH:-true}
       SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Konteyner varsayılan olarak UTC kullanır; tarihler bu saat dilimiyle kaydedilir ve gösterilir.
+      TZ: ${HELPDESK_TIMEZONE:-Europe/Istanbul}
       # Prometheus metrikleri 8081'den okur. Port `ports` altına eklenmemelidir: giriş istemez.
       MANAGEMENT_ADDRESS: 0.0.0.0
     # Uygulamanın ve veritabanı bağlantısının hazır olduğunu kontrol eder (Dockerfile'daki HEALTHCHECK ile aynı).

@@ -134,6 +134,7 @@ All variables are read from the `.env` file (example: `.env.example`).
 | `FLYWAY_LOCATIONS` | `classpath:db/migration,classpath:db/seed` | Flyway migration folders. To disable demo users: `classpath:db/migration`. Always `classpath:db/migration` in production |
 | `API_DOCS_ENABLED` | `true` | Swagger UI (`/swagger-ui.html`) and OpenAPI docs (`/v3/api-docs`). Always `false` in production |
 | `LOG_LEVEL` | `INFO` | Application log level (`DEBUG`, `INFO`, `WARN`, `ERROR`) |
+| `HELPDESK_TIMEZONE` | `Europe/Istanbul` | Time zone in which dates are saved and shown. Do not change it on a system with data: existing dates are not converted |
 | `COMPOSE_PROFILES` | (empty) | Set to `monitoring` to also start Prometheus and Grafana (section 11) |
 | `GRAFANA_ADMIN_PASSWORD` | `admin` | Initial password for the Grafana `admin` user |
 | `APP_PORT` | `8080` | Production only: the port the application is published on. If set to `127.0.0.1:8080`, the application is accessible only from the server itself (section 14) |

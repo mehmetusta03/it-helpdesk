@@ -6,6 +6,7 @@ Start the application with `docker compose up --build` first, then run:
 The script uses the demo accounts, so run it only on a demo database.
 """
 import re, sys, time, requests
+from datetime import datetime, timedelta, timezone
 B = "http://localhost:8080"; fails = 0; ipn = 0
 def check(name, ok, info=""):
     global fails; fails += not ok
@@ -51,6 +52,10 @@ check("create request", r.ok and "/dashboard" in r.url, f"{r.status_code} {r.url
 ids = [int(x) for x in re.findall(r'/requests/(\d+)', emp.get(B + "/kanban").text)]
 i = max(ids) if ids else 0
 check("request on board and opens", d in emp.get(f"{B}/requests/{i}").text, str(ids))
+tr = datetime.now(timezone(timedelta(hours=3)))  # Türkiye time, the default of HELPDESK_TIMEZONE
+shown = re.search(r"Oluşturulma</dt>\s*<dd>([^<]+)", emp.get(f"{B}/requests/{i}").text)
+shown = shown.group(1) if shown else ""
+check("creation time is local time", shown in [(tr - timedelta(minutes=m)).strftime("%d.%m.%Y %H:%M") for m in range(4)], f"{shown} / {tr:%d.%m.%Y %H:%M}")
 P = f"/requests/{i}"
 html = man.get(B + P).text; sel = re.search(r'<select id="technicianId".*?</select>', html, re.S)
 opt = re.findall(r'value="(\d+)"[^>]*>([^<]*)', sel.group(0)) if sel else []

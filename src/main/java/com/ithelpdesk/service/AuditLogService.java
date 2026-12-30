@@ -6,6 +6,7 @@ import com.ithelpdesk.model.User;
 import com.ithelpdesk.repository.AuditLogRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -60,8 +61,9 @@ public class AuditLogService {
         return auditLogRepository.findByPerformedAtBetweenOrderByPerformedAtDesc(start, end);
     }
 
+    /** Newest first. */
     public List<AuditLog> getAll() {
-        return auditLogRepository.findAll();
+        return auditLogRepository.findAll(Sort.by(Sort.Direction.DESC, "performedAt", "id"));
     }
 
     public Page<AuditLog> getAllPaged(Pageable pageable) {
