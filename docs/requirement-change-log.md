@@ -140,6 +140,24 @@
 
 ---
 
+### CR-09: SLA Breaches Written to the Audit Log Once
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-09 |
+| **Requester** | Ruhi Ensar Baştopçu (individual TDD cycle; Jira KAN-46) |
+| **Date** | 30 December 2026 |
+| **Reason** | SLA_BREACHED was defined but never written, so the audit log did not show that a deadline was missed. |
+| **Affected Requirements** | Modified: FR-80 |
+| **Old Rule** | A breach changed the SLA status and sent a notification, but left no audit entry. |
+| **New Rule** | A missed deadline writes one SLA_BREACHED entry with the deadline and without a user. The same request with the same deadline gets no second entry, also after a reopening. A new deadline after a restart can be missed again and gets its own entry. A late resolution and a restart before the next refresh write the entry too. |
+| **Limit** | No entries are added for requests that were already BREACHED before this change was installed. |
+| **Impact Analysis** | ServiceRequestService. No database change. Notifications do not change. |
+| **Changed Tests** | New: SlaBreachAuditTest (11 tests; Red `8712048`, Green `7fd61c1`). No existing test changed. |
+| **Client Confirmation** | Not discussed in the session of 30 December 2026. |
+
+---
+
 ### CR-10: Reject Status Changes Submitted from Outdated Pages
 
 | Field | Value |
@@ -163,7 +181,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Request ID** | CR-11 (CR-09 is reserved for an open TDD cycle) |
+| **Request ID** | CR-11 |
 | **Requester** | Team (gap audit of 28 December 2026; Jira KAN-38, KAN-39) |
 | **Date** | 30 December 2026 |
 | **Reason** | The release is on 1 January 2027. A first response deadline needs new data, rules and tests. Caching brings no visible benefit with the measured query times and could show an outdated status. |

@@ -1,14 +1,14 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.11
+**Version:** 1.12
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
 **Jira:** KAN-32, KAN-40
 
-> This version describes the code of version 1.11 (30 December 2026).
+> This version describes the code of version 1.12 (30 December 2026).
 > Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
 > a **Partial** note and a link to the relevant item in Section 9 are provided.
 
@@ -476,7 +476,7 @@ OPEN ──► IN_PROGRESS ──► RESOLVED ──► CLOSED
 ### 4.9 Audit Log
 | ID | Requirement |
 |---|---|
-| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED, ROLE_CHANGED, PRIORITY_CHANGED. ROLE_CHANGED is written when a manager changes a user's role (FR-08): entity type `User`, the user's ID, the old and new role, and the manager; a rejected change and the same role chosen again write no record (KAN-46). **Partial:** RESOLUTION_ADDED and SLA_BREACHED are defined but not generated (item 12). |
+| FR-80 | Record types: REQUEST_CREATED, STATUS_CHANGED, TECHNICIAN_ASSIGNED, PRIORITY_ESCALATED, RESOLUTION_ADDED, SLA_BREACHED, REQUEST_REOPENED, COMMENT_ADDED, ROLE_CHANGED, PRIORITY_CHANGED. ROLE_CHANGED is written when a manager changes a user's role (FR-08): entity type `User`, the user's ID, the old and new role, and the manager; a rejected change and the same role chosen again write no record (KAN-46). SLA_BREACHED is written once when a request misses its deadline: by the SLA refresh, by a late resolution, or before a manager restarts the SLA time. It has no user (shown as "Sistem") and its details show the missed deadline. The same request with the same deadline gets no second record, also after a reopening; a new deadline that is missed gets its own record (KAN-46). **Limit:** no records are added for requests that were already BREACHED before this version was installed. **Partial:** RESOLUTION_ADDED is defined but not generated (item 12). |
 | FR-81 | Each record shall include the performing user, timestamp, entity type and ID, old and new values. |
 | FR-82 | MANAGER shall be able to view audit records (`/manager/reports/audit`). |
 
@@ -817,14 +817,14 @@ graph LR
 
 | Metric | Result | Target |
 |---|---|---|
-| Maven tests | **256 tests, all passed** | All passed |
-| Line coverage (JaCoCo) | **94.9% (1212 of 1277 lines)** | 80% |
-| Branch coverage (JaCoCo) | **85.2% (368 of 432 branches)** | No target defined |
+| Maven tests | **267 tests, all passed** | All passed |
+| Line coverage (JaCoCo) | **95.0% (1226 of 1291 lines)** | 80% |
+| Branch coverage (JaCoCo) | **85.4% (381 of 446 branches)** | No target defined |
 | Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
 | Request lifecycle against the Docker setup | **All checks passed** | All passed |
 | CRITICAL findings without an accepted reason | **0** | 0 |
 
-Source: [CI run 52788276039](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52788276039). WebKit is tested by hand; the last run was in Week 5.
+Source: [CI run 52797612154](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52797612154). WebKit is tested by hand; the last run was in Week 5.
 
 ### 8.1.1 Results of Version 1.0 (28 December 2026)
 
@@ -928,7 +928,7 @@ Any other CRITICAL finding now fails the security scan.
 | FR-50 – FR-57 | EscalationService, ServiceRequestService | EscalationServiceTest, PriorityChangeTest |
 | FR-60 | ServiceRequestService, DashboardController, `kanban.html` | UiAccessibilityTest, Playwright, Week6RegressionTest |
 | FR-70 – FR-75 | ReportingService, ReportController | ReportingServiceTest, ServiceRequestWorkflowIntegrationTest |
-| FR-80 – FR-82 | AuditLogService | AuditLogServiceTest, AuditLogIntegrationTest, RoleChangeAuditTest |
+| FR-80 – FR-82 | AuditLogService, ServiceRequestService | AuditLogServiceTest, AuditLogIntegrationTest, RoleChangeAuditTest, SlaBreachAuditTest |
 | FR-90 – FR-97 | NotificationService, NotificationController | NotificationServiceTest, NotificationIntegrationTest, Week6RegressionTest |
 | FR-100 – FR-105 | CommentService | CommentServiceTest |
 | FR-110 – FR-115 | NotificationEmailService | NotificationIntegrationTest |
@@ -958,7 +958,7 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 9 | REOPENED requests missing from boards | Resolved | Both boards render a dedicated reopened column; a regression test verifies that a reopened request remains visible until work resumes. |
 | 10 | Rate limiting | Resolved | `RateLimitFilter` runs before Spring Security, counts sign-in attempts and trusts `X-Forwarded-For` only from configured proxies (NFR-15; KAN-49, LoginRateLimitTest). The counters are kept in memory, so a restart resets them. |
 | 11 | Outdated dependencies | Partially resolved | Upgraded to Spring Boot 3.5.16, the last free 3.x release, with Tomcat 10.1.63: 21 CRITICAL findings became 5, none of which affects the application (Section 8.5). Spring Boot 3.5 no longer gets free updates, so a move to Spring Boot 4 is needed for long-term use. |
-| 12 | Unused record types | **Open** | Resolution note addition and SLA breach are not written to the audit log (RESOLUTION_ADDED, SLA_BREACHED). No notification is generated for new requests (REQUEST_CREATED). |
+| 12 | Unused record types | **Open** | The addition of a resolution note is not written to the audit log (RESOLUTION_ADDED). SLA_BREACHED is written since version 1.12 (KAN-46), but not for breaches from before its installation. No notification is generated for new requests (REQUEST_CREATED). |
 | 13 | Filtering and caching | **Open** | The filter query is ready but not connected to the UI. The caching planned in KAN-24 is deferred (KAN-39): the paginated queries stay far below the 500 ms limit (Section 8.4), and a cache could show an outdated status. |
 | 14 | Cycle time definition | **Open** | The code calculates cycle time from creation time, not from the start of work. This differs from the common Kanban definition and includes waiting time. |
 | 15 | SLA after escalation | Resolved | The SLA status follows the deadline, not the duration of the current priority. Managers decide about the deadline when they change a priority (FR-42, FR-57; KAN-46, PriorityChangeTest). |
@@ -986,3 +986,4 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 1.8.1 | 30 December 2026 | Corrections (KAN-40): interviews and observations without a record removed (Sections 1.6, 1.7, 3.5, 4.16); current test results; order of the filters; deferral of caching (item 13) and the first response deadline (item 16) |
 | 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |
 | 1.11 | 30 December 2026 | Client feedback (KAN-45, CR-12): after 3 reopenings a manager can reopen a request (FR-21, UC10, UR-06, AC-05). Version 1.9 is reserved for an open TDD cycle. |
+| 1.12 | 30 December 2026 | SLA breach in the audit log (KAN-46, CR-09): FR-80 and open issue 12 changed; SlaBreachAuditTest added; current test results. Version 1.9 was not used. |
