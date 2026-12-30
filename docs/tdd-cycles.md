@@ -1,7 +1,7 @@
 # TDD Cycles — Red-Green-Refactor Evidence
 
 **Project:** IT Help Desk and Service Request Workflow  
-**Status:** Four of five cycles are done. The cycle of Ensar is open.
+**Status:** All five cycles are done.
 
 ---
 
@@ -36,7 +36,7 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 |---|-------------|--------------|--------|
 | 1 | Mehmet Usta | A manager changes the priority and chooses whether the SLA deadline is kept or restarted | Done (KAN-46, PR #19, [details](#cycle-1-priority-change-and-sla-deadline-mehmet-usta-kan-46)) |
 | 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Done (KAN-46, PR #23, [details](#cycle-2-optimistic-locking-for-concurrent-status-changes-utku-yüksel-kan-46)) |
-| 3 | Ruhi Ensar Baştopçu | SLA breach audit entry written exactly once | Not started |
+| 3 | Ruhi Ensar Baştopçu | SLA breach audit entry written exactly once | Done (KAN-46, PR #25, [details](#cycle-3-sla-breach-written-to-the-audit-log-once-ruhi-ensar-baştopçu-kan-46)) |
 | 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
 | 5 | Mehmet Usta | Login attempts count toward rate limit | Done (KAN-49, PR #21, [details](#cycle-5-sign-in-attempts-count-toward-the-rate-limit-mehmet-usta-kan-49)) |
 
@@ -137,6 +137,87 @@ No separate refactor commit was needed: the implementation adds one version fiel
 #### AI assistance
 Mehmet's Claude session proposed the five scenarios, which Utku read and approved before the Red test was written. Utku approved the rule, the scope limited to the status form, SLA-induced staleness and backward compatibility for missing versions, and authorized the Green phase and H2 alternative. ChatGPT wrote and ran the tests, implemented the code and migration, carried out the isolated H2 browser verification, and prepared the documentation at Utku's request. Mehmet reviewed the pull request.
 
+
+### Cycle 3: SLA breach written to the audit log once (Ruhi Ensar Baştopçu, KAN-46)
+
+| Field | Value |
+|-------|-------|
+| Branch | `feature/kan-46-sla-breach-audit` |
+| Pull request | [#25](https://github.com/mehmetusta03/it-helpdesk/pull/25) |
+| Rule | When a request misses its SLA deadline, one `SLA_BREACHED` entry is written. The same request with the same deadline is the same breach and gets no second entry. |
+| Red | `8712048` |
+| Green | `7fd61c1` |
+| Refactor | None (see below) |
+
+#### Decisions
+| # | Question | Decision |
+|---|----------|----------|
+| 1 | The request is resolved late, before the refresh has run | Write the entry. The refresh does not look at resolved requests, so the breach would be lost. |
+| 2 | The request is reopened with the same deadline | No second entry |
+| 3 | A manager restarts the SLA time and the new deadline is missed too | A second entry |
+| 4 | Who is the actor? | Empty, shown as "Sistem", also after a late resolution |
+| 5 | A manager restarts the SLA time after the deadline, before the refresh has run | Write `SLA_BREACHED` with the old deadline first, then `PRIORITY_CHANGED` |
+
+The entry shows the missed deadline. If the deadline is kept in a priority change, the next refresh writes the entry. Notifications do not change.
+
+**Limit:** no entries are added for requests that were already BREACHED before this change was installed.
+
+#### Scenarios
+Test class: `src/test/java/com/ithelpdesk/service/SlaBreachAuditTest.java` (Spring Boot test with H2 and the Flyway migrations; the tests call the refresh themselves).
+
+| # | Scenario | Expected | In Red |
+|---|----------|----------|--------|
+| 1 | First refresh after the deadline | One entry with the old status, the deadline and no actor | Failed |
+| 2 | Two refreshes in a row | One entry | Failed |
+| 3 | Resolved late before the refresh | One entry without an actor; the status entry still names the technician | Failed |
+| 4 | Refresh, then resolved late | One entry | Failed |
+| 5 | Refresh, resolved, reopened with the same deadline, refresh | One entry | Failed |
+| 6 | Resolved in time, reopened after the deadline, refresh | One entry | Failed |
+| 7 | Breach, SLA restarted, new deadline missed | Two entries with different deadlines | Failed |
+| 8 | Deadline passed, SLA restarted before the refresh | `SLA_BREACHED`, then `PRIORITY_CHANGED` | Failed |
+| 9 | Deadline passed, priority changed with the deadline kept | No entry at first, one after the refresh | Failed |
+| 10 | No deadline missed | No entry | Passed |
+| 11 | Breach notifications | Same as before | Passed |
+
+Cases 10 and 11 passed from the start. They guard the Green step against extra entries and changed notifications.
+
+#### Red (`8712048`)
+Local run, `mvn -B clean test -Dtest=SlaBreachAuditTest`:
+```
+[ERROR] Tests run: 11, Failures: 9, Errors: 0, Skipped: 0
+[ERROR]   SlaBreachAuditTest.firstRefreshAfterTheDeadlineWritesOneEntry:111->assertOneBreach:97 
+Expected size: 1 but was: 0 in:
+[ERROR]   SlaBreachAuditTest.missingTheDeadlineAgainAfterARestartWritesASecondEntry:191 
+Expected size: 2 but was: 0 in:
+```
+CI run [52796294996](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52796294996): 267 tests, 9 failures (the same nine), 0 errors.
+
+#### Green (`7fd61c1`)
+- `ServiceRequestService.recordBreach` is the only place that writes the entry. The refresh, `changeStatus` (late resolution) and `changePriority` (restart) call it.
+- It compares the deadline with the existing `SLA_BREACHED` entries of the request. No migration was needed.
+- The first version, which was not committed, failed in the existing `ServiceRequestServiceTest.refreshNotifiesOnlyOnSlaTransitions`: a request without a deadline caused a NullPointerException. The code was corrected; no test was changed.
+
+Local run of all tests in two parts: 80 + 187 = 267 tests, 0 failures, 0 errors.
+CI run [52797612154](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52797612154): 267 tests, 0 failures, 0 errors; the Docker build and the smoke test passed too.
+
+PostgreSQL check by Claude: a separate Docker copy of this version with two overdue requests put into the database. The first refresh wrote one entry for each, the following refreshes wrote none.
+
+**Browser test (30 December 2026):** done by Ensar in Chrome, signed in as the demo manager, on the separate Docker copy above. Claude prepared two more requests with a deadline that had already passed, so nobody waited for a real SLA time to run out, and wrote the steps. Claude then compared the result with the app's log and database.
+
+| Step | Seen in the audit log |
+|------|-----------------------|
+| Open the page, open it again after a refresh | One `SLA_BREACHED` for each request, performed by "Sistem", with the missed deadline |
+| Request #4: HIGH to LOW, SLA time restarted | `PRIORITY_CHANGED` added, no new `SLA_BREACHED` |
+| Request #3: resolve, reopen, open the page after the next refresh | `STATUS_CHANGED` and `REQUEST_REOPENED` added, still one `SLA_BREACHED` |
+
+Not tried in the browser: a late resolution before the refresh, a restart before the refresh, and missing the new deadline after a restart. SlaBreachAuditTest covers them.
+
+#### Refactor
+No refactor commit: the rule is in one method since the Green step, and each of the three callers needed only a call to it.
+
+#### AI assistance
+Claude read the code, proposed the five decisions and the 11 scenarios, wrote the test, the code and the documents, and ran the tests. Mehmet looked at the proposed decisions with his own Claude and added notes: tell breaches apart by the deadline, show it in the entry,
+the order in decision 5, no change to the notifications, and a test with two refreshes in a row. Ensar approved the decisions and the scenarios before the test was written, and asked for one shared method and for the limit to be documented.
 
 ### Cycle 4: Role change recorded in the audit log (Burakhan Gültoplar, KAN-46)
 
