@@ -9,5 +9,6 @@ public enum AuditAction {
     SLA_BREACHED,
     REQUEST_REOPENED,
     COMMENT_ADDED,
-    ROLE_CHANGED
+    ROLE_CHANGED,
+    PRIORITY_CHANGED
 }

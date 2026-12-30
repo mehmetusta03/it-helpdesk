@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -230,6 +231,40 @@ public class ServiceRequestService {
     @Deprecated
     public ServiceRequest assignTechnician(Long requestId, Long technicianId, Role managerRole) {
         return assignTechnician(requestId, technicianId, managerRole, null);
+    }
+
+    // --- Priority ---
+
+    /** A manager changes the priority and decides whether the SLA time goes on or starts again. */
+    public ServiceRequest changePriority(Long requestId, Priority newPriority, DeadlineChoice deadlineChoice,
+                                         User manager) {
+        if (manager.getRole() != Role.MANAGER) {
+            throw new UnauthorizedActionException("Önceliği yalnızca yönetici değiştirebilir.");
+        }
+        ServiceRequest request = getById(requestId);
+        if (request.getStatus() == RequestStatus.RESOLVED || request.getStatus() == RequestStatus.CLOSED) {
+            throw new InvalidTransitionException("Çözülmüş veya kapanmış talebin önceliği değiştirilemez.");
+        }
+        Priority oldPriority = request.getPriority();
+        if (oldPriority == newPriority) {
+            throw new IllegalArgumentException("Talep zaten bu öncelikte.");
+        }
+
+        String details = "deadline kept";
+        request.setPriority(newPriority);
+        if (deadlineChoice == DeadlineChoice.RESTART) {
+            // The old deadline and status stay visible in the audit log, so a breach cannot disappear.
+            details = "SLA restarted; previous deadline "
+                    + request.getSlaDeadline().truncatedTo(ChronoUnit.MINUTES) + ", status " + request.getSlaStatus();
+            LocalDateTime now = LocalDateTime.now();
+            request.setSlaStartedAt(now);
+            request.setSlaDeadline(slaService.calculateDeadline(now, newPriority));
+            request.setSlaStatus(slaService.evaluateSlaStatus(request, now));
+        }
+        ServiceRequest saved = requestRepository.save(request);
+        auditLogService.log(AuditAction.PRIORITY_CHANGED, "ServiceRequest", saved.getId(),
+                oldPriority.name(), newPriority.name(), details, manager);
+        return saved;
     }
 
     // --- Update Resolution Notes ---

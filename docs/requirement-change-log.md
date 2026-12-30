@@ -103,3 +103,20 @@
 | **Impact Analysis** | AuditAction (new value), UserService.changeRole, and a V3 Flyway migration that recreates the `audit_logs_action_check` constraint with ROLE_CHANGED. Existing audit entries are unchanged. |
 | **Changed Tests** | New: RoleChangeAuditTest (6 tests; Red `95f9007`, Green `23b4ac0`). No existing test changed. |
 | **Client Confirmation** | Not yet obtained (KAN-45). |
+
+---
+
+### CR-07: A Manager Changes the Priority and Chooses the Deadline
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-07 |
+| **Requester** | Mehmet Usta (individual TDD cycle; Jira KAN-46) |
+| **Date** | 30 December 2026 |
+| **Reason** | After an escalation a request could be BREACHED although its deadline had not passed (SRS section 9, item 15). An automatic new deadline was either already over or later than before, so the decision belongs to the manager. |
+| **Affected Requirements** | Modified: FR-42, FR-80. New: FR-57 |
+| **Old Rule** | The priority changed only through the automatic escalation. The SLA status was calculated from the duration of the current priority. |
+| **New Rule** | A manager may raise or lower the priority of an unfinished request and keeps the deadline or restarts the SLA time. The SLA status follows the deadline. The automatic escalation keeps the deadline. |
+| **Impact Analysis** | ServiceRequestService, SlaService, the request page and a V4 migration (new column `sla_started_at`, new audit action). Existing requests keep their creation time as SLA start. |
+| **Changed Tests** | New: PriorityChangeTest (10 tests; Red `36ab997`, Green `562fd56`). No existing test changed. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |
