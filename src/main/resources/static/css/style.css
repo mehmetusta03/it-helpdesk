@@ -285,6 +285,8 @@ main:focus { outline: none; }
 /* --- Table --- */
 /* position: relative, içerideki .sr-only (absolute) metnin kaydırma kutusundan taşıp sayfayı genişletmesini önler. */
 .table-wrapper { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.role-form { display: flex; gap: 8px; align-items: center; }
+.role-form select { min-height: 32px; padding: 4px 8px; border: 1px solid #6b7280; border-radius: 6px; background: #fff; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--gray-200); font-size: 0.9rem; }
 th { background: var(--gray-50); font-weight: 600; color: var(--gray-700); font-size: 0.8rem; text-transform: uppercase; white-space: nowrap; }

@@ -29,12 +29,19 @@ man, r = login("zeynep.kaya");  check("manager login", "/dashboard" in r.url, r.
 _, r = login("ahmet.yilmaz", "wrong"); check("wrong password rejected", "error" in r.url, r.url)
 
 n = session(); u = f"smoke{int(time.time())}"
-r = post(n, "/register", "/register", username=u, password="Smoke-pass1", fullName="Smoke User", role="EMPLOYEE")
+r = post(n, "/register", "/register", username=u, password="Smoke-pass1", fullName="Smoke User")
 check("register employee", "/login" in r.url, r.url)
 _, r = login(u, "Smoke-pass1"); check("login as new user", "/dashboard" in r.url, r.url)
 m = session(); bad = u + "m"
 post(m, "/register", "/register", username=bad, password="Smoke-pass1", fullName="Bad", role="MANAGER")
-_, r = login(bad, "Smoke-pass1"); check("self-registering as manager blocked", "/dashboard" not in r.url, r.url)
+b, r = login(bad, "Smoke-pass1"); check("role sent at registration is ignored", b.get(B + "/manager/users").status_code == 403, r.url)
+r = post(session(), "/register", "/register", username=u + "s", password="1234567", fullName="Short")
+check("7 character password rejected", r.url.endswith("/register"), r.url)
+page = man.get(B + "/manager/users").text
+uid = re.search(rf'<td>{u}</td>.*?/manager/users/(\d+)/role', page, re.S)
+check("manager sees the new account", bool(uid))
+post(man, "/manager/users", f"/manager/users/{uid.group(1)}/role", role="TECHNICIAN")
+b, r = login(u, "Smoke-pass1"); check("promoted account has the technician role", "TECHNICIAN" in b.get(B + "/dashboard").text, r.url)
 
 d = f"smoke {time.time()}"
 html = emp.get(B + "/requests/new").text
@@ -61,7 +68,7 @@ check("closed", status(man, i) == [], status(man, i))
 
 for name, s, pages in (("employee", emp, ["/dashboard", "/kanban", "/requests/new", "/notifications", "/profile"]),
                        ("technician", tec, ["/dashboard", "/kanban", "/notifications", "/profile"]),
-                       ("manager", man, ["/dashboard", "/kanban", "/manager/reports", "/manager/reports/audit", "/swagger-ui.html"])):
+                       ("manager", man, ["/dashboard", "/kanban", "/manager/reports", "/manager/reports/audit", "/manager/users", "/swagger-ui.html"])):
     for p in pages:
         r = s.get(B + p); check(f"{name} {p}", r.status_code == 200 and "/login" not in r.url, f"{r.status_code} {r.url}")
 r = emp.get(B + "/manager/reports"); check("employee blocked from manager reports", "/manager/reports" not in r.url or r.status_code == 403, f"{r.status_code} {r.url}")

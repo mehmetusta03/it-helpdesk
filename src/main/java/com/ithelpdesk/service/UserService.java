@@ -1,12 +1,16 @@
 package com.ithelpdesk.service;
 
+import com.ithelpdesk.exception.UnauthorizedActionException;
+import com.ithelpdesk.model.RequestStatus;
 import com.ithelpdesk.model.Role;
 import com.ithelpdesk.model.User;
+import com.ithelpdesk.repository.ServiceRequestRepository;
 import com.ithelpdesk.repository.UserRepository;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,13 +27,54 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ServiceRequestRepository requestRepository;
 
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
+                       ServiceRequestRepository requestRepository) {
+        this.requestRepository = requestRepository;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User register(String username, String password, String fullName, Role role) {
+    /** Registration always creates an EMPLOYEE. Staff roles are given by a manager. */
+    public User register(String username, String password, String fullName) {
+        return createAccount(username, password, fullName, Role.EMPLOYEE);
+    }
+
+    public boolean hasManager() {
+        return !userRepository.findByRole(Role.MANAGER).isEmpty();
+    }
+
+    /** For an empty system: without a manager nobody could give roles. */
+    public User createFirstManager(String username, String password) {
+        if (hasManager()) {
+            throw new IllegalStateException("A manager already exists");
+        }
+        return createAccount(username, password, username, Role.MANAGER);
+    }
+
+    public User changeRole(Long userId, Role newRole, User manager) {
+        if (manager.getRole() != Role.MANAGER) {
+            throw new UnauthorizedActionException("Rolleri yalnızca yönetici değiştirebilir.");
+        }
+        // A manager always remains, because nobody can remove their own manager role.
+        if (manager.getId().equals(userId)) {
+            throw new IllegalArgumentException("Kendi rolünüzü değiştiremezsiniz.");
+        }
+        User user = getById(userId);
+        if (user.getRole() == Role.TECHNICIAN && newRole != Role.TECHNICIAN
+                && requestRepository.existsByAssignedTechnicianAndStatusNot(user, RequestStatus.CLOSED)) {
+            throw new IllegalArgumentException(
+                    "Bu teknisyene atanmış, kapanmamış talepler var. Önce onları başka bir teknisyene atayın.");
+        }
+        user.setRole(newRole);
+        return userRepository.save(user);
+    }
+
+    private User createAccount(String username, String password, String fullName, Role role) {
+        if (password.length() < MIN_PASSWORD_LENGTH) {
+            throw new IllegalArgumentException("Şifre en az " + MIN_PASSWORD_LENGTH + " karakter olmalıdır.");
+        }
         if (userRepository.findByUsername(username).isPresent()) {
             throw new IllegalArgumentException("Username already exists: " + username);
         }
@@ -87,6 +132,6 @@ public class UserService {
     }
 
     public List<User> getAll() {
-        return userRepository.findAll();
+        return userRepository.findAll(Sort.by("fullName", "id"));
     }
 }

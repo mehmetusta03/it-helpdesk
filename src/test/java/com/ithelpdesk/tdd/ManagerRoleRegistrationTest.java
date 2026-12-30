@@ -2,7 +2,6 @@ package com.ithelpdesk.tdd;
 
 import com.ithelpdesk.config.SecurityConfig;
 import com.ithelpdesk.controller.AuthController;
-import com.ithelpdesk.model.Role;
 import com.ithelpdesk.service.CustomUserDetailsService;
 import com.ithelpdesk.service.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -14,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,6 +25,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * RED:   Test expects POST /register with role=MANAGER to redirect with error
  * GREEN: AuthController blocks MANAGER role in register()
  * REFACTOR: Extract SELF_REGISTRATION_ROLES constant, remove MANAGER from dropdown
+ *
+ * Changed by CR-05 (KAN-37): the page has no role any more and a submitted role is ignored.
  */
 @WebMvcTest(AuthController.class)
 @Import(SecurityConfig.class)
@@ -41,7 +43,7 @@ class ManagerRoleRegistrationTest {
     private CustomUserDetailsService customUserDetailsService;
 
     @Test
-    @DisplayName("RED → POST /register with MANAGER role should redirect with error")
+    @DisplayName("POST /register with MANAGER role does not pass the role on")
     void registerAsManager_shouldBeBlocked() throws Exception {
         mockMvc.perform(post("/register")
                         .param("username", "hacker")
@@ -50,8 +52,8 @@ class ManagerRoleRegistrationTest {
                         .param("role", "MANAGER")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/register"))
-                .andExpect(flash().attributeExists("error"));
+                .andExpect(redirectedUrl("/login"));
+        verify(userService).register("hacker", "pass123", "Hacker Test");
     }
 
     @Test
@@ -68,12 +70,11 @@ class ManagerRoleRegistrationTest {
     }
 
     @Test
-    @DisplayName("GREEN → GET /register should not include MANAGER in roles")
+    @DisplayName("GET /register offers no roles")
     @WithMockUser
     void registerPage_shouldExcludeManagerRole() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(model().attributeExists("roles"));
-        // The roles attribute should contain EMPLOYEE and TECHNICIAN only
+                .andExpect(model().attributeDoesNotExist("roles"));
     }
 }

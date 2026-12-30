@@ -39,8 +39,8 @@
 | **Discovery** | Manual testing during Week 5 |
 | **Root Cause** | Registration form populated from `Role.values()` without filtering. Server-side did not validate the role. |
 | **Severity** | Critical — privilege escalation |
-| **Fix** | Implemented via TDD (Red: `da979ec`, Green: `99f703e`). Registration shows only EMPLOYEE and TECHNICIAN. Server rejects MANAGER role. |
-| **Regression Test** | `ManagerRoleRegistrationTest` (2 tests) |
+| **Fix** | Implemented via TDD (Red: `da979ec`, Green: `99f703e`): the server rejected the MANAGER role. Completed on 30 December (KAN-37): registration creates EMPLOYEE accounts only. |
+| **Regression Test** | `ManagerRoleRegistrationTest`, `AccountRolesIntegrationTest` |
 
 ---
 

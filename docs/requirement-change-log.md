@@ -69,3 +69,20 @@
 | **Impact Analysis** | StatusTransitionService, ServiceRequestService, two controllers and the detail page. No database change. |
 | **Changed Tests** | New: RequestAccessIntegrationTest (12 tests). Four existing test classes now name the acting user or assign the technician first: ServiceRequestWorkflowIntegrationTest, AuditLogIntegrationTest, ReopenLimitTest, ResolutionNotesRequiredTest. Week6RegressionTest passes the author of the note. |
 | **Client Confirmation** | Not yet obtained (KAN-45). |
+
+---
+
+### CR-05: Accounts Start as EMPLOYEE and Managers Give Roles
+
+| Field | Value |
+|-------|-------|
+| **Request ID** | CR-05 |
+| **Requester** | Team (gap audit of 28 December 2026; Jira KAN-37) |
+| **Date** | 30 December 2026 |
+| **Reason** | Anyone could register as a TECHNICIAN and then see every request. The server accepted passwords of any length. Production had no way to create the first manager, because the MANAGER role was already blocked at registration. |
+| **Affected Requirements** | Modified: FR-03. New: FR-08, FR-09 |
+| **Old Rule** | A visitor chose EMPLOYEE or TECHNICIAN; MANAGER was rejected. The password length was checked only in the browser. |
+| **New Rule** | Every new account is an EMPLOYEE. The server requires 8 characters. A manager changes roles on `/manager/users`. The first manager comes from the settings. |
+| **Impact Analysis** | UserService, AuthController, a new page and controller for managers, a startup step and two settings. No database change; existing accounts keep their roles. |
+| **Changed Tests** | New: AccountRolesIntegrationTest (7 tests), FirstManagerTest (1 test). Changed to the new rule: AuthControllerTest, UserServiceTest, ManagerRoleRegistrationTest. |
+| **Client Confirmation** | Not yet obtained (KAN-45). |

@@ -115,7 +115,8 @@ class UiAccessibilityTest {
                 new Page("/notifications", employee),
                 new Page("/profile", employee),
                 new Page("/manager/reports", manager),
-                new Page("/manager/reports/audit", manager));
+                new Page("/manager/reports/audit", manager),
+                new Page("/manager/users", manager));
 
         for (Page page : pages) {
             String html = render(page.url(), page.actor());

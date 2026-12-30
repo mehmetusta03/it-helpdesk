@@ -1,7 +1,7 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.3 (final)
+**Version:** 1.4 (final)
 **Date:** 29 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
@@ -203,6 +203,7 @@ An actor being connected to a group means they can use all use cases in that gro
 | UC15 View reports | Manager | KPIs, flow metrics, SLA compliance | FR-70 – FR-75 |
 | UC16 View audit log | Manager | All operation records | FR-82 |
 | UC17 Run escalation | Manager | Elevate priority of at-risk requests | FR-50 – FR-55 |
+| UC19 Manage roles | Manager | Change the role of another account | FR-08 |
 | UC18 Refresh SLA statuses | Scheduler | Periodic SLA evaluation and warning notifications | FR-43, FR-97 |
 
 ### 3.3 Detailed Scenarios
@@ -297,11 +298,11 @@ The following acceptance criteria use Given–When–Then format for key impleme
 > **When** the manager triggers escalation,
 > **Then** the system elevates the priority from LOW to MEDIUM, writes a PRIORITY_ESCALATED audit log entry, and sends notifications to relevant users.
 
-**AC-08: Manager role blocked at registration (FR-03)**
+**AC-08: No staff role at registration (FR-03)**
 
 > **Given** a visitor on the `/register` page,
-> **When** the visitor attempts to register with the MANAGER role (via form manipulation or direct POST),
-> **Then** the system rejects the registration and returns an error. Only EMPLOYEE and TECHNICIAN roles are available for self-registration.
+> **When** the visitor sends the MANAGER role with a direct POST,
+> **Then** the account is created with the EMPLOYEE role and cannot open the manager pages.
 
 ### 3.5 User Requirements
 
@@ -400,7 +401,9 @@ User requirements describe high-level needs from the stakeholder perspective. Ea
 |---|---|
 | FR-01 | The system shall provide form-based login with username and password (`/login`). |
 | FR-02 | Passwords shall be stored using BCrypt. |
-| FR-03 | The system shall provide a registration page (`/register`). The MANAGER role shall not be selectable during self-registration. Only EMPLOYEE and TECHNICIAN roles are available; to become a manager, users must be promoted by an existing manager. |
+| FR-03 | The system shall provide a registration page (`/register`). Every new account has the EMPLOYEE role; a role sent with the request is ignored. The server shall reject passwords shorter than 8 characters. |
+| FR-08 | A MANAGER shall be able to change the role of another account (`/manager/users`). Managers cannot change their own role, so at least one manager always remains. A technician who still has assigned requests that are not CLOSED keeps the role. |
+| FR-09 | If no manager exists at startup, the system shall create one from `HELPDESK_ADMIN_USERNAME` and `HELPDESK_ADMIN_PASSWORD`. |
 | FR-04 | All pages except `/login`, `/register`, and static resources (`/css`, `/js`, `/images`) shall require authentication. |
 | FR-05 | `/manager/**` shall be accessible only to the MANAGER role. |
 | FR-06 | After successful login, the user shall be redirected to `/dashboard`; on logout, the user shall return to `/login?logout`. |
@@ -606,16 +609,15 @@ The SLA status of a request depends on the percentage of elapsed time relative t
 | Field | Type | Constraints | Default | Error |
 |---|---|---|---|---|
 | Username | Text input | Required; unique; 3–50 characters | (empty) | "Username is required" / "Username already exists" |
-| Password | Password input | Required; minimum 8 characters (browser validation) | (empty) | "Password is required" |
+| Password | Password input | Required; minimum 8 characters (browser and server) | (empty) | "Şifre en az 8 karakter olmalıdır." |
 | Confirm Password | Password input | Required; must match Password | (empty) | "Passwords do not match" |
 | Full Name | Text input | Required; 2–100 characters | (empty) | "Full name is required" |
-| Role | Dropdown | Required; values: EMPLOYEE, TECHNICIAN | EMPLOYEE | "Invalid role selection" (if MANAGER submitted via form manipulation) |
 
 | Precondition | User is not authenticated (visitor). |
 |---|---|
 | Submit action | POST `/register` |
 | Success | Account created with BCrypt-hashed password; redirect to `/login?registered`. |
-| Failure | Validation errors displayed; if MANAGER role is submitted, error "Manager role cannot be selected during self-registration" is shown (FR-03). |
+| Failure | An error message is shown on the registration page; no account is created. |
 
 ---
 
@@ -899,7 +901,7 @@ These values measure the query only on an in-memory database; this is not a Post
 
 | Requirements | Implemented by | Verified by |
 |---|---|---|
-| FR-01 – FR-07 | SecurityConfig, AuthController, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, Playwright (logout) |
+| FR-01 – FR-09 | SecurityConfig, AuthController, UserManagementController, FirstManagerInitializer, UserService | SecurityIntegrationTest, AuthControllerTest, UserServiceTest, AccountRolesIntegrationTest, FirstManagerTest, Playwright (logout) |
 | FR-10 – FR-15 | ServiceRequestController, DashboardController, ServiceRequestService | ServiceRequestServiceTest, ServiceRequestWorkflowIntegrationTest, DashboardPaginationTest |
 | FR-20 – FR-24 | RequestStatus, StatusTransitionService | RequestStatusTest, StatusTransitionServiceTest, RequestAccessIntegrationTest |
 | FR-30, FR-31 | ServiceRequestService | StatusTransitionServiceTest, ServiceRequestWorkflowIntegrationTest |
@@ -933,7 +935,7 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 2 | Schema management | Resolved | Flyway was added (Section 5.3). |
 | 3 | Escalation trigger | Partially resolved | SLA refresh runs via a scheduled task. Priority escalation is triggered only by a manager manually. |
 | 4 | Test coverage | Resolved | The 80% target was exceeded: line coverage is 93.7% (Section 8.1). |
-| 5 | Role selection at registration | **Fixed** | The `/register` page now allows only EMPLOYEE and TECHNICIAN roles; MANAGER is blocked at both the form and server side. Minimum 8-character password is enforced only in the browser during registration. |
+| 5 | Role selection at registration | Resolved | Every new account is an EMPLOYEE and the server checks the password length (FR-03). Managers give roles (FR-08), and the first manager comes from the settings (FR-09); KAN-37, AccountRolesIntegrationTest, FirstManagerTest. A role change takes effect at the next sign-in, and it is not yet written to the audit log. |
 | 6 | Request detail access | Resolved | Employees can open, comment on and see on the boards only their own requests (FR-12, FR-60; KAN-36, RequestAccessIntegrationTest). |
 | 7 | Initial data | Resolved | Demo users are loaded via Flyway seed migration. |
 | 8 | Notification ownership | Resolved | Individual read and delete operations look up the notification by ID and authenticated recipient; regression tests verify that another user cannot mutate it. |
@@ -959,3 +961,4 @@ Items 5 (manager role restriction) and the resolution notes requirement were fix
 | 1.1 | 29 December 2026 | English translation; updated to reflect TDD fixes: resolution notes required before RESOLVED (FR-14), reopen limit of 3 (FR-21), MANAGER role blocked at registration (FR-03, item 5 fixed); V2 migration (reopenCount) noted in Section 5.1 and 5.3 |
 | 1.2 | 29 December 2026 | Added stakeholder analysis (Section 1.6), elicitation techniques (Section 1.7), acceptance criteria in Given–When–Then format (Section 3.4), user requirements UR-01–UR-06 (Section 3.5), extended requirement attributes (Section 4.16), SLA decision table (Section 4.17), form-based specifications for Create Request and Register (Section 4.18) |
 | 1.3 | 30 December 2026 | Access rules (KAN-35, KAN-36): FR-12, FR-14, FR-23, FR-60, FR-100 and UC10–UC12 changed; open issues 1 and 6 resolved |
+| 1.4 | 30 December 2026 | Registration and roles (KAN-37): FR-03 changed, FR-08, FR-09 and UC19 added; open issue 5 resolved |
