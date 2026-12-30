@@ -16,10 +16,10 @@ jobs:
       - run: |
           pip install -q requests
           cp rollback_test.py /tmp/t.py
-          git worktree add ../old v1.0.0
+          git worktree add ../old 756b504
           git worktree add ../new HEAD
           mkdir ../helpdesk-backup
-      - name: 1 Install v1.0.0 and create data
+      - name: 1 Install 756b504 and create data
         run: cd ../old && ./scripts/deploy.sh --dev --skip-pull --timeout 300 && python3 /tmp/t.py 1-old
       - name: 2 Take a backup (guide, section 12)
         run: |
