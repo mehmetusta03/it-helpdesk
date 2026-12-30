@@ -37,8 +37,68 @@ Each team member must complete at least one TDD cycle with proper Red → Green 
 | 1 | Mehmet Usta | Priority change should update SLA deadline | Not started |
 | 2 | Utku Yüksel | Optimistic locking — concurrent edits rejected | Not started |
 | 3 | Ruhi Ensar Baştopçu | Login attempts count toward rate limit | Not started |
-| 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Not started |
+| 4 | Burakhan Gültoplar | Role change recorded in audit log with actor | Done (KAN-46, PR #18, [details](#cycle-4-role-change-recorded-in-the-audit-log-burakhan-gültoplar-kan-46)) |
 | 5 | Mehmet / Utku | SLA breach audit entry written exactly once | Not started |
+
+### Cycle 4: Role change recorded in the audit log (Burakhan Gültoplar, KAN-46)
+
+| Field | Value |
+|-------|-------|
+| Branch | `feature/kan-46-role-change-audit` |
+| Pull request | #18 |
+| Rule | When a manager changes a user's role on `/manager/users`, one audit entry is written: action `ROLE_CHANGED`, entityType `"User"`, entityId = the user's id, old and new role (enum names), and the manager. A rejected change (the manager's own role, a technician with unfinished requests) and choosing the same role again write no entry. `details` stays empty, and the on-screen messages do not change. |
+| Red | `95f9007` |
+| Green | `23b4ac0` |
+| Refactor | None (see below) |
+
+#### Scenarios
+The scenarios were agreed before the test was written: Claude proposed 1 to 5 and Burakhan added 6.
+Test class: `src/test/java/com/ithelpdesk/service/RoleChangeAuditTest.java` (MockMvc on the same endpoint as the page).
+
+| # | Test | Expected | In Red |
+|---|------|----------|--------|
+| 1 | `successfulRoleChangeWritesOneEntry` | EMPLOYEE → TECHNICIAN writes one entry with all fields | Failed |
+| 2 | `managerChangingTheirOwnRoleWritesNothing` | Rejected, no entry | Passed |
+| 3 | `technicianWithUnfinishedRequestsWritesNothing` | Rejected, no entry | Passed |
+| 4 | `choosingTheSameRoleAgainWritesNothing` | No entry | Passed |
+| 5 | `nonManagersAreForbiddenAndWriteNothing` | HTTP 403, no entry | Passed |
+| 6 | `twoChangesInARowWriteTwoEntriesWithTheRoleAtThatTime` | Two entries: EMPLOYEE → TECHNICIAN, then TECHNICIAN → MANAGER | Failed |
+
+Cases 2 to 5 passed from the start, because nothing was written to the audit log yet. They guard the Green step against writing too many entries; case 4 in particular needs the explicit "role really changed" check.
+
+#### Red (`95f9007`)
+The test compiles: `ROLE_CHANGED` did not exist in `AuditAction` yet, so it is compared as text (`getAction().name()`).
+Local run, `mvn -B clean test -Dtest=RoleChangeAuditTest`:
+```
+[ERROR] Tests run: 6, Failures: 2, Errors: 0, Skipped: 0
+[ERROR]   RoleChangeAuditTest.successfulRoleChangeWritesOneEntry:93 
+Expected size: 1 but was: 0 in:
+[ERROR]   RoleChangeAuditTest.twoChangesInARowWriteTwoEntriesWithTheRoleAtThatTime:147 
+Expected size: 2 but was: 0 in:
+```
+CI run 52735163801: 229 tests, 2 failures (the same two), 0 errors.
+
+#### Green (`23b4ac0`)
+- `AuditAction.ROLE_CHANGED`.
+- `UserService.changeRole` keeps the old role in a variable before `setRole` and, only when the role really changes, calls `AuditLogService.log(ROLE_CHANGED, "User", id, oldRole, newRole, null, manager)`. Rejected changes throw before this point.
+- `V3__add_role_changed_audit_action.sql` drops `audit_logs_action_check` and recreates it with the eight existing values plus `ROLE_CHANGED`. V1 and V2 are unchanged.
+
+**Without the V3 migration** the same two tests still failed. The tests build the H2 schema from the same Flyway migrations, so H2 also enforces the constraint:
+```
+org.h2.jdbc.JdbcSQLIntegrityConstraintViolationException: Check constraint violation: "AUDIT_LOGS_ACTION_CHECK: "
+```
+With V3:
+- Local `mvn -B clean test`: 229 tests, 0 failures, 0 errors (`RoleChangeAuditTest`: 6 tests, 0 failures).
+- CI run 52739640231: 229 tests, 0 failures, 0 errors; all checks green, including the Docker Compose smoke test.
+- PostgreSQL (`docker compose up --build`): Flyway applied V3. Burakhan changed a role in the browser and found one `ROLE_CHANGED` entry on the Audit Logs page.
+
+`UserServiceTest` needed no `AuditLogService` mock, because it does not call `changeRole`.
+
+#### Refactor
+No refactor commit: the change is six lines in one method and follows the pattern of the other services (`auditLogService.log(...)` with the entity type as text). Turning the entity type texts into constants would mean changing other services without changing behaviour, which is outside KAN-46.
+
+#### AI assistance
+This cycle was carried out with the help of Claude (Claude Code). Claude proposed scenarios 1 to 5, wrote the test, the code and the migration, and ran the tests. Burakhan added scenario 6, decided the value format, the empty `details` field and the unchanged messages, tested the change in the browser and approved each step before it was committed.
 
 ### Process for each cycle:
 
