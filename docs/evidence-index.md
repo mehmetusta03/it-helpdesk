@@ -10,7 +10,6 @@
 |---|---|
 | Installation by someone who did not write the guide, rollback test | KAN-47 |
 | Final report | KAN-41 |
-| User guide in English | KAN-50 |
 | Release tag v1.0.1 | KAN-52 |
 
 ## Repository and Board
@@ -69,6 +68,7 @@
 | Artifact | File |
 |----------|------|
 | Quick start | [README.md](../README.md) |
+| User guide | [user-guide.md](user-guide.md) |
 | Deployment guide | [deployment.md](deployment.md) |
 | Independent setup (not done yet) | [independent-setup.md](independent-setup.md) |
 | API documentation | [api.md](api.md) |

@@ -1,14 +1,14 @@
 # Software Requirements Specification (SRS)
 
 **Project:** IT Help Desk & Service Request Workflow
-**Version:** 1.12
+**Version:** 1.13
 **Date:** 30 December 2026
 **Course:** Software Engineering — Fall 2026, Manisa Celal Bayar University, Computer Engineering
 **Team:** Group 4 / Team 37
 **Prepared by:** Ruhi Ensar Baştopçu (Documentation Engineer)
 **Jira:** KAN-32, KAN-40
 
-> This version describes the code of version 1.12 (30 December 2026).
+> This version describes the code of version 1.13 (30 December 2026).
 > Requirements describe the intended behavior of the system. Where the code does not fully meet a requirement,
 > a **Partial** note and a link to the relevant item in Section 9 are provided.
 
@@ -119,6 +119,7 @@ These are the roles in the project topic. No real organization is involved. A sc
 - All three roles can create requests.
 - The system serves a single organization; multi-tenant architecture is out of scope.
 - The application renders HTML on the server side; it does not provide a JSON REST API.
+- The interface is in Turkish. The text in the "Detay" column of the audit log is still in English.
 - The application serves HTTP; if HTTPS is required, a reverse proxy should be placed in front of it.
 
 ---
@@ -817,14 +818,14 @@ graph LR
 
 | Metric | Result | Target |
 |---|---|---|
-| Maven tests | **267 tests, all passed** | All passed |
-| Line coverage (JaCoCo) | **95.0% (1226 of 1291 lines)** | 80% |
-| Branch coverage (JaCoCo) | **85.4% (381 of 446 branches)** | No target defined |
-| Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 1 skipped | All passed |
+| Maven tests | **278 tests, all passed** | All passed |
+| Line coverage (JaCoCo) | **95.1% (1268 of 1333 lines)** | 80% |
+| Branch coverage (JaCoCo) | **85.8% (400 of 466 branches)** | No target defined |
+| Browser tests in CI (Chromium, Firefox, mobile Chrome) | **50 passed**, 4 skipped | All passed |
 | Request lifecycle against the Docker setup | **All checks passed** | All passed |
 | CRITICAL findings without an accepted reason | **0** | 0 |
 
-Source: [CI run 52797612154](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52797612154). WebKit is tested by hand; the last run was in Week 5.
+Source: [CI run 52813301450](https://github.com/mehmetusta03/it-helpdesk/actions/runs/52813301450). WebKit is tested by hand; the last run was in Week 5.
 
 ### 8.1.1 Results of Version 1.0 (28 December 2026)
 
@@ -987,3 +988,4 @@ Statuses are as of commit `77ec3e7` (30 December 2026). Item numbers are the sam
 | 1.10 | 30 December 2026 | Concurrent status edits (KAN-46): FR-25, request version field, V5 migration and test traceability added (CR-10). |
 | 1.11 | 30 December 2026 | Client feedback (KAN-45, CR-12): after 3 reopenings a manager can reopen a request (FR-21, UC10, UR-06, AC-05). Version 1.9 is reserved for an open TDD cycle. |
 | 1.12 | 30 December 2026 | SLA breach in the audit log (KAN-46, CR-09): FR-80 and open issue 12 changed; SlaBreachAuditTest added; current test results. Version 1.9 was not used. |
+| 1.13 | 30 December 2026 | Turkish names for statuses, priorities, categories and roles, and pages for errors (KAN-50); current test results |

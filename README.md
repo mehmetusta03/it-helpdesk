@@ -49,7 +49,7 @@ The development setup creates these accounts, all with the password `password123
 | `zeynep.kaya` | Manager | Assign technicians, change priorities and roles, see reports and the audit log |
 
 Everyone who registers becomes an employee. A manager gives other roles on the **Kullanıcılar** (Users) page.
-The user interface is in Turkish.
+The user interface is in Turkish. The [user guide](docs/user-guide.md) explains every page in English.
 
 ### Tests
 

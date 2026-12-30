@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="tr">
+<head th:replace="~{fragments/layout :: head('Bir şeyler ters gitti')}">
+    <title>Bir şeyler ters gitti - IT Help Desk</title>
+</head>
+<body>
+<main id="main" class="auth-wrapper error-page">
+    <div class="card">
+        <p class="error-code" aria-hidden="true">!</p>
+        <h1 class="auth-title">Bir şeyler ters gitti</h1>
+        <p class="error-message">Beklenmeyen bir hata oluştu. Birkaç saniye sonra tekrar deneyin; sorun sürerse IT ekibine bildirin.</p>
+        <div class="error-actions">
+            <a th:href="@{/dashboard}" class="btn btn-primary">Dashboard'a dön</a>
+            <a th:href="@{/kanban}" class="btn btn-secondary">Kanban Board</a>
+        </div>
+    </div>
+</main>
+</body>
+</html>

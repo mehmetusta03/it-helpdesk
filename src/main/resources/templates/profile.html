@@ -17,7 +17,7 @@
             <h1 class="page-title" th:text="${user.fullName}">Ad Soyad</h1>
             <p class="profile-meta">
                 <span th:text="${'@' + user.username}">@kullanici</span>
-                <span class="badge badge-assigned" th:text="${user.role}">ROLE</span>
+                <span class="badge badge-assigned" th:text="${ui.label(user.role)}">ROLE</span>
             </p>
         </div>
     </div>

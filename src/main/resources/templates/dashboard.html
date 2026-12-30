@@ -22,10 +22,10 @@
             <section class="kanban-column" aria-labelledby="col-open">
                 <h3 id="col-open">Açık <span class="count" th:text="${board.open().size()}"></span></h3>
                 <a th:each="req : ${board.open()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
-                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + ui.label(req.category)}"></span>
                     <span class="card-meta">
-                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${req.priority}"></span></span>
-                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${req.slaStatus}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${ui.label(req.priority)}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${ui.label(req.slaStatus)}"></span></span>
                     </span>
                 </a>
                 <p th:if="${board.open().isEmpty()}" class="kanban-empty">Açık talep yok</p>
@@ -34,10 +34,10 @@
             <section class="kanban-column" aria-labelledby="col-reopened">
                 <h3 id="col-reopened">Yeniden Açıldı <span class="count" th:text="${board.reopened().size()}"></span></h3>
                 <a th:each="req : ${board.reopened()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
-                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + ui.label(req.category)}"></span>
                     <span class="card-meta">
-                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${req.priority}"></span></span>
-                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${req.slaStatus}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${ui.label(req.priority)}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${ui.label(req.slaStatus)}"></span></span>
                     </span>
                 </a>
                 <p th:if="${board.reopened().isEmpty()}" class="kanban-empty">Yeniden açılmış talep yok</p>
@@ -46,9 +46,9 @@
             <section class="kanban-column" aria-labelledby="col-progress">
                 <h3 id="col-progress">Devam Eden <span class="count" th:text="${board.inProgress().size()}"></span></h3>
                 <a th:each="req : ${board.inProgress()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
-                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + ui.label(req.category)}"></span>
                     <span class="card-meta">
-                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${req.priority}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.priority.name().toLowerCase()}"><span class="sr-only">Öncelik: </span><span th:text="${ui.label(req.priority)}"></span></span>
                         <span th:if="${req.assignedTechnician != null}"
                               th:text="${'→ ' + req.assignedTechnician.fullName}"></span>
                     </span>
@@ -59,9 +59,9 @@
             <section class="kanban-column" aria-labelledby="col-resolved">
                 <h3 id="col-resolved">Çözüldü <span class="count" th:text="${board.resolved().size()}"></span></h3>
                 <a th:each="req : ${board.resolved()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
-                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + ui.label(req.category)}"></span>
                     <span class="card-meta">
-                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${req.slaStatus}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${ui.label(req.slaStatus)}"></span></span>
                     </span>
                 </a>
                 <p th:if="${board.resolved().isEmpty()}" class="kanban-empty">Çözülmüş talep yok</p>
@@ -70,9 +70,9 @@
             <section class="kanban-column" aria-labelledby="col-closed">
                 <h3 id="col-closed">Kapatıldı <span class="count" th:text="${board.closed().size()}"></span></h3>
                 <a th:each="req : ${board.closed()}" th:href="@{/requests/{id}(id=${req.id})}" class="kanban-card">
-                    <span class="card-title" th:text="${'#' + req.id + ' - ' + req.category}"></span>
+                    <span class="card-title" th:text="${'#' + req.id + ' - ' + ui.label(req.category)}"></span>
                     <span class="card-meta">
-                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${req.slaStatus}"></span></span>
+                        <span class="badge" th:classappend="${'badge-' + req.slaStatus.name().toLowerCase().replace('_','-')}"><span class="sr-only">SLA: </span><span th:text="${ui.label(req.slaStatus)}"></span></span>
                     </span>
                 </a>
                 <p th:if="${board.closed().isEmpty()}" class="kanban-empty">Kapatılmış talep yok</p>

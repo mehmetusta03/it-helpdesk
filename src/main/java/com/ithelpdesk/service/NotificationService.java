@@ -2,6 +2,7 @@ package com.ithelpdesk.service;
 
 import com.ithelpdesk.model.*;
 import com.ithelpdesk.repository.NotificationRepository;
+import com.ithelpdesk.web.UiLabels;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,8 @@ import java.util.List;
 @Service
 @Transactional
 public class NotificationService {
+
+    private static final UiLabels LABELS = UiLabels.defaults();
 
     private final NotificationRepository notificationRepository;
 
@@ -49,7 +52,7 @@ public class NotificationService {
 
     public void notifyStatusChange(ServiceRequest request, RequestStatus oldStatus, RequestStatus newStatus) {
         String title = "Talep #" + request.getId() + " durumu değişti";
-        String message = "Talep durumu " + oldStatus.name() + " → " + newStatus.name() + " olarak güncellendi.";
+        String message = "Talep durumu " + LABELS.label(oldStatus) + " → " + LABELS.label(newStatus) + " olarak güncellendi.";
 
         // Notify requester
         if (request.getRequester() != null) {
@@ -67,7 +70,7 @@ public class NotificationService {
 
     public void notifyAssignment(ServiceRequest request, User technician) {
         String title = "Yeni görev atandı: Talep #" + request.getId();
-        String message = "Size \"" + request.getDescription() + "\" talebi atanmıştır. Öncelik: " + request.getPriority().name();
+        String message = "Size \"" + request.getDescription() + "\" talebi atanmıştır. Öncelik: " + LABELS.label(request.getPriority());
         createNotification(NotificationType.TECHNICIAN_ASSIGNED, title, message, technician, request);
 
         // Notify requester that a technician has been assigned
@@ -81,7 +84,7 @@ public class NotificationService {
 
     public void notifySlaWarning(ServiceRequest request) {
         String title = "SLA uyarısı: Talep #" + request.getId();
-        String message = "Talep #" + request.getId() + " SLA süresine yaklaşıyor. Öncelik: " + request.getPriority().name();
+        String message = "Talep #" + request.getId() + " SLA süresine yaklaşıyor. Öncelik: " + LABELS.label(request.getPriority());
 
         if (request.getAssignedTechnician() != null) {
             createNotification(NotificationType.SLA_WARNING, title, message,
@@ -101,7 +104,7 @@ public class NotificationService {
 
     public void notifyPriorityEscalation(ServiceRequest request, Priority oldPriority, Priority newPriority) {
         String title = "Öncelik yükseltildi: Talep #" + request.getId();
-        String message = "Talep önceliği " + oldPriority.name() + " → " + newPriority.name() + " olarak yükseltildi.";
+        String message = "Talep önceliği " + LABELS.label(oldPriority) + " → " + LABELS.label(newPriority) + " olarak yükseltildi.";
 
         if (request.getAssignedTechnician() != null) {
             createNotification(NotificationType.PRIORITY_ESCALATED, title, message,
