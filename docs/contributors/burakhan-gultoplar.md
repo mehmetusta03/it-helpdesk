@@ -57,7 +57,7 @@
 
 ## Activity Breakdown
 
-> The hours and percentages are estimates written on 29 December 2026 without time records. **Each member has to confirm or correct their own figures.**
+> Estimates without time records, written on 29 December 2026 and checked by Burakhan on 30 December 2026 (review of pull request 22).
 
 | Activity | Hours (approx.) | Percentage |
 |----------|---------------:|----------:|
