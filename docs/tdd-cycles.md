@@ -212,6 +212,8 @@ PostgreSQL check by Claude: a separate Docker copy of this version with two over
 
 Not tried in the browser: a late resolution before the refresh, a restart before the refresh, and missing the new deadline after a restart. SlaBreachAuditTest covers them.
 
+**Review test:** Mehmet ran the branch with Docker and moved the dates of a request back in the database. One `SLA_BREACHED` entry appeared. He then changed the priority twice, first with the deadline kept, then with a restart: only `PRIORITY_CHANGED` entries were added.
+
 #### Refactor
 No refactor commit: the rule is in one method since the Green step, and each of the three callers needed only a call to it.
 

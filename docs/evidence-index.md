@@ -8,10 +8,7 @@
 
 | Item | Card |
 |---|---|
-| Client acceptance of the changed reopening rule | KAN-45 |
-| Fault injection check | KAN-46 |
 | Installation by someone who did not write the guide, rollback test | KAN-47 |
-| Kanban flow measures from the Jira history | KAN-42 |
 | Final report | KAN-41 |
 | User guide in English | KAN-50 |
 | Release tag v1.0.1 | KAN-52 |
@@ -43,6 +40,8 @@
 
 | Artifact | File |
 |----------|------|
+| Kanban policy | [kanban-policy.md](kanban-policy.md) |
+| Kanban flow measures | [flow-metrics.md](flow-metrics.md), [data and script](data) |
 | Definition of Done | [definition-of-done.md](definition-of-done.md) |
 | Pull request reviews | [pr-review-records.md](pr-review-records.md) |
 | Process improvements | [process-improvement.md](process-improvement.md) |
@@ -59,7 +58,7 @@
 | Current test results and coverage | [SRS.md, section 8.1](SRS.md) |
 | TDD cycles | [tdd-cycles.md](tdd-cycles.md) |
 | Defect log | [defect-log.md](defect-log.md) |
-| Fault injection (plan, not run yet) | [fault-injection.md](fault-injection.md) |
+| Fault injection | [fault-injection.md](fault-injection.md) |
 | Request lifecycle check | [scripts/smoke/lifecycle.py](../scripts/smoke/lifecycle.py) |
 | Accepted vulnerabilities with reasons | [.trivyignore.yaml](../.trivyignore.yaml) |
 | Week 5 UI and accessibility report | [week5-ui-accessibility-report.md](week5-ui-accessibility-report.md) |

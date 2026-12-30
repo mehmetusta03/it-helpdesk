@@ -1,5 +1,7 @@
 # Jira Kanban Board Setup Guide
 
+> This is the plan from the start of the project. The real board uses the key KAN and four columns: To Do, In Progress, In Review and Done. The current rules are in [kanban-policy.md](kanban-policy.md).
+
 ## 1. Creating the Project
 
 1. Create an account with the [Jira](https://www.atlassian.com/software/jira/free) free plan
@@ -89,23 +91,9 @@ Board Settings → Columns:
 - ITHD-38: Presentation preparation [Task]
 - ITHD-39: SRS documentation (final) [Task]
 
-## 5. Kanban Flow Metrics (for showing the instructor)
+## 5. Kanban Flow Metrics
 
-Each card should contain the following information:
-- **Created date**: Date the card was created
-- **Started date**: Date it was moved to "In Progress"
-- **Completed date**: Date it was moved to "Done"
-- **Cycle Time** = Completed - Started (days)
-- **Lead Time** = Completed - Created (days)
-
-### Creating Reports in Jira
-1. **Board → Reports → Cumulative Flow Diagram** — Bottleneck analysis
-2. **Board → Reports → Control Chart** — Cycle time distribution
-3. **Dashboard widget** → Add "Average Cycle Time"
-
-### Bottleneck Analysis (for the report)
-- If backlog builds up in Code Review → "We identified a review bottleneck and applied pair review"
-- If backlog builds up in Testing → "We increased test automation"
+The measured values are in [flow-metrics.md](flow-metrics.md).
 
 ## 6. Labels
 

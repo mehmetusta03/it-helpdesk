@@ -20,10 +20,10 @@ The last merge resolved conflicts wrongly and did not wait for CI: `main` had fa
 
 ### Result
 
-| Metric | Before (PR 1–10) | After (PR 14–21) |
+| Metric | Before (PR 1–10) | After (PR 14–25) |
 |--------|---:|---:|
-| Merged pull requests | 10 | 8 |
-| Approved by another member before the merge | 0 | 7 |
+| Merged pull requests | 10 | 12 |
+| Approved by another member before the merge | 0 | 11 |
 | Merges after which `main` had failing tests | 1 (five PRs at once) | 0 |
 
 Pull request 15 has a review comment but no approval; its commits came to `main` with pull request 14, before the rule was enforced.
@@ -64,3 +64,21 @@ After discovering DEF-02 and DEF-03, the team added integration tests verifying 
 unassigned technicians and other employees could change or read a request. Both were fixed with `RequestAccessIntegrationTest` (12 tests, KAN-35 and KAN-36).
 
 **Evidence:** `Week6RegressionTest.java`, `RequestAccessIntegrationTest.java` and the CI runs of the pull requests.
+
+---
+
+## Improvement 3: WIP Limits and Moving Cards with the Work
+
+### Before (until 30 December, 14:15)
+
+The planned limits were never switched on. Five cards were in progress at once, eight cards were in review at once, and finished work waited 46 hours (median) until its card was closed.
+
+### Action Taken
+
+Mehmet set the limits in Jira: 3 for In Progress and 2 for In Review. Cards are now moved when the work moves ([kanban-policy.md](kanban-policy.md)).
+
+### Result
+
+At most 3 cards in progress and 2 in review, with one breach that lasted less than a minute. KAN-49 and KAN-40 were closed 1 and 4 minutes after their merge. This covers one day only.
+
+**Evidence:** [flow-metrics.md](flow-metrics.md)

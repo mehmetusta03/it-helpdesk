@@ -46,7 +46,7 @@
 ### Week 6 (30 Dec - 5 Jan)
 - [x] Cards KAN-33 to KAN-52, created on 28 December
 - [x] Approved PR #18
-- [ ] **KAN-46** — TDD cycle: SLA breach in the audit log
+- [x] **KAN-46** — TDD cycle: SLA breach in the audit log (PR #25, commits 8712048, 7fd61c1)
 - [x] Final deployment guide
 - [x] SRS documentation (final)
 - [x] Project presentation preparation
